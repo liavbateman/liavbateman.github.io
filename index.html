@@ -85,6 +85,41 @@
   .tick{margin-inline-start:4px;letter-spacing:-3px;transition:color .3s}
   .tick.read{color:var(--hot);opacity:1;font-weight:700}
   .me .meta{opacity:.75}
+  /* project cards: a swipeable row inside the chat */
+  .cardsWrap{align-self:stretch;margin-inline:-16px;animation:pop .25s ease-out both}
+  .cards{
+    display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 6px;
+    scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain
+  }
+  .cards::-webkit-scrollbar{display:none}
+  .cards:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:12px}
+  .pcard{
+    flex:0 0 min(78%,250px);scroll-snap-align:start;display:flex;flex-direction:column;
+    background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:18px;overflow:hidden
+  }
+  .pimg{aspect-ratio:16/9;display:grid;place-items:center;border-bottom:2px solid var(--ink)}
+  .pimg img{width:100%;height:100%;object-fit:cover;display:block}
+  .pimg img.solo{width:38%;height:auto;border-radius:22%}
+  .pbody{padding:11px 13px 13px;display:flex;flex-direction:column;gap:7px;flex:1}
+  .ptitle{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+  .ptitle img{width:26px;height:26px;border-radius:7px;flex:none}
+  .pbody p{font-size:13.5px;line-height:1.45;opacity:.85;flex:1}
+  .ptags{display:flex;flex-wrap:wrap;gap:4px}
+  .ptags span{font-size:11px;font-weight:500;padding:2px 8px;border-radius:99px;border:1.5px solid var(--line);direction:ltr}
+  .pbtn{
+    align-self:flex-start;margin-top:3px;font-weight:700;font-size:13px;text-decoration:none;
+    background:var(--ink);color:var(--on-ink);padding:6px 12px;border-radius:99px
+  }
+  .pbtn:hover,.pbtn:focus-visible{background:var(--hot);color:var(--on-hot);outline:none}
+  .pmore{text-decoration:none;justify-content:center;align-items:center;text-align:center;gap:10px;padding:18px;flex-basis:min(52%,170px)}
+  .pmore svg{width:40px;height:40px}
+  .cnav{display:flex;gap:6px;justify-content:flex-end;padding:2px 16px 0}
+  .cnav button{
+    width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:var(--card);color:var(--ink);
+    cursor:pointer;font:700 15px/1 "Rubik",sans-serif;display:grid;place-items:center
+  }
+  .cnav button:hover,.cnav button:focus-visible{background:var(--ink);color:var(--on-ink);outline:none}
+  .cnav button:disabled{opacity:.3;cursor:default;background:var(--card);color:var(--ink)}
   .top{display:flex;justify-content:flex-end;margin-bottom:14px}
   .lang{
     font:700 13px "Rubik",sans-serif;color:var(--ink);background:transparent;cursor:pointer;
@@ -205,7 +240,7 @@ const L = {
     name:'ליאב<span>בייטמן.</span>', liav:'ליאב בייטמן',
     side1:'מצד אחד', sales:'איש מכירות.', side2:'מצד שני', side3:'ובינתיים', student:'סטודנט למדעי המדינה ויחסים בינלאומיים.',
     tag:'במקום לקרוא עליי, פשוט תשאלו.',
-    wa:'וואטסאפ', email:'מייל', mailApp:'אפליקציית המייל', mailCopy:'העתקת הכתובת', copied:'הועתק ✓', save:'שמירת איש קשר', color:'צבע:', links:'יצירת קשר', colors:'ערכת צבע',
+    wa:'וואטסאפ', email:'מייל', projectsLabel:'פרויקטים', prev:'הקודם', next:'הבא', mailApp:'אפליקציית המייל', mailCopy:'העתקת הכתובת', copied:'הועתק ✓', save:'שמירת איש קשר', color:'צבע:', links:'יצירת קשר', colors:'ערכת צבע',
     chat:'שיחה עם ליאב', qlabel:'שאלה לליאב', ph:'או תכתבו שאלה משלכם…', send:'שליחה',
     themes:{orange:'כתום', electric:'חשמלי', night:'לילה', lime:'ליים', pink:'ורוד', sand:'חול', israel:'כחול-לבן', yellowblack:'צהוב-שחור'},
     online: t => `זמין עכשיו · ${t} אצלי`,
@@ -227,11 +262,19 @@ const L = {
         'אני מתאר מה אני רוצה לבנות, ה‑AI כותב את הקוד, ואני מכוון, בודק ומשפר עד שזה עובד בדיוק כמו שצריך.',
         'ככה אני הופך רעיון למוצר עובד מהר, בלי לחכות לצוות פיתוח.'] },
       { q:'מה בנית?', k:['בנית','פרויקטים','דוגמ','אפליקצי','משחק','btmn','אנטנה','שלט','טלוויזי','iptv'], a:[
-        'כמה דוגמאות:',
-        '📺 <a href="https://github.com/liavbateman/retro-antenna" target="_blank" rel="noopener">Retro Antenna</a>: נגן IPTV לטלוויזיית Android שכתבתי מאפס. מדריך שידורים, נגן מלא, ושליטה מהטלפון דרך QR.',
-        '🎛️ <a href="https://github.com/liavbateman/remotefix" target="_blank" rel="noopener">RemoteFix</a>: אפליקציה שמבטלת או ממפה מחדש כפתורים בשלט של הטלוויזיה. כולל את כפתור הנטפליקס, שהמערכת לא נותנת לגעת בו.',
-        '💪 <a href="/btmn/">BTMN</a>: אפליקציית אימונים.',
-        'ובעבודה: מערכת CRM ופיצ׳רים למשחקים. הכול ב‑<a href="https://github.com/liavbateman" target="_blank" rel="noopener">GitHub</a>.'] },
+        'כמה דוגמאות, תחליקו:',
+        {cards:[
+          {name:'Retro Antenna', img:'projects/retro-antenna-banner.svg', icon:'projects/retro-antenna-icon.svg', tags:['Android TV','Java'],
+           text:'נגן IPTV לטלוויזיית Android שכתבתי מאפס. מדריך שידורים, נגן מלא, ושליטה מהטלפון דרך QR.',
+           href:'https://github.com/liavbateman/retro-antenna', btn:'הקוד בגיטהאב ↗'},
+          {name:'RemoteFix', img:'projects/remotefix-banner.svg', icon:'projects/remotefix-icon.svg', tags:['Android TV','Java'],
+           text:'מבטלת או ממפה מחדש כפתורים בשלט של הטלוויזיה. כולל את כפתור הנטפליקס, שהמערכת לא נותנת לגעת בו.',
+           href:'https://github.com/liavbateman/remotefix', btn:'הקוד בגיטהאב ↗'},
+          {name:'BTMN', solo:'#0f1218', img:'projects/btmn-icon.png', icon:'projects/btmn-icon.png', tags:['PWA','JavaScript'],
+           text:'יומן אימונים לחדר הכושר: תוכנית יומית, טיימר מנוחה, ספריית תרגילים והתקדמות בגרפים. מותקן על המסך הראשי ועובד גם בלי אינטרנט.',
+           href:'/btmn/', btn:'לפתוח את האפליקציה ↗'},
+          {more:'עוד פרויקטים בגיטהאב', href:'https://github.com/liavbateman'}]},
+        'ובעבודה: מערכת CRM ופיצ׳רים למשחקים.'] },
       { q:'מה אתה לומד?', k:['לומד','סטודנט','תואר','אוניברסיט','מכללה','לימוד','מדעי המדינה','יחסים','בינלאומי','בין לאומי'], a:[
         'מדעי המדינה ויחסים בינלאומיים.',
         'זה מתחבר למכירות יותר ממה שנדמה: בשני המקרים צריך להבין אנשים, אינטרסים ואיך מגיעים להסכמה.'] },
@@ -250,7 +293,7 @@ const L = {
     name:'Liav<span>Bateman.</span>', liav:'Liav Bateman',
     side1:'On one side', sales:'a salesman.', side2:'On the other', side3:'Meanwhile', student:'a Political Science & International Relations student.',
     tag:'Instead of reading about me, just ask.',
-    wa:'WhatsApp', email:'Email', mailApp:'Mail app', mailCopy:'Copy address', copied:'Copied ✓', save:'Save contact', color:'Color:', links:'Contact', colors:'Color theme',
+    wa:'WhatsApp', email:'Email', projectsLabel:'Projects', prev:'Previous', next:'Next', mailApp:'Mail app', mailCopy:'Copy address', copied:'Copied ✓', save:'Save contact', color:'Color:', links:'Contact', colors:'Color theme',
     chat:'Chat with Liav', qlabel:'A question for Liav', ph:'Or ask your own question…', send:'Send',
     themes:{orange:'Orange', electric:'Electric', night:'Night', lime:'Lime', pink:'Pink', sand:'Sand', israel:'Blue & White', yellowblack:'Yellow & Black'},
     online: t => `around now · ${t} in Israel`,
@@ -272,11 +315,19 @@ const L = {
         'I describe what I want to build, the AI writes the code, and I steer, test and refine until it works exactly right.',
         'That way I turn an idea into a working product fast, without waiting for a dev team.'] },
       { q:'What have you built?', k:['built','build','project','example','app','game','btmn','portfolio','antenna','remote','iptv',' tv'], a:[
-        'A few examples:',
-        '📺 <a href="https://github.com/liavbateman/retro-antenna" target="_blank" rel="noopener">Retro Antenna</a>: an IPTV player for Android TV, written from scratch. TV guide, a full player, and phone control via a QR code.',
-        '🎛️ <a href="https://github.com/liavbateman/remotefix" target="_blank" rel="noopener">RemoteFix</a>: an app that blocks or remaps TV remote buttons, including the Netflix button the system won\'t let you touch.',
-        '💪 <a href="/btmn/">BTMN</a>: a workout app.',
-        'And at work: a CRM and game features. Everything is on <a href="https://github.com/liavbateman" target="_blank" rel="noopener">GitHub</a>.'] },
+        'A few examples, swipe through:',
+        {cards:[
+          {name:'Retro Antenna', img:'projects/retro-antenna-banner.svg', icon:'projects/retro-antenna-icon.svg', tags:['Android TV','Java'],
+           text:'An IPTV player for Android TV, written from scratch. TV guide, a full player, and phone control via a QR code.',
+           href:'https://github.com/liavbateman/retro-antenna', btn:'Code on GitHub ↗'},
+          {name:'RemoteFix', img:'projects/remotefix-banner.svg', icon:'projects/remotefix-icon.svg', tags:['Android TV','Java'],
+           text:'Blocks or remaps TV remote buttons, including the Netflix button the system won\'t let you touch.',
+           href:'https://github.com/liavbateman/remotefix', btn:'Code on GitHub ↗'},
+          {name:'BTMN', solo:'#0f1218', img:'projects/btmn-icon.png', icon:'projects/btmn-icon.png', tags:['PWA','JavaScript'],
+           text:'A gym workout tracker: daily plan, rest timer, an exercise library and progress charts. Installs on the home screen and works offline.',
+           href:'/btmn/', btn:'Open the app ↗'},
+          {more:'More projects on GitHub', href:'https://github.com/liavbateman'}]},
+        'And at work: a CRM and game features.'] },
       { q:'What do you study?', k:['study','student','degree','university','college','political','international'], a:[
         'Political Science and International Relations.',
         "It connects to sales more than you'd think: both are about understanding people, interests and how to reach agreement."] },
@@ -360,15 +411,48 @@ function bubble(html, who){
   log.appendChild(d); log.scrollTop = log.scrollHeight;
   return d.querySelector('.tick');
 }
+const GH = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
+// A row of project cards, swiped on a phone or moved with the arrow buttons.
+function cards(list){
+  const wrap = document.createElement('div'); wrap.className = 'cardsWrap';
+  const row = document.createElement('div'); row.className = 'cards'; row.tabIndex = 0;
+  row.setAttribute('role', 'list'); row.setAttribute('aria-label', T.projectsLabel);
+  const ext = h => h.startsWith('http') ? ' target="_blank" rel="noopener"' : ' target="_blank"';
+  row.innerHTML = list.map(c => c.more
+    ? `<a class="pcard pmore" role="listitem" href="${c.href}"${ext(c.href)}>${GH}<b>${c.more} ↗</b></a>`
+    : `<article class="pcard" role="listitem">
+        <div class="pimg"${c.solo ? ` style="background:${c.solo}"` : ''}><img src="${c.img}" alt=""${c.solo ? ' class="solo"' : ''} loading="lazy"></div>
+        <div class="pbody">
+          <div class="ptitle"><img src="${c.icon}" alt=""><span class="en">${c.name}</span></div>
+          <p>${c.text}</p>
+          <div class="ptags">${c.tags.map(t => `<span>${t}</span>`).join('')}</div>
+          <a class="pbtn" href="${c.href}"${ext(c.href)}>${c.btn}</a>
+        </div>
+      </article>`).join('');
+  const nav = document.createElement('div'); nav.className = 'cnav';
+  nav.innerHTML = `<button type="button" aria-label="${T.prev}">${T.dir === 'rtl' ? '→' : '←'}</button><button type="button" aria-label="${T.next}">${T.dir === 'rtl' ? '←' : '→'}</button>`;
+  const [prev, next] = nav.querySelectorAll('button');
+  const step = () => row.querySelector('.pcard').offsetWidth + 10;
+  const sign = T.dir === 'rtl' ? -1 : 1;     // in RTL the next card is to the left
+  prev.onclick = () => row.scrollBy({left: -sign * step(), behavior: 'smooth'});
+  next.onclick = () => row.scrollBy({left:  sign * step(), behavior: 'smooth'});
+  const update = () => {
+    const x = Math.abs(row.scrollLeft), max = row.scrollWidth - row.clientWidth;
+    prev.disabled = x < 4; next.disabled = x > max - 4;
+  };
+  row.addEventListener('scroll', update, {passive: true});
+  wrap.append(row, nav); log.appendChild(wrap); update();
+  log.scrollTop = log.scrollHeight;
+}
 async function say(lines, id){
   for (const l of lines){
     if (id !== run) return;
     if (lastTick){ lastTick.textContent = '✓✓'; lastTick.classList.add('read'); lastTick = null; }   // seen, now "typing"
     const t = document.createElement('div'); t.className = 'typing'; t.setAttribute('aria-hidden','true'); t.innerHTML = '<i></i><i></i><i></i>';
     log.appendChild(t); log.scrollTop = log.scrollHeight;
-    await sleep(450 + Math.min(l.replace(/<[^>]+>/g,'').length * 14, 1000)); t.remove();
+    await sleep(l.cards ? 900 : 450 + Math.min(l.replace(/<[^>]+>/g,'').length * 14, 1000)); t.remove();
     if (id !== run) return;
-    bubble(l, 'them');
+    if (l.cards) cards(l.cards); else bubble(l, 'them');
   }
 }
 function offer(){
