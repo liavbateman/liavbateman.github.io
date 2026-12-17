@@ -547,6 +547,9 @@
      sectionColors() sets --ink/--on-ink/--hl on every section and --mbg on .more ---- */
   .more > section{color:var(--ink)}
   .more.tinted{background-color:var(--mbg,transparent);transition:background-color .9s cubic-bezier(.4,0,.2,1)}
+  /* phones: each section has its own background, so nothing big repaints or fades while scrolling */
+  html.flow .more.tinted{background-color:transparent;transition:none}
+  html.flow .more > section{background-color:var(--sbg,transparent)}
   .snav{transition:transform .55s cubic-bezier(.2,.8,.2,1),background-color .9s,color .9s}
 
   /* ---- the opening: LB. draws itself, once per visitor ---- */
@@ -632,6 +635,7 @@
     background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);
     box-shadow:0 10px 30px rgba(0,0,0,.16),inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent)}
   .snav.show{transform:translate(-50%,0)}
+  html.flow .snav{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--bg) 94%,transparent)}
   .snav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:9px 14px;border-radius:999px;white-space:nowrap;transition:background-color .3s}
   .snav a.on{background:color-mix(in srgb,var(--ink) 11%,transparent)}
   .snav a.cta{background:var(--ink);color:var(--on-ink);margin-inline-start:4px}
@@ -688,6 +692,8 @@
   .wb{padding:20px 24px 24px;display:grid;gap:11px}
   .wb h3{margin:0;font-size:26px;font-weight:900;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
   .wb h3 img{width:34px;height:34px;border-radius:9px}
+  .wb h3 span{min-width:0;overflow-wrap:anywhere}
+  @media (max-width:780px){ .wb h3{font-size:22px} }   /* a long name like liavbateman.com stays inside the card */
   .wb p{margin:0;font-size:16px;line-height:1.5;opacity:.85}
   .wtags{display:flex;flex-wrap:wrap;gap:6px}
   .wtags span{font-size:12px;font-weight:700;border:1.5px solid var(--line);border-radius:99px;padding:3px 10px}
@@ -779,7 +785,7 @@
   html.flow .step:nth-child(3){order:5} html.flow .v:nth-child(3){order:6}
   html.flow .wdots{display:none}
   html.flow .work .stick{padding:10vh 0 6vh}
-  html.flow .track{width:auto;transform:none;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:18px;scrollbar-width:none;overscroll-behavior-x:contain}
+  html.flow .track{will-change:auto;width:auto;transform:none;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:18px;scrollbar-width:none;overscroll-behavior-x:contain}
   html.flow .track::-webkit-scrollbar{display:none}
   html.flow .wcard{scroll-snap-align:center}
   html.flow .wcard:hover{transform:none}
@@ -787,7 +793,15 @@
   html.flow .ring{transform:translateZ(calc(var(--cw) * -1.75)) rotateX(-7deg) rotateY(var(--rot,0deg))}
   @media (prefers-reduced-motion:reduce){ html.flow .words span{transition:none} }
   /* spun too hard: the heading gets dizzy while the wheel picks a theme */
-  html.dizzy #s-themes .shead{animation:dizzy 1.6s cubic-bezier(.36,.07,.19,.97)}
+  html.dizzy #s-themes .shead{animation:dizzy 1.4s cubic-bezier(.36,.07,.19,.97) 3}
+  /* the tornado (tornado()): an svg funnel of spinning streaks, the theme cards and bits of color riding it */
+  #twister{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden}
+  #twister svg{position:absolute;inset:0}
+  #twister .tw-card{position:absolute;left:0;top:0;width:58px;height:92px;margin:-46px 0 0 -29px;border-radius:12px;padding:7px 6px;box-sizing:border-box;
+    font:900 11px/1 Rubik,system-ui,sans-serif;box-shadow:0 10px 24px -8px rgba(0,0,0,.45);will-change:transform}
+  #twister .tw-bit{position:absolute;left:0;top:0;width:9px;height:9px;margin:-4px;border-radius:2px;will-change:transform}
+  .ring{transition:opacity .5s}
+  .ring.gone{opacity:0;transition-duration:.2s}
   @keyframes dizzy{15%{rotate:-6deg;translate:-10px 0}30%{rotate:5deg;translate:9px 0}45%{rotate:-4deg;translate:-6px 0}60%{rotate:3deg;translate:4px 0}75%{rotate:-1.5deg}}
 
   @media (prefers-reduced-motion:reduce){
@@ -802,7 +816,7 @@
     .big{font-size:clamp(48px,16vw,84px)}
     .two{margin-top:14px}
     .tag{display:none}
-    .phone{height:72dvh;min-height:460px}
+    .phone{height:72svh;min-height:460px}
     .themes{flex-wrap:wrap;row-gap:8px}
     .themes span{flex-basis:100%}        /* the label on its own row, so all the colors fit in one */
   }
@@ -1001,7 +1015,7 @@ const L = {
     drawLabel:'לצייר ולשלוח ציור', doodleHint:'ציירו משהו כאן 👇 הציור נשאר רק אצלכם.', doodleSend:'✈️ שליחה', doodleClear:'ניקוי', doodleCancel:'ביטול', doodleAlt:'ציור ששלחתם',
     doodleReplies:['וואו, יצירת אמנות 🎨', 'זה הולך ישר למקרר 😄', 'רגע, זה אני? 😅', 'פיקאסו מי? 🖌️', 'הייתי תולה את זה במשרד 🖼️'],
     badgeNew:'הישג נסתר', badgeLine: (got, n) => `🏅 יש גם הישגים נסתרים, ${got.length}/${n}: ${got.join(' · ') || 'עוד לא מצאתם אף אחד'}. אותם לא פותרים, הם מגיעים ממה שעושים באתר.`,
-    badges:{owl:['🦉','ינשוף לילה'], curious:['🧐','סקרן'], snake:['🐍','נחש זהב'], painter:['🎨','צייר'], bilingual:['🌍','דו־לשוני'], regular:['📅','קבוע'], artist:['✏️','אמן'], dizzy:['🌀','סחרחורת']},
+    badges:{owl:['🦉','ינשוף לילה'], curious:['🧐','סקרן'], snake:['🐍','נחש זהב'], painter:['🎨','צייר'], bilingual:['🌍','דו־לשוני'], regular:['📅','קבוע'], artist:['✏️','אמן'], dizzy:['🌪️','טורנדו']},
     toyLines:['יש נחש במגף שלי! 🐍', 'אל האינסוף ומעבר לו! 🚀', 'ידיים לשמיים! 🤠', 'יי־הא! 🐴', 'מישהו כתב את השם שלו על המגף שלי? 🥾', 'תמשכו שוב, יש לי עוד משפטים 🤠'],
     toyBoot:'יש נחש במגף שלי! 🐍',
     infinity:'אל האינסוף ומעבר לו! 🚀 וחזרנו בשלום.',
@@ -1022,7 +1036,7 @@ const L = {
       {k:'ובינתיים', t:'מדעי המדינה.', d:'סטודנט למדעי המדינה ויחסים בינלאומיים. להבין אנשים, אינטרסים ואיך מגיעים להסכמה.'}],
     funnel:['לידים', 'שיחות', 'פגישות', 'סגירות'],
     workKick:'פרויקטים', workTitle:'מה בניתי.',
-    themesKick:'ערכות נושא', themesTitle: n => `${n} ערכות. תבחרו אחת.`, themesHint:'גוררים הצידה כדי לסובב, לחיצה על ערכה צובעת את כל האתר.', dizzy: name => `🌀 סובבת חזק מדי! הגלגל בחר בשבילך: ${name}`,
+    themesKick:'ערכות נושא', themesTitle: n => `${n} ערכות. תבחרו אחת.`, themesHint:'גוררים הצידה כדי לסובב, לחיצה על ערכה צובעת את כל האתר.', dizzy:'🌪️ יצרת טורנדו! לאט, לאט…',
     secretsKick:'מצבים סודיים', secretsTitle: (n, f) => f ? `${n} סודות. מצאתם ${f}.` : `${n} סודות. כמה תמצאו?`,
     secretsSub:'כל אחד הופך את האתר כולו למשהו אחר. פותחים אותם בחידות בצ׳אט.', secretsPlay:'🎮 לחידות', secretsTour:'🎬 סיור של חצי דקה', locked:'נעול',
     endTitle:'בוא נדבר.', endSub:'וואטסאפ, מייל או לינקדאין. אני עונה מהר.', foot:'ליאב בייטמן · 2026',
@@ -1131,7 +1145,7 @@ const L = {
     drawLabel:'Draw and send a doodle', doodleHint:'Draw something here 👇 It stays only with you.', doodleSend:'✈️ Send', doodleClear:'Clear', doodleCancel:'Cancel', doodleAlt:'Your doodle',
     doodleReplies:['Wow, a work of art 🎨', 'This is going straight on the fridge 😄', 'Wait, is that me? 😅', 'Picasso who? 🖌️', "I'd hang this in the office 🖼️"],
     badgeNew:'Hidden achievement', badgeLine: (got, n) => `🏅 There are hidden achievements too, ${got.length}/${n}: ${got.join(' · ') || 'none found yet'}. You don't solve these, they come from what you do on the site.`,
-    badges:{owl:['🦉','Night owl'], curious:['🧐','Curious'], snake:['🐍','Golden snake'], painter:['🎨','Painter'], bilingual:['🌍','Bilingual'], regular:['📅','Regular'], artist:['✏️','Artist'], dizzy:['🌀','Dizzy']},
+    badges:{owl:['🦉','Night owl'], curious:['🧐','Curious'], snake:['🐍','Golden snake'], painter:['🎨','Painter'], bilingual:['🌍','Bilingual'], regular:['📅','Regular'], artist:['✏️','Artist'], dizzy:['🌪️','Tornado']},
     toyLines:["There's a snake in my boot! 🐍", 'To infinity and beyond! 🚀', 'Reach for the sky! 🤠', 'Yee-haw! 🐴', 'Somebody wrote their name on my boot? 🥾', 'Pull again, I have more lines 🤠'],
     toyBoot:"There's a snake in my boot! 🐍",
     infinity:'To infinity and beyond! 🚀 And back, safe and sound.',
@@ -1152,7 +1166,7 @@ const L = {
       {k:'Meanwhile', t:'Political Science.', d:'A Political Science & International Relations student. Understanding people, interests and how to reach a deal.'}],
     funnel:['Leads', 'Calls', 'Meetings', 'Closed'],
     workKick:'Projects', workTitle:'What I built.',
-    themesKick:'Themes', themesTitle: n => `${n} themes. Pick one.`, themesHint:'Drag sideways to turn it, tap a theme to paint the whole site.', dizzy: name => `🌀 Spun too hard! The wheel picked for you: ${name}`,
+    themesKick:'Themes', themesTitle: n => `${n} themes. Pick one.`, themesHint:'Drag sideways to turn it, tap a theme to paint the whole site.', dizzy:'🌪️ You made a tornado! Easy there…',
     secretsKick:'Secret modes', secretsTitle: (n, f) => f ? `${n} secrets. You found ${f}.` : `${n} secrets. How many will you find?`,
     secretsSub:'Each one turns the whole site into something else. Unlock them with riddles in the chat.', secretsPlay:'🎮 To the riddles', secretsTour:'🎬 A half-minute tour', locked:'Locked',
     endTitle:"Let's talk.", endSub:'WhatsApp, email or LinkedIn. I answer fast.', foot:'Liav Bateman · 2026',
@@ -2211,12 +2225,11 @@ function scrollTick(){
   if (root.classList.contains('chatfull')) return;   // the page is behind the chat: the keyboard's scrolling must not move anything
   heroAt();
   const vh = innerHeight;
-  for (const sec of SC){
+  for (const sec of FINE ? SC : []){
     const r = sec.getBoundingClientRect();
     if (r.bottom < -vh || r.top > vh * 2) continue;
     const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh)));
     sec.style.setProperty('--p', p.toFixed(4));
-    if (!FINE) continue;
     if (sec.id === 's-what') whatAt(p, r.top < vh && r.bottom > 0);
     if (sec.id === 's-work') workAt(p);
   }
@@ -2224,6 +2237,7 @@ function scrollTick(){
   let cur = null;
   for (const a of snav.querySelectorAll('a[href^="#s-"]')){ const t = document.querySelector(a.getAttribute('href')).getBoundingClientRect(); if (t.top < vh * .5 && t.bottom > vh * .5) cur = a; }
   snav.querySelectorAll('a').forEach(a => a.classList.toggle('on', a === cur));
+  sectionTint();
 }
 let heroTilted = false;
 function heroAt(){
@@ -2299,25 +2313,26 @@ function whatAt(p, seen){
 }
 // a dotted globe that turns, with a ping on Israel: drawn on a canvas, only while it's on screen
 const globe = document.getElementById('globe'), gctx = globe.getContext('2d');
-const GPTS = (() => { const pts = [], N = 900, g = Math.PI * (3 - Math.sqrt(5)); for (let i = 0; i < N; i++){ const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y); pts.push([Math.cos(g * i) * r, y, Math.sin(g * i) * r]); } return pts; })();
+const GPTS = (() => { const pts = [], N = FINE ? 900 : 520, g = Math.PI * (3 - Math.sqrt(5)); for (let i = 0; i < N; i++){ const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y); pts.push([Math.cos(g * i) * r, y, Math.sin(g * i) * r]); } return pts; })();
 const IL = (() => { const la = 31.5 * Math.PI / 180, lo = 35 * Math.PI / 180; return [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)]; })();
 let globeOn = false, globeSpin = 0;
+if (!FINE) globe.width = globe.height = 600;                        // phones: a smaller canvas to redraw each frame
 function globeRun(on){ if (on && !globeOn){ globeOn = true; requestAnimationFrame(globeDraw); } globeOn = on; }
 function globeDraw(now){
   if (!globeOn) return;
-  const W = globe.width, R = W * .42, cx = W / 2, cy = W / 2, cs = getComputedStyle(globe);
+  const W = globe.width, R = W * .42, cx = W / 2, cy = W / 2, cs = getComputedStyle(globe), u = W / 1000;
   const ink = cs.getPropertyValue('--ink').trim() || '#1a1a1a', hl = cs.getPropertyValue('--hl').trim() || '#fff';
   const a = (reduce ? 0 : now / 9000) + globeSpin * .35, ca = Math.cos(a), sa = Math.sin(a), tilt = -.35, ct = Math.cos(tilt), st = Math.sin(tilt);
   const proj = ([x, y, z]) => { const x1 = x * ca + z * sa, z1 = -x * sa + z * ca; const y1 = y * ct - z1 * st, z2 = y * st + z1 * ct; return [cx + x1 * R, cy - y1 * R, z2]; };
   gctx.clearRect(0, 0, W, W);
   gctx.fillStyle = ink;
-  for (const pt of GPTS){ const [x, y, z] = proj(pt); gctx.globalAlpha = z > 0 ? .25 + .65 * z : .07; gctx.beginPath(); gctx.arc(x, y, z > 0 ? 4.2 : 2.6, 0, 7); gctx.fill(); }
-  gctx.globalAlpha = .3; gctx.strokeStyle = ink; gctx.lineWidth = 3; gctx.beginPath(); gctx.arc(cx, cy, R + 16, 0, 7); gctx.stroke();
+  for (const pt of GPTS){ const [x, y, z] = proj(pt); gctx.globalAlpha = z > 0 ? .25 + .65 * z : .07; gctx.beginPath(); gctx.arc(x, y, (z > 0 ? 4.2 : 2.6) * u, 0, 7); gctx.fill(); }
+  gctx.globalAlpha = .3; gctx.strokeStyle = ink; gctx.lineWidth = 3 * u; gctx.beginPath(); gctx.arc(cx, cy, R + 16 * u, 0, 7); gctx.stroke();
   const [x, y, z] = proj(IL);
   if (z > -.1){
     const k = (now / 1400) % 1;
-    gctx.globalAlpha = (1 - k) * .9; gctx.strokeStyle = hl; gctx.lineWidth = 6; gctx.beginPath(); gctx.arc(x, y, 14 + k * 60, 0, 7); gctx.stroke();
-    gctx.globalAlpha = 1; gctx.fillStyle = hl; gctx.beginPath(); gctx.arc(x, y, 13, 0, 7); gctx.fill(); gctx.strokeStyle = ink; gctx.lineWidth = 4; gctx.stroke();
+    gctx.globalAlpha = (1 - k) * .9; gctx.strokeStyle = hl; gctx.lineWidth = 6 * u; gctx.beginPath(); gctx.arc(x, y, (14 + k * 60) * u, 0, 7); gctx.stroke();
+    gctx.globalAlpha = 1; gctx.fillStyle = hl; gctx.beginPath(); gctx.arc(x, y, 13 * u, 0, 7); gctx.fill(); gctx.strokeStyle = ink; gctx.lineWidth = 4 * u; gctx.stroke();
   }
   gctx.globalAlpha = 1;
   requestAnimationFrame(globeDraw);
@@ -2390,7 +2405,7 @@ document.getElementById('ring').addEventListener('click', e => {
 // the ring turns when dragged sideways, keeps turning with the flick, then settles on a card.
 // Spun hard enough, it whirls, the heading gets dizzy, and the card it stops on becomes the theme.
 const ringEl = document.getElementById('ring'), stageEl = ringEl.parentNode;
-let ringRot = 0, ringVel = 0, ringDrag = null, ringMoved = false, ringTouched = false, ringSeen = false, ringDizzy = false, ringRaf = 0, ringT = 0;
+let ringRot = 0, ringVel = 0, ringDrag = null, ringMoved = false, ringTouched = false, ringSeen = false, ringRaf = 0, ringT = 0;
 const RING_STEP = 360 / Object.keys(THEMES).length, RING_K = .45, RING_FAST = 1.1;    // degrees per pixel; deg/ms that counts as "too fast"
 const ringSet = () => ringEl.style.setProperty('--rot', ringRot.toFixed(2) + 'deg');
 const ringKick = () => { if (!ringRaf){ ringT = 0; ringRaf = requestAnimationFrame(ringLoop); } };
@@ -2399,26 +2414,79 @@ function ringLoop(now){
   const dt = ringT ? Math.min(40, now - ringT) : 16; ringT = now;
   let busy = false;
   if (!ringDrag){
-    if (Math.abs(ringVel) > .02){ ringRot += ringVel * dt; ringVel *= Math.pow(ringDizzy ? .9984 : .9955, dt); busy = true; }
+    if (Math.abs(ringVel) > .02){ ringRot += ringVel * dt; ringVel *= Math.pow(.9955, dt); busy = true; }
     else if (!ringTouched && !FINE && !reduce){ ringRot -= .009 * dt; busy = ringSeen; }   // a slow drift on phones until it's touched
     else {
       ringVel = 0;
       const target = Math.round(ringRot / RING_STEP) * RING_STEP, d = target - ringRot;
       if (Math.abs(d) > .05){ ringRot += d * Math.min(1, dt * .012); busy = true; }
-      else { ringRot = target; if (ringDizzy){ ringDizzy = false; ringLand(target); } }
+      else ringRot = target;
     }
     ringSet();
   }
   if (busy || ringDrag) ringRaf = requestAnimationFrame(ringLoop); else ringT = 0;
 }
-function ringLand(rot){
-  const p = FINE ? parseFloat(document.getElementById('s-themes').style.getPropertyValue('--p')) || 0 : 0;   // on a computer the scroll turns it too
-  const n = Object.keys(THEMES).length, i = ((Math.round(-(rot - p * 320) / RING_STEP) % n) + n) % n;   // the card facing front
-  const id = Object.keys(THEMES)[i];
-  root.classList.remove('dizzy');
-  applyTheme(id, true); setTimeout(ringMark, 60);
-  voice(T.dizzy(T.themes[id]), stageEl);
-  setTimeout(() => earn('dizzy'), 2700); track('ring/dizzy');   // the badge's bubble after the wheel's own line
+function tornado(){
+  if (reduce || document.getElementById('twister')) return;
+  const sr = stageEl.getBoundingClientRect(), cx = sr.left + sr.width / 2, base = sr.top + sr.height * .8;
+  const top = Math.min(sr.top - 40, 60), H = Math.max(200, base - top), maxR = Math.min(innerWidth * .44, 380);
+  const ink = getComputedStyle(stageEl).color, NS = 'http://www.w3.org/2000/svg';
+  const wrap = document.createElement('div'); wrap.id = 'twister'; wrap.setAttribute('aria-hidden', 'true');
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', innerWidth); svg.setAttribute('height', innerHeight); wrap.appendChild(svg);
+  const L = 20, layers = [];
+  for (let k = 0; k < L; k++){
+    const e = document.createElementNS(NS, 'ellipse'), dash = 18 + Math.random() * 70;
+    e.setAttribute('fill', 'none'); e.setAttribute('stroke', ink); e.setAttribute('stroke-linecap', 'round');
+    e.setAttribute('stroke-width', (1.6 + k * .14).toFixed(2)); e.setAttribute('stroke-dasharray', `${dash.toFixed(0)} ${(dash * .7 + 14).toFixed(0)}`);
+    svg.appendChild(e); layers.push({e, off:Math.random() * 300, sp:.8 + Math.random() * .6});
+  }
+  const ids = Object.keys(THEMES), riders = [];
+  ids.forEach((id, i) => {
+    const t = THEMES[id], d = document.createElement('div'); d.className = 'tw-card';
+    d.style.background = t.bg; d.style.color = t.ink; d.textContent = T.themes[id]; wrap.appendChild(d);
+    riders.push({d, a:i / ids.length * 6.283, h:.15 + (i % 4) * .17, w:3 + Math.random() * 1.4, card:true});
+  });
+  for (let i = 0; i < 40; i++){
+    const d = document.createElement('i'); d.className = 'tw-bit'; const t = THEMES[ids[i % ids.length]];
+    d.style.background = [t.bg, t.hl, t.ink][i % 3]; wrap.appendChild(d);
+    riders.push({d, a:Math.random() * 6.283, h:Math.random(), w:5 + Math.random() * 4, rise:.12 + Math.random() * .2});
+  }
+  document.body.appendChild(wrap);
+  ringEl.classList.add('gone');
+  root.classList.remove('dizzy'); void root.offsetWidth; root.classList.add('dizzy');
+  if (navigator.vibrate) navigator.vibrate([30, 60, 30, 60, 30]);
+  const t0 = performance.now(), DUR = 4400, R = y => 12 + Math.pow(y, 1.45) * maxR;   // y: 0 at the funnel's foot, 1 at its top
+  (function frame(now){
+    const t = (now - t0) / DUR;
+    if (t >= 1){
+      wrap.remove(); ringEl.classList.remove('gone'); root.classList.remove('dizzy');
+      voice(T.dizzy, stageEl); setTimeout(() => earn('dizzy'), 2700); return;
+    }
+    const s = now / 1000, grow = Math.min(1, t / .2), end = t > .78 ? (t - .78) / .22 : 0, ease = end * end * (3 - 2 * end);
+    const sway = y => Math.sin(s * 2.4 + y * 3.4) * 30 * y + Math.sin(s * 1.5) * 16;
+    layers.forEach(({e, off, sp}, k) => {
+      const y = k / (L - 1), shown = y <= grow * (1 - ease * .9);
+      e.style.opacity = shown ? ((.2 + .55 * (1 - y * .5)) * (1 - ease)).toFixed(3) : 0;
+      if (!shown) return;
+      const r = R(y);
+      e.setAttribute('cx', (cx + sway(y)).toFixed(1)); e.setAttribute('cy', (base - y * H).toFixed(1));
+      e.setAttribute('rx', r.toFixed(1)); e.setAttribute('ry', (r * .2 + 3).toFixed(1));
+      e.setAttribute('stroke-dashoffset', (off - s * sp * r * 2.2).toFixed(1));
+    });
+    for (const p of riders){
+      let y = p.card ? Math.min(.92, p.h * Math.min(1, t / .45) + .08) : (p.h + t * p.rise * 4) % 1;
+      y = Math.min(y, grow);
+      const a = p.a + s * p.w * (1.4 - y * .6), r = R(y) * (p.card ? .92 : 1.05), z = Math.cos(a);
+      let x = cx + sway(y) + Math.sin(a) * r, py = base - y * H + z * (r * .2 + 3);
+      let sc = .55 + .45 * (z + 1) / 2;
+      if (end){ x += (cx - x) * ease; py += (sr.top + sr.height / 2 - py) * ease; sc *= 1 - ease * .7; }   // everything drops back into the ring
+      p.d.style.transform = `translate3d(${x.toFixed(1)}px,${py.toFixed(1)}px,0) rotate(${(Math.sin(a) * 30 + (p.card ? 0 : s * 400)).toFixed(1)}deg) scale(${(p.card ? sc * (.45 + .55 * Math.abs(z)) : sc).toFixed(3)},${sc.toFixed(3)})`;
+      p.d.style.zIndex = z > 0 ? 2 : 0;
+      p.d.style.opacity = (Math.min(1, grow * 1.5) * (p.card ? 1 : 1 - ease) * (z > 0 ? 1 : .7)).toFixed(3);
+    }
+    requestAnimationFrame(frame);
+  })(t0);
+  track('ring/tornado');
 }
 stageEl.addEventListener('pointerdown', e => {
   if (e.button > 0) return;
@@ -2441,11 +2509,7 @@ const ringUp = e => {
   const d = ringDrag; if (!d || (e && e.pointerId !== d.id)) return;
   ringDrag = null; stageEl.classList.remove('grab');
   if (d.on && performance.now() - d.t > 90) ringVel = 0;                 // held still before letting go: no flick
-  if (Math.abs(ringVel) > RING_FAST && !reduce){
-    ringDizzy = true; ringVel = Math.sign(ringVel) * Math.min(3.2, Math.abs(ringVel) * 1.6);
-    root.classList.remove('dizzy'); void root.offsetWidth; root.classList.add('dizzy');
-    setTimeout(() => root.classList.remove('dizzy'), 1700);
-  }
+  if (Math.abs(ringVel) > RING_FAST && !reduce){ ringVel = 0; tornado(); }   // spun too hard: a tornado
   setTimeout(() => { ringMoved = false; }, 0);                           // after the click that follows a drag
   ringKick();
 };
@@ -2504,7 +2568,7 @@ function sectionColors(){
   const secs = [...more.children];
   if (mode){                                                       // the secret modes paint the whole page their own way
     more.classList.remove('tinted'); secPal = {};
-    secs.forEach(s => ['--ink', '--on-ink', '--hl', '--line'].forEach(k => s.style.removeProperty(k)));
+    secs.forEach(s => ['--ink', '--on-ink', '--hl', '--line', '--sbg'].forEach(k => s.style.removeProperty(k)));
     snav.style.removeProperty('--bg'); snav.style.removeProperty('--ink'); snav.style.removeProperty('--on-ink');
     root.style.removeProperty('--sb-bg'); root.style.removeProperty('--sb-ink'); secCur = null; sbRepaint();
     return;
@@ -2521,7 +2585,7 @@ function sectionColors(){
   };
   for (const s of secs){
     const p = secPal[s.id]; if (!p) continue;
-    s.style.setProperty('--ink', p[1]); s.style.setProperty('--on-ink', p[0]); s.style.setProperty('--hl', p[2]);
+    s.style.setProperty('--ink', p[1]); s.style.setProperty('--on-ink', p[0]); s.style.setProperty('--hl', p[2]); s.style.setProperty('--sbg', p[0]);
     s.style.setProperty('--line', `color-mix(in srgb, ${p[1]} 25%, transparent)`);
   }
   more.classList.add('tinted'); secCur = undefined; sectionTint();   // undefined: always repaint, also on the first screen
@@ -2535,13 +2599,13 @@ function sectionTint(){
   for (const s of document.getElementById('more').children){ const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid){ cur = s.id; break; } }
   if (cur === secCur) return; secCur = cur;
   const more = document.getElementById('more'), p = secPal[cur];
-  if (p){ more.style.setProperty('--mbg', p[0]); snav.style.setProperty('--bg', p[0]); snav.style.setProperty('--ink', p[1]); snav.style.setProperty('--on-ink', p[0]); }
+  if (p){ if (FINE) more.style.setProperty('--mbg', p[0]); snav.style.setProperty('--bg', p[0]); snav.style.setProperty('--ink', p[1]); snav.style.setProperty('--on-ink', p[0]); }
   else { more.style.setProperty('--mbg', 'transparent'); snav.style.removeProperty('--bg'); snav.style.removeProperty('--ink'); snav.style.removeProperty('--on-ink'); }
   // the page's scrollbar too (Chrome keeps a drawn scrollbar's colors until it's rebuilt: a one-frame overflow flip rebuilds it)
+  if (!FINE) return;                                                 // phones draw no scrollbar
   if (p){ root.style.setProperty('--sb-bg', p[0]); root.style.setProperty('--sb-ink', p[1]); } else { root.style.removeProperty('--sb-bg'); root.style.removeProperty('--sb-ink'); }
   sbRepaint();
 }
-addEventListener('scroll', () => requestAnimationFrame(sectionTint), {passive:true});
 
 // ---- on a computer: buttons lean toward the pointer (Liav dropped the custom cursor) ----
 if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce){
