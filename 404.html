@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<!-- GitHub Pages serves this for any address on liavbateman.com that has no page.
+     It can be served at any depth (/a/b/c), so every link and file here starts with "/".
+     THEMES and iconSvg are copies of the ones in index.html: change both together.
+     A question typed here goes to the site through sessionStorage ('ask'), never through the address. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>404 · ליאב בייטמן</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ff5a36">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#ff5a36;--ink:#1a1a1a;--on-ink:#fff;--hl:#fff;--paper:#f4f1ec;--card:#fff;--line:#ddd6cc;--link:#ff7a5c;--hot:#ff5a36;--on-hot:#1a1a1a}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{min-height:100dvh;background:var(--bg);color:var(--ink);font-family:"Rubik",system-ui,sans-serif;display:grid;place-items:center;
+    padding:clamp(14px,3vw,36px);-webkit-font-smoothing:antialiased}
+  .wrap{width:min(100%,980px);display:grid;grid-template-columns:1fr minmax(0,420px);gap:clamp(20px,5vw,64px);align-items:center}
+  .big{font-weight:900;font-size:clamp(72px,13vw,170px);line-height:.85;letter-spacing:-.03em;margin:0;white-space:nowrap}
+  .big span{display:block;color:var(--hl)}
+  .big .n{direction:ltr;unicode-bidi:isolate;display:inline-block;animation:wobble 2.6s ease-in-out infinite}
+  @keyframes wobble{0%,70%,100%{transform:none}78%{transform:rotate(-6deg)}86%{transform:rotate(4deg)}92%{transform:rotate(-2deg)}}
+  .sub{margin:18px 0 0;font-size:clamp(16px,1.9vw,20px);font-weight:500;max-width:28ch;opacity:.85}
+  .home{display:inline-block;margin-top:22px;font-weight:700;font-size:15px;text-decoration:none;color:var(--on-ink);background:var(--ink);
+    border:2px solid var(--ink);border-radius:999px;padding:9px 18px}
+  .home:hover,.home:focus-visible{background:transparent;color:var(--ink);outline:none}
+  .phone{background:var(--paper);border-radius:28px;border:6px solid var(--ink);box-shadow:0 30px 60px -20px rgba(0,0,0,.45);
+    display:flex;flex-direction:column;overflow:hidden;min-height:430px}
+  .who{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--ink);color:var(--on-ink)}
+  .av{width:40px;height:40px;border-radius:50%;background:var(--hot);display:grid;place-items:center;font-weight:900;color:var(--on-hot);direction:ltr;flex:none}
+  .who small{display:block;opacity:.7;font-size:12px}
+  .log{flex:1;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.45;font-size:15px;animation:pop .25s ease-out both;overflow-wrap:anywhere}
+  .them{align-self:flex-start;background:var(--ink);color:var(--on-ink);border-end-start-radius:4px}
+  .me{align-self:flex-end;background:var(--card);border:2px solid var(--ink);border-end-end-radius:4px}
+  .me code{font:600 14px ui-monospace,"Cascadia Mono",Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+  .meta{display:block;font-size:11px;opacity:.6;margin-top:3px;text-align:end;direction:ltr}
+  [dir=rtl] .meta{text-align:start}
+  .typing{align-self:flex-start;background:var(--ink);border-radius:18px;padding:12px 14px;display:flex;gap:4px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--on-ink);opacity:.4;animation:dot 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes dot{50%{opacity:1;transform:translateY(-2px)}}
+  @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}}
+  .replies{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 4px;border-top:1px solid var(--line);min-height:48px}
+  .replies a{font:500 14px "Rubik",sans-serif;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none;animation:pop .25s ease-out both}
+  .replies a.hot{background:var(--hot);color:var(--on-hot);border-color:var(--hot)}
+  .replies a:hover,.replies a:focus-visible{background:var(--ink);color:var(--on-ink);outline:none}
+  form{display:flex;gap:8px;padding:6px 12px 12px}
+  input{flex:1;min-width:0;font:400 15px "Rubik",sans-serif;padding:11px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+  input:focus{border-color:var(--ink)}
+  input::placeholder{color:var(--ink);opacity:.5}
+  form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--on-ink);cursor:pointer;display:grid;place-items:center}
+  form button svg{width:18px;height:18px}
+  [dir=rtl] form button svg{transform:scaleX(-1)}
+  form button:hover,form button:focus-visible{background:var(--hot);color:var(--on-hot);outline:2px solid var(--ink)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  html[data-theme=yellowblack] body{background:repeating-linear-gradient(-45deg,#0d0d0d 0 22px,#141414 22px 44px)}
+  @media (max-width:780px){
+    body{place-items:start center}
+    .wrap{grid-template-columns:1fr;gap:22px}
+    .sub{display:none}
+    .home{display:none}
+    input{font-size:16px}
+  }
+  @media (prefers-reduced-motion:reduce){.msg,.replies a,.typing i,.big .n{animation:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="big"><b class="n">404</b><span data-t="oops"></span></h1>
+    <p class="sub" data-t="sub"></p>
+    <a class="home" href="/" data-t="home"></a>
+  </header>
+  <section class="phone" aria-labelledby="liav">
+    <div class="who"><div class="av" aria-hidden="true">LB</div><div><span id="liav" data-t="liav"></span><small data-t="status"></small></div></div>
+    <div class="log" id="log" role="log" aria-live="polite"></div>
+    <div class="replies" id="replies"></div>
+    <form id="ask">
+      <label class="sr" for="q" data-t="qlabel"></label>
+      <input id="q" autocomplete="off">
+      <button type="submit" id="send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
+    </form>
+  </section>
+</div>
+<script>
+const L = {
+  he: {title:'404 · ליאב בייטמן', oops:'אופס.', sub:'הדף הזה לא קיים. אבל אני כן 🙂', home:'חזרה לאתר', liav:'ליאב בייטמן', status:'מחפש את הדף…',
+       statusDone:'זמין · liavbateman.com', qlabel:'שאלה לליאב', ph:'או תשאלו אותי משהו…', send:'שליחה',
+       lines:['הממ, אין פה דף כזה 🤔', 'אולי הקישור נשבר, או שהייתה טעות הקלדה. אבל אני עדיין כאן 🙂', 'אפשר לחזור לאתר, או לשאול אותי משהו ישר מפה:'],
+       back:'חזרה לאתר', wa:'וואטסאפ'},
+  en: {title:'404 · Liav Bateman', oops:'Oops.', sub:"This page doesn't exist. But I do 🙂", home:'Back to the site', liav:'Liav Bateman', status:'looking for that page…',
+       statusDone:'around · liavbateman.com', qlabel:'A question for Liav', ph:'Or ask me something…', send:'Send',
+       lines:["Hmm, there's no page here 🤔", "Maybe the link broke, or there's a typo. But I'm still here 🙂", 'Head back to the site, or ask me something right here:'],
+       back:'Back to the site', wa:'WhatsApp'},
+};
+const THEMES = {
+  orange:  {bg:'#ff5a36', ink:'#1a1a1a', 'on-ink':'#ffffff', hl:'#ffffff', paper:'#f4f1ec', card:'#ffffff', line:'#ddd6cc', link:'#ff7a5c', hot:'#ff5a36', 'on-hot':'#1a1a1a'},
+  electric:{bg:'#2b44ff', ink:'#ffffff', 'on-ink':'#10113a', hl:'#d9ff3f', paper:'#10113a', card:'#1d2063', line:'#2e3280', link:'#2b44ff', hot:'#d9ff3f', 'on-hot':'#10113a'},
+  night:   {bg:'#111111', ink:'#f4f1ec', 'on-ink':'#111111', hl:'#ff5a36', paper:'#1a1a1a', card:'#262626', line:'#333333', link:'#c8381a', hot:'#ff5a36', 'on-hot':'#111111'},
+  lime:    {bg:'#d9ff3f', ink:'#111111', 'on-ink':'#d9ff3f', hl:'#5a3dff', paper:'#f7fbe6', card:'#ffffff', line:'#dfe8b8', link:'#d9ff3f', hot:'#5a3dff', 'on-hot':'#ffffff'},
+  pink:    {bg:'#ffc2d1', ink:'#4a0e22', 'on-ink':'#ffe8ee', hl:'#c2185b', paper:'#fff6f8', card:'#ffffff', line:'#f3d3dc', link:'#ffc2d1', hot:'#c2185b', 'on-hot':'#ffffff'},
+  sand:    {bg:'#eadfc8', ink:'#2a2118', 'on-ink':'#f7f1e5', hl:'#b4532a', paper:'#faf6ee', card:'#ffffff', line:'#e3d8c3', link:'#f0a27c', hot:'#b4532a', 'on-hot':'#ffffff'},
+  bluewhite:{bg:'#ffffff', ink:'#0a2a6b', 'on-ink':'#ffffff', hl:'#1d4ed8', paper:'#f3f6ff', card:'#ffffff', line:'#d5def5', link:'#a9c1ff', hot:'#1d4ed8', 'on-hot':'#ffffff'},
+  yellowblack:{bg:'#0d0d0d', ink:'#ffd400', 'on-ink':'#0d0d0d', hl:'#ffffff', paper:'#161616', card:'#222222', line:'#333333', link:'#5a4300', hot:'#ffd400', 'on-hot':'#0d0d0d'},
+};
+const ICON_PIXELS = ['...x...xxx......','...x...x..x.....','...x...x..x.....','...x...xxx......','...x...x..x.....','...x...x..x.....','...xxx.xxx...d..'];
+function iconSvg(t){
+  let cells = '';
+  ICON_PIXELS.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== '.') cells += `<rect x="${x*4}" y="${(y+4)*4}" width="4" height="4" fill="${c === 'd' ? t.hl : t.ink}"/>`;
+  }));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges"><rect width="64" height="64" rx="14" fill="${t.bg}" shape-rendering="auto"/>${cells}</svg>`;
+}
+const store = k => { try { return localStorage.getItem(k); } catch { return null; } };
+
+// the visitor's theme and language, the same way the site picks them
+const OLD_THEMES = {israel:'bluewhite'};
+let id = OLD_THEMES[store('theme')] || store('theme'); if (!THEMES[id]) id = 'orange';
+const t = THEMES[id], root = document.documentElement;
+for (const [k, v] of Object.entries(t)) root.style.setProperty('--' + k, v);
+root.dataset.theme = id;
+document.querySelector('meta[name="theme-color"]').content = t.bg;
+document.querySelector('link[rel="icon"]').href = 'data:image/svg+xml,' + encodeURIComponent(iconSvg(t));
+let lang = store('lang');
+if (!L[lang]) lang = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Jerusalem'
+  || (navigator.languages || [navigator.language]).some(x => /^(he|iw)/i.test(x)) ? 'he' : 'en';
+const W = L[lang];
+root.lang = lang; root.dir = lang === 'he' ? 'rtl' : 'ltr'; document.title = W.title;
+document.querySelectorAll('[data-t]').forEach(el => el.textContent = W[el.dataset.t]);
+const q = document.getElementById('q'); q.placeholder = W.ph; document.getElementById('send').setAttribute('aria-label', W.send);
+
+// count the miss in GoatCounter as "404/<address>", so broken links show up there
+window.goatcounter = {path: () => '404' + decodeURI(location.pathname).slice(0, 80)};
+const gc = document.createElement('script'); gc.async = true; gc.src = 'https://gc.zgo.at/count.js';
+gc.dataset.goatcounter = 'https://liavbateman.goatcounter.com/count'; document.head.appendChild(gc);
+
+// the chat: the visitor "sent" the address, and Liav answers
+const log = document.getElementById('log'), replies = document.getElementById('replies');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+const time = () => new Date().toLocaleTimeString(lang === 'he' ? 'he-IL' : 'en-GB', {hour:'2-digit', minute:'2-digit'});
+function bubble(cls, fill){
+  const m = document.createElement('div'); m.className = 'msg ' + cls; fill(m);
+  const meta = document.createElement('span'); meta.className = 'meta'; meta.textContent = time() + (cls === 'me' ? ' ✓✓' : '');
+  m.appendChild(meta); log.appendChild(m);
+}
+let path = location.pathname; try { path = decodeURI(path); } catch {}
+(async () => {
+  bubble('me', m => { const c = document.createElement('code'); c.textContent = 'liavbateman.com' + path; m.appendChild(c); });
+  for (const line of W.lines){
+    await sleep(500);
+    const ty = document.createElement('div'); ty.className = 'typing'; ty.setAttribute('aria-hidden', 'true'); ty.innerHTML = '<i></i><i></i><i></i>';
+    log.appendChild(ty); await sleep(500 + line.length * 14); ty.remove();
+    bubble('them', m => m.textContent = line);
+  }
+  document.querySelector('.who small').textContent = W.statusDone;
+  for (const [label, href, hot] of [[W.back, '/', true], [W.wa, 'https://wa.me/000000000000', false]]){
+    const a = document.createElement('a'); a.href = href; a.textContent = label; if (hot) a.className = 'hot';
+    if (href.startsWith('http')){ a.target = '_blank'; a.rel = 'noopener'; }
+    replies.appendChild(a);
+  }
+})();
+// a question asked here is answered on the site: it waits in sessionStorage, not in the address
+document.getElementById('ask').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = q.value.trim(); if (!text) return;
+  try { sessionStorage.setItem('ask', text.slice(0, 300)); } catch {}
+  location.href = '/';
+});
+</script>
+</body>
+</html>

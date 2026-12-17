@@ -1339,6 +1339,12 @@ async function start(){
   lines.push(T.intro);
   await say(lines, id);
   if (id === run){ busy = false; offer(); }
+  // a question typed on the 404 page waits in sessionStorage (never in the address): ask it now
+  let pending = null; try { pending = sessionStorage.getItem('ask'); sessionStorage.removeItem('ask'); } catch {}
+  if (pending && id === run){
+    if (matchMedia('(max-width:780px)').matches) document.getElementById('phone').scrollIntoView({behavior:'smooth', block:'start'});
+    qIn.value = pending; document.getElementById('ask').requestSubmit();
+  }
 }
 
 let first = params.get('lang');
