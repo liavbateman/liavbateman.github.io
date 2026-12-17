@@ -609,6 +609,9 @@
   /* ================= the page below the first screen: scroll-driven sections =================
      .sc sections get --p, how far the visitor has scrolled through them (0 to 1), from scrollTick() */
   .more{position:relative;z-index:1;overflow-x:clip}
+  /* leaving the first screen on a computer: the chat phone tilts back and shrinks away, the words above drift up (heroAt) */
+  html.tilt .hero .wrap{perspective:1500px}
+  html.tilt .hero .phone{transform-origin:50% 100%}
   .sc{position:relative}
   .stick{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
   .kick{display:block;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
@@ -1605,7 +1608,7 @@ function setMode(m){
     m === 'ascii' ? asciiStart() : asciiStop();
     m === 'origami' ? origamiStart() : origamiStop();
     m === 'underwater' ? seaStart() : seaStop();
-    bentoMark(); sectionColors();
+    bentoMark(); sectionColors(); scrollSoon();
   };
   if (prev === 'gravity') gravityStop();
   if (m === 'gravity' || prev === 'gravity'){ change(); if (m === 'gravity') gravityStart(); return; }   // gravity is motion, not a new look
@@ -2173,6 +2176,7 @@ const SC = [...document.querySelectorAll('.sc')], snav = document.getElementById
 let scrollQueued = false;
 function scrollTick(){
   scrollQueued = false;
+  heroAt();
   const vh = innerHeight;
   for (const sec of SC){
     const r = sec.getBoundingClientRect();
@@ -2186,6 +2190,21 @@ function scrollTick(){
   let cur = null;
   for (const a of snav.querySelectorAll('a[href^="#s-"]')){ const t = document.querySelector(a.getAttribute('href')).getBoundingClientRect(); if (t.top < vh * .5 && t.bottom > vh * .5) cur = a; }
   snav.querySelectorAll('a').forEach(a => a.classList.toggle('on', a === cur));
+}
+let heroTilted = false;
+function heroAt(){
+  const ph = document.getElementById('phone'), hd = document.querySelector('.hero header');
+  const h = document.getElementById('top').offsetHeight, q = Math.min(1, Math.max(0, scrollY / (h * .8)));
+  const on = q > 0 && !mode && !reduce && !narrow.matches && !root.classList.contains('chatfull') && !root.classList.contains('rush');
+  if (!on){
+    if (heroTilted){ heroTilted = false; root.classList.remove('tilt'); for (const el of [ph, hd]) for (const k of ['rotate', 'scale', 'translate', 'opacity']) el.style[k] = ''; }
+    return;
+  }
+  heroTilted = true; root.classList.add('tilt');
+  const e = 1 - (1 - q) ** 2;                                      // eases out: quick at first, then settles
+  ph.style.rotate = `x ${(e * 34).toFixed(2)}deg`; ph.style.scale = (1 - e * .24).toFixed(4);
+  ph.style.translate = `0 ${(e * 10).toFixed(2)}vh`; ph.style.opacity = (1 - e * .3).toFixed(3);
+  hd.style.translate = `0 ${(-e * 70).toFixed(1)}px`; hd.style.opacity = (1 - e * .85).toFixed(3);
 }
 const scrollSoon = () => { if (!scrollQueued){ scrollQueued = true; requestAnimationFrame(scrollTick); } };
 addEventListener('scroll', scrollSoon, {passive:true});
