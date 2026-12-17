@@ -42,9 +42,9 @@
   html,body{margin:0}
   body{
     min-height:100dvh;background:var(--bg);color:var(--ink);font-family:"Rubik",system-ui,sans-serif;
-    display:grid;place-items:center;padding:clamp(14px,3vw,36px);
     -webkit-font-smoothing:antialiased;
   }
+  .hero{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:clamp(14px,3vw,36px)}
   .wrap{width:min(100%,1060px);display:grid;grid-template-columns:1fr minmax(0,440px);gap:clamp(20px,5vw,64px);align-items:center}
 
   .big{font-weight:900;font-size:clamp(56px,10vw,132px);line-height:.85;letter-spacing:-.03em;margin:0}
@@ -544,8 +544,165 @@
   .tourbar button{border:0;border-radius:999px;padding:5px 11px;background:#fff;color:#111;font:inherit;cursor:pointer}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+  /* ================= the page below the first screen: scroll-driven sections =================
+     .sc sections get --p, how far the visitor has scrolled through them (0 to 1), from scrollTick() */
+  .more{position:relative;z-index:1;overflow-x:clip}
+  .sc{position:relative}
+  .stick{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+  .kick{display:block;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+  .shead{padding:0 clamp(20px,6vw,90px);max-width:1240px;margin:0 auto;width:100%}
+  .shead h2{font-size:clamp(40px,6.6vw,92px);font-weight:900;letter-spacing:-.035em;margin:.08em 0 0;line-height:.95}
+  .shead p{font-size:clamp(16px,1.5vw,20px);opacity:.8;margin:.7em 0 0;line-height:1.5}
+  .rv{opacity:0;transform:translateY(46px);transition:opacity .9s,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+  .rv.in{opacity:1;transform:none}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:14px 24px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);
+    font:800 16px/1 Rubik,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .2s,background-color .35s,color .35s}
+  .pill:hover{transform:translateY(-2px)}
+  .pill.hot{background:var(--ink);color:var(--on-ink)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+  /* the floating glass bar, once the first screen is behind */
+  .snav{position:fixed;top:12px;left:50%;z-index:50;transform:translate(-50%,-160%);transition:transform .55s cubic-bezier(.2,.8,.2,1);
+    display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;
+    background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);
+    box-shadow:0 10px 30px rgba(0,0,0,.16),inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent)}
+  .snav.show{transform:translate(-50%,0)}
+  .snav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:9px 14px;border-radius:999px;white-space:nowrap;transition:background-color .3s}
+  .snav a.on{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+  .snav a.cta{background:var(--ink);color:var(--on-ink);margin-inline-start:4px}
+  .snav .lb{width:34px;height:34px;padding:0;background:var(--pixicon) center/22px no-repeat}
+  html.chatfull .snav{display:none}
+
+  /* 1 · a statement whose words light up as you scroll */
+  .stmt{height:230vh}
+  .stmt .stick{display:grid;place-items:center;padding:0 clamp(20px,6vw,90px)}
+  .words{max-width:1050px;margin:0;font-weight:900;font-size:clamp(32px,5.6vw,76px);line-height:1.07;letter-spacing:-.025em}
+  .words span{opacity:calc(.13 + .87 * clamp(0, (var(--p,0) * 1.3 - var(--k)) * 9, 1))}
+  .words span.em{color:var(--hl)}
+
+  /* 2 · what I do: the text steps through while the picture beside it changes */
+  .what{height:400vh}
+  .what .stick{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(24px,5vw,80px);padding:0 clamp(20px,6vw,90px);max-width:1240px;margin:0 auto}
+  .steps{position:relative;height:340px}
+  .step{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(34px);transition:opacity .5s,transform .7s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+  .step.on{opacity:1;transform:none}
+  .step.past{transform:translateY(-34px)}
+  .step h3{font-size:clamp(46px,7.4vw,104px);font-weight:900;margin:.08em 0 .22em;letter-spacing:-.035em;line-height:.92}
+  .step p{font-size:clamp(17px,1.6vw,22px);line-height:1.5;max-width:32ch;opacity:.85;margin:0}
+  .vis{position:relative;width:100%;aspect-ratio:1;max-height:72vh;margin:auto}
+  .v{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.9);transition:opacity .6s,transform .9s cubic-bezier(.2,.8,.2,1)}
+  .v.on{opacity:1;transform:none}
+  .wdots{position:absolute;inset-inline-start:clamp(20px,6vw,90px);bottom:6vh;display:flex;gap:8px}
+  .wdots i{width:8px;height:8px;border-radius:9px;background:var(--ink);opacity:.25;transition:width .4s,opacity .4s}
+  .wdots i.on{width:26px;opacity:.9}
+  .funnel{width:min(100%,460px);display:grid;gap:16px;text-align:center}
+  .fb{display:grid;gap:7px;font-weight:800;font-size:15px}
+  .fb b{display:block;height:50px;border-radius:16px;background:var(--ink);margin-inline:auto;width:calc(var(--w) * var(--lp,0) + 8%);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  .fb:last-child b{background:var(--hl);box-shadow:0 0 0 2px var(--ink)}
+  .term{width:min(100%,480px);border-radius:18px;background:#0e0f13;color:#e6e6e6;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);overflow:hidden;text-align:left}
+  .tbar{display:flex;align-items:center;gap:7px;padding:12px 14px;background:#1b1d24;font:600 12px/1 ui-monospace,Menlo,Consolas,monospace;color:#8a8f9c}
+  .tbar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.tbar i+i{background:#febc2e}.tbar i+i+i{background:#28c840}
+  .tbar span{margin-inline-start:auto}
+  .term pre{margin:0;padding:18px 18px 22px;min-height:250px;font:500 clamp(12px,1.25vw,15px)/1.75 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+  .term .pr{color:#9be15d}.term .ok{color:#28c840}.term .dim{color:#8a8f9c}.term .hl{color:#febc2e}
+  .term .cur{display:inline-block;width:.6em;height:1.1em;vertical-align:-.2em;background:#e6e6e6;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  #globe{width:min(100%,500px);aspect-ratio:1}
+
+  /* 3 · projects slide sideways while you scroll down */
+  .work .stick{display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,4vh,40px);padding-top:50px}
+  .wcard{max-width:calc((100dvh - 260px) * 1.05)}
+  .track{display:flex;gap:clamp(16px,2vw,26px);padding:0 clamp(20px,6vw,90px);width:max-content;transform:translate3d(var(--tx,0px),0,0);will-change:transform}
+  .wcard{width:min(78vw,500px);flex:none;border-radius:28px;overflow:hidden;background:var(--card);color:var(--ink);text-decoration:none;
+    display:flex;flex-direction:column;box-shadow:0 30px 60px -32px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  .wcard:hover{transform:translateY(-6px)}
+  .wimg{aspect-ratio:1.9;display:grid;place-items:center;overflow:hidden;background:var(--paper)}
+  .wimg img{width:100%;height:100%;object-fit:cover}
+  .wimg img.solo{width:34%;height:auto;object-fit:contain;border-radius:22%}
+  .wb{padding:20px 24px 24px;display:grid;gap:11px}
+  .wb h3{margin:0;font-size:26px;font-weight:900;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+  .wb h3 img{width:34px;height:34px;border-radius:9px}
+  .wb p{margin:0;font-size:16px;line-height:1.5;opacity:.85}
+  .wtags{display:flex;flex-wrap:wrap;gap:6px}
+  .wtags span{font-size:12px;font-weight:700;border:1.5px solid var(--line);border-radius:99px;padding:3px 10px}
+  .wgo{font-weight:800;font-size:15px}
+  .wmore{display:grid;place-items:center;align-content:center;gap:14px;font-size:26px;font-weight:900;background:var(--ink);color:var(--on-ink);min-height:300px}
+  .wmore svg{width:54px;height:54px}
+
+  /* 4 · the themes on a 3D ring that turns with the scroll */
+  .themes3d{height:340vh}
+  .themes3d .stick{display:flex;flex-direction:column;justify-content:center;gap:2vh}
+  .stage{perspective:1500px;display:grid;place-items:center;height:min(58vh,500px);--cw:168px}
+  .ring{position:relative;width:var(--cw);height:calc(var(--cw) * 1.7);transform-style:preserve-3d;
+    transform:translateZ(calc(var(--cw) * -1.75)) rotateX(-7deg) rotateY(calc(var(--p,0) * -320deg))}
+  .tcard{position:absolute;inset:0;border-radius:22px;border:0;padding:14px 12px;cursor:pointer;text-align:start;font:inherit;
+    transform:rotateY(calc(var(--i) * 40deg)) translateZ(calc(var(--cw) * 1.75));box-shadow:0 24px 50px -20px rgba(0,0,0,.5);
+    display:flex;flex-direction:column;gap:8px;overflow:hidden;outline:3px solid transparent;outline-offset:4px;transition:outline-color .3s}
+  .tcard[aria-checked=true]{outline-color:var(--ink)}
+  .tcard b{font-size:22px;font-weight:900;line-height:.9;letter-spacing:-.03em}
+  .tcard b span{display:block}
+  .tcard .mini{flex:1;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:5px;justify-content:flex-end}
+  .tcard .mini i{display:block;height:12px;border-radius:7px;width:70%}
+  .tcard .mini i:nth-child(2){width:50%;align-self:flex-end}
+  .tcard .mini i:nth-child(3){width:60%}
+  .tcard em{font-style:normal;font-weight:800;font-size:13px}
+
+  /* 5 · the secret modes as a bento grid: locked ones are blurred until their riddle is solved */
+  .secrets{padding:18vh 0 8vh}
+  .bento{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1240px;margin:44px auto 34px;padding:0 clamp(20px,6vw,90px)}
+  .tile{position:relative;aspect-ratio:4/3;border-radius:26px;overflow:hidden;border:0;padding:0;cursor:pointer;font:inherit;color:#fff;
+    opacity:0;transform:translateY(40px) scale(.97);transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1),box-shadow .3s;transition-delay:calc(var(--i) * 70ms)}
+  .bento.in .tile{opacity:1;transform:none}
+  .tile:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+  .tile .art{position:absolute;inset:0;transition:filter .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
+  .tile:hover .art{transform:scale(1.05)}
+  .tile .lab{position:absolute;inset-inline-start:16px;bottom:14px;font-weight:800;font-size:16px;text-shadow:0 1px 8px rgba(0,0,0,.6);text-align:start}
+  .tile .lab small{display:block;font-weight:600;font-size:12px;opacity:.85}
+  .tile.locked .art{filter:blur(9px) saturate(.6) brightness(.85);transform:scale(1.18)}
+  .tile.locked::after{content:'🔒';position:absolute;inset:0;display:grid;place-items:center;font-size:30px}
+  .tile.active{box-shadow:0 0 0 4px var(--ink)}
+  .a-pixel{background:repeating-conic-gradient(#ff5a36 0 25%,#1a1a1a 0 50%) 0 0/28px 28px}
+  .a-matrix{background:#020a03;color:#22ff66;font:700 15px/1.05 ui-monospace,monospace;padding:10px;word-break:break-all;text-shadow:0 0 6px #22ff66;overflow:hidden}
+  .a-nineties{background:#008080}
+  .a-nineties::before{content:'';position:absolute;inset:16% 18% 26% 14%;background:#c0c0c0;border:3px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset 0 22px 0 #000080}
+  .a-gameboy{background:radial-gradient(#0f380f 1.2px,transparent 1.6px) 0 0/7px 7px,#9bbc0f}
+  .a-xray{background:linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px) 0 0/22px 22px,#0b3a86}
+  .a-xray::before{content:'';position:absolute;inset:22% 20%;border:2px dashed #9fd3ff}
+  .a-gravity{background:linear-gradient(#ffcf3a,#ff8a3a)}
+  .a-gravity span{position:absolute;bottom:4%;width:20%;aspect-ratio:1;display:grid;place-items:center;background:#1a1a1a;color:#fff;font:900 26px Rubik,sans-serif;border-radius:8px}
+  .a-ascii{background:#fbfbf4;color:#1a1a1a;font:700 13px/1 ui-monospace,monospace;padding:10px;overflow:hidden;white-space:pre;text-align:left}
+  .a-origami{background:linear-gradient(135deg,#ff7a5c 50%,#e14a2a 50%) 0 0/50% 50%,#ff5a36}
+  .a-underwater{background:radial-gradient(circle at 30% 70%,rgba(255,255,255,.5) 3px,transparent 4px),radial-gradient(circle at 70% 40%,rgba(255,255,255,.45) 5px,transparent 6px),
+    radial-gradient(circle at 55% 80%,rgba(255,255,255,.4) 2px,transparent 3px),linear-gradient(#0b8fd0,#04365a 70%,#021c31)}
+
+  /* 6 · the end: one big line and the ways to reach me */
+  .end{min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;padding:14vh 20px 30px;gap:22px}
+  .endbig{font-size:clamp(68px,15vw,210px);font-weight:900;letter-spacing:-.045em;margin:0;line-height:.85}
+  .end p{font-size:clamp(17px,1.7vw,22px);opacity:.8;margin:0}
+  .end footer{margin-top:12vh;font-size:13px;opacity:.55}
+
   @media (max-width:780px){
-    body{place-items:start center}
+    .snav a.n2,.snav a.n3{display:none}
+    .snav a{padding:9px 11px}
+    .what .stick{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:2vh}
+    .vis{max-height:40vh;max-width:40vh}
+    .steps{height:230px}
+    .step h3{font-size:clamp(40px,12vw,60px)}
+    .wdots{bottom:3vh}
+    .stage{--cw:118px;height:46vh}
+    .tcard b{font-size:16px}
+    .bento{grid-template-columns:1fr 1fr;gap:10px}
+    .tile{border-radius:20px}
+    .tile:first-child{grid-row:auto;aspect-ratio:2/1.1}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .rv,.tile,.step,.v{transition:none}
+    .rv,.tile{transform:none}
+    .term .cur{animation:none}
+  }
+
+  @media (max-width:780px){
+    .hero{place-items:start center}
     .wrap{grid-template-columns:1fr;gap:22px}
     .big{font-size:clamp(48px,16vw,84px)}
     .two{margin-top:14px}
@@ -592,6 +749,12 @@
 </style>
 </head>
 <body>
+<nav class="snav" id="snav">
+  <a href="#top" class="lb" data-t="navTop"></a>
+  <a href="#s-what" class="n1" data-t="navWhat"></a><a href="#s-work" class="n2" data-t="navWork"></a><a href="#s-themes" class="n3" data-t="navThemes"></a><a href="#s-secrets" class="n4" data-t="navSecrets"></a>
+  <a href="https://wa.me/000000000000" target="_blank" rel="noopener" class="cta contact" aria-haspopup="menu" data-t="contact"></a>
+</nav>
+<div class="hero" id="top">
 <div class="wrap">
   <header>
     <div class="top"><button type="button" class="lang trophy" id="trophy">🏆 <b>0/4</b></button><button type="button" class="lang" id="lang"></button></div>
@@ -628,6 +791,48 @@
     </div>
   </section>
 </div>
+</div>
+<main class="more" id="more">
+  <section class="stmt sc" id="s-stmt"><div class="stick"><p class="words" id="words"></p></div></section>
+  <section class="what sc" id="s-what">
+    <div class="stick">
+      <div class="steps" id="steps"></div>
+      <div class="vis" aria-hidden="true">
+        <div class="v"><div class="funnel" id="funnel"></div></div>
+        <div class="v"><div class="term" dir="ltr"><div class="tbar"><i></i><i></i><i></i><span>~/crm</span></div><pre id="term"></pre></div></div>
+        <div class="v"><canvas id="globe" width="1000" height="1000"></canvas></div>
+      </div>
+      <div class="wdots" id="wdots" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+  </section>
+  <section class="work sc" id="s-work">
+    <div class="stick">
+      <div class="shead"><span class="kick" data-t="workKick"></span><h2 data-t="workTitle"></h2></div>
+      <div class="track" id="track" role="list"></div>
+    </div>
+  </section>
+  <section class="themes3d sc" id="s-themes">
+    <div class="stick">
+      <div class="shead"><span class="kick" data-t="themesKick"></span><h2 id="themesTitle"></h2><p data-t="themesHint"></p></div>
+      <div class="stage"><div class="ring" id="ring" role="radiogroup"></div></div>
+    </div>
+  </section>
+  <section class="secrets" id="s-secrets">
+    <div class="shead rv"><span class="kick" data-t="secretsKick"></span><h2 id="secretsTitle"></h2><p data-t="secretsSub"></p></div>
+    <div class="bento" id="bento"></div>
+    <div class="row rv"><button type="button" class="pill hot" id="playBtn" data-t="secretsPlay"></button><button type="button" class="pill" id="tourBtn" data-t="secretsTour"></button></div>
+  </section>
+  <section class="end" id="s-end">
+    <h2 class="endbig rv" data-t="endTitle"></h2>
+    <p class="rv" data-t="endSub"></p>
+    <div class="row rv">
+      <a href="https://wa.me/000000000000" target="_blank" rel="noopener" class="pill hot contact" aria-haspopup="menu" data-t="contact"></a>
+      <a href="https://www.linkedin.com/in/liav-bateman-903b6118a/" target="_blank" rel="noopener" class="pill" data-t="li"></a>
+      <a href="https://github.com/liavbateman" target="_blank" rel="noopener" class="pill" data-t="gh"></a>
+    </div>
+    <footer data-t="foot"></footer>
+  </section>
+</main>
 <div class="mailmenu" id="mailmenu" role="menu" hidden></div>
 <div id="scan" aria-hidden="true"></div>
 <div id="xray" aria-hidden="true"></div><div id="xtip" aria-hidden="true"></div>
@@ -714,6 +919,17 @@ const L = {
     nightNote:'עכשיו לילה אצלי, אבל הבועות פה עונות מיד 🙂',
     intro:'בחרו שאלה למטה, תכתבו משהו משלכם, או תקפצו ישר ל"בוא נדבר".',
     tourQ:'🎬 תראה לי מה האתר יודע',
+    navTop:'', navWhat:'מה אני עושה', navWork:'פרויקטים', navThemes:'ערכות', navSecrets:'סודות',
+    stmt:'מכירות ו‑*AI.* שני עולמות שבדרך כלל לא נפגשים. אצלי הם *עובדים ביחד:* אני מבין מה הלקוח צריך, ובונה לו את זה.',
+    steps:[{k:'מצד אחד', t:'מכירות.', d:'לידים, לקוחות עסקיים ושותפויות. כל הדרך מהשיחה הראשונה ועד הסגירה.'},
+      {k:'מצד שני', t:'<span class="en" dir="ltr">vibe coding.</span>', d:'אני מתאר, ה‑AI כותב, ואני מכוון ובודק עד שזה עובד. מערכת CRM, פיצ׳רים למשחקים ואפליקציות.'},
+      {k:'ובינתיים', t:'מדעי המדינה.', d:'סטודנט למדעי המדינה ויחסים בינלאומיים. להבין אנשים, אינטרסים ואיך מגיעים להסכמה.'}],
+    funnel:['לידים', 'שיחות', 'פגישות', 'סגירות'],
+    workKick:'פרויקטים', workTitle:'מה בניתי.',
+    themesKick:'ערכות נושא', themesTitle: n => `${n} ערכות. תבחרו אחת.`, themesHint:'לחיצה על ערכה צובעת את כל האתר.',
+    secretsKick:'מצבים סודיים', secretsTitle: (n, f) => f ? `${n} סודות. מצאתם ${f}.` : `${n} סודות. כמה תמצאו?`,
+    secretsSub:'כל אחד הופך את האתר כולו למשהו אחר. פותחים אותם בחידות בצ׳אט.', secretsPlay:'🎮 לחידות', secretsTour:'🎬 סיור של חצי דקה', locked:'נעול',
+    endTitle:'בוא נדבר.', endSub:'וואטסאפ, מייל או לינקדאין. אני עונה מהר.', foot:'ליאב בייטמן · 2026',
     tourStart:'יאללה 🎬 סיור של חצי דקה בכל המצבים. אפשר לעצור מתי שרוצים.',
     tourEnd: n => `זה הכל 🎬 את כל זה בניתי עם AI. ואת ${n} המצבים אפשר לפתוח גם לבד, דרך החידות 🎮`,
     tourStopBtn:'⏹ עצירה',
@@ -833,6 +1049,17 @@ const L = {
     nightNote:"It's night in Israel right now, but these bubbles answer instantly 🙂",
     intro:'Pick a question below, type your own, or jump straight to "Let\'s talk".',
     tourQ:'🎬 Show me what this site can do',
+    navTop:'', navWhat:'What I do', navWork:'Projects', navThemes:'Themes', navSecrets:'Secrets',
+    stmt:'Sales and *AI.* Two worlds that rarely meet. With me they *work together:* I understand what the client needs, and I build it.',
+    steps:[{k:'On one side', t:'Sales.', d:'Leads, business clients and partnerships. All the way from the first call to the close.'},
+      {k:'On the other', t:'Vibe coding.', d:'I describe it, the AI writes it, and I steer and test until it works. A CRM, game features and apps.'},
+      {k:'Meanwhile', t:'Political Science.', d:'A Political Science & International Relations student. Understanding people, interests and how to reach a deal.'}],
+    funnel:['Leads', 'Calls', 'Meetings', 'Closed'],
+    workKick:'Projects', workTitle:'What I built.',
+    themesKick:'Themes', themesTitle: n => `${n} themes. Pick one.`, themesHint:'Tap a theme to paint the whole site.',
+    secretsKick:'Secret modes', secretsTitle: (n, f) => f ? `${n} secrets. You found ${f}.` : `${n} secrets. How many will you find?`,
+    secretsSub:'Each one turns the whole site into something else. Unlock them with riddles in the chat.', secretsPlay:'🎮 To the riddles', secretsTour:'🎬 A half-minute tour', locked:'Locked',
+    endTitle:"Let's talk.", endSub:'WhatsApp, email or LinkedIn. I answer fast.', foot:'Liav Bateman · 2026',
     tourStart:"Let's go 🎬 A half-minute tour of every mode. Stop it whenever you like.",
     tourEnd: n => `That's it 🎬 I built all of this with AI. And you can unlock all ${n} modes yourself, through the riddles 🎮`,
     tourStopBtn:'⏹ Stop',
@@ -944,6 +1171,7 @@ function applyTheme(id, save){
   toyUpdate();
   document.documentElement.style.setProperty('--pixicon', `url("data:image/svg+xml,${encodeURIComponent(iconSvg(t, id))}")`);   // pixel mode avatar
   document.querySelectorAll('.themes button').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
+  document.querySelectorAll('#ring .tcard').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
   if (save){
     store.set('theme', id); track('theme/' + id);
     const seen = new Set((() => { try { return JSON.parse(store.get('seenThemes') || '[]'); } catch { return []; } })());
@@ -1313,6 +1541,7 @@ function setMode(m){
     m === 'ascii' ? asciiStart() : asciiStop();
     m === 'origami' ? origamiStart() : origamiStop();
     m === 'underwater' ? seaStart() : seaStop();
+    bentoMark();
   };
   if (prev === 'gravity') gravityStop();
   if (m === 'gravity' || prev === 'gravity'){ change(); if (m === 'gravity') gravityStart(); return; }   // gravity is motion, not a new look
@@ -1810,6 +2039,7 @@ function updateTrophy(pop){
   trophy.classList.toggle('all', found.size === SECRETS.length);
   trophy.setAttribute('aria-label', T.trophyLabel(found.size)); trophy.title = T.trophyLabel(found.size);
   if (pop){ trophy.classList.remove('won'); void trophy.offsetWidth; trophy.classList.add('won'); }
+  if (typeof bentoMark === 'function') bentoMark();
 }
 function markFound(m){
   if (found.has(m)) return;
@@ -1871,6 +2101,187 @@ async function tourRun(id){
   await sleep(700);
   document.getElementById('phone').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'nearest'});
 }
+
+// ================= the scrolling page =================
+const SC = [...document.querySelectorAll('.sc')], snav = document.getElementById('snav');
+let scrollQueued = false;
+function scrollTick(){
+  scrollQueued = false;
+  const vh = innerHeight;
+  for (const sec of SC){
+    const r = sec.getBoundingClientRect();
+    if (r.bottom < -vh || r.top > vh * 2) continue;
+    const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh)));
+    sec.style.setProperty('--p', p.toFixed(4));
+    if (sec.id === 's-what') whatAt(p, r.top < vh && r.bottom > 0);
+    if (sec.id === 's-work') workAt(p);
+  }
+  snav.classList.toggle('show', scrollY > vh * .7);
+  let cur = null;
+  for (const a of snav.querySelectorAll('a[href^="#s-"]')){ const t = document.querySelector(a.getAttribute('href')).getBoundingClientRect(); if (t.top < vh * .5 && t.bottom > vh * .5) cur = a; }
+  snav.querySelectorAll('a').forEach(a => a.classList.toggle('on', a === cur));
+}
+const scrollSoon = () => { if (!scrollQueued){ scrollQueued = true; requestAnimationFrame(scrollTick); } };
+addEventListener('scroll', scrollSoon, {passive:true});
+addEventListener('resize', () => { workSize(); scrollSoon(); });
+snav.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  e.preventDefault();
+  const t = document.querySelector(a.getAttribute('href'));
+  scrollTo({top: a.hash === '#top' ? 0 : t.getBoundingClientRect().top + scrollY, behavior: reduce ? 'auto' : 'smooth'});
+  track('nav/' + a.hash.slice(1));
+});
+// things fade up the first time they come into view
+const seenIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); seenIO.unobserve(e.target); } }), {threshold:.15});
+document.querySelectorAll('.rv, .bento').forEach(el => seenIO.observe(el));
+
+// 1 · the statement, one span per word; *words* get the highlight color
+function wordsBuild(){
+  const el = document.getElementById('words'), parts = T.stmt.split(' ');
+  let em = false;
+  el.innerHTML = parts.map((w, i) => {
+    let on = false; for (const ch of w){ if (ch === '*') em = !em; else if (em) on = true; }   // a word with any *marked* letters is highlighted
+    return `<span class="${on ? 'em' : ''}" style="--k:${(i / parts.length).toFixed(3)}">${w.replace(/\*/g, '')}</span>`;
+  }).join(' ');
+}
+
+// 2 · what I do: three steps, each with its own picture that plays along with the scroll
+let whatStep = -1;
+function whatBuild(){
+  document.getElementById('steps').innerHTML = T.steps.map(s => `<div class="step"><span class="kick">${s.k}</span><h3>${s.t}</h3><p>${s.d}</p></div>`).join('');
+  document.getElementById('funnel').innerHTML = T.funnel.map((f, i) => `<div class="fb"><span>${f}</span><b style="--w:${[92, 68, 44, 22][i]}%"></b></div>`).join('');
+  whatStep = -1; scrollSoon();
+}
+const TERM = [['pr', '› '], ['', 'ai "build a CRM pipeline for the sales team"\n'], ['dim', '  reading the brief…\n'],
+  ['ok', '  ✓ '], ['', 'leads.js        '], ['dim', 'created\n'], ['ok', '  ✓ '], ['', 'pipeline.js     '], ['dim', 'created\n'],
+  ['ok', '  ✓ '], ['', 'whatsapp.js     '], ['dim', 'connected\n'], ['ok', '  ✓ '], ['', 'tests           '], ['ok', 'all passed\n'],
+  ['pr', '› '], ['', 'deploy\n'], ['hl', '  live 🚀']];
+const TERM_LEN = TERM.reduce((n, [, t]) => n + t.length, 0);
+let termShown = -1;
+function termAt(lp){
+  let n = Math.round(TERM_LEN * Math.min(1, lp * 1.2)); if (n === termShown) return; termShown = n;
+  let html = '';
+  for (const [c, t] of TERM){ if (n <= 0) break; const part = t.slice(0, n); n -= t.length; html += c ? `<span class="${c}">${esc(part)}</span>` : esc(part); }
+  document.getElementById('term').innerHTML = html + '<span class="cur"></span>';
+}
+function whatAt(p, seen){
+  const n = T.steps.length, step = Math.min(n - 1, Math.floor(p * n)), lp = p * n - step;
+  if (step !== whatStep){
+    whatStep = step;
+    document.querySelectorAll('#steps .step').forEach((s, i) => { s.classList.toggle('on', i === step); s.classList.toggle('past', i < step); });
+    document.querySelectorAll('.vis .v').forEach((v, i) => v.classList.toggle('on', i === step));
+    document.querySelectorAll('#wdots i').forEach((d, i) => d.classList.toggle('on', i === step));
+  }
+  globeRun(seen && step === 2);
+  if (step === 0) document.getElementById('funnel').style.setProperty('--lp', Math.min(1, lp * 1.6).toFixed(3));
+  if (step === 1) termAt(lp);
+  globeSpin = p * 9;
+}
+// a dotted globe that turns, with a ping on Israel: drawn on a canvas, only while it's on screen
+const globe = document.getElementById('globe'), gctx = globe.getContext('2d');
+const GPTS = (() => { const pts = [], N = 900, g = Math.PI * (3 - Math.sqrt(5)); for (let i = 0; i < N; i++){ const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y); pts.push([Math.cos(g * i) * r, y, Math.sin(g * i) * r]); } return pts; })();
+const IL = (() => { const la = 31.5 * Math.PI / 180, lo = 35 * Math.PI / 180; return [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)]; })();
+let globeOn = false, globeSpin = 0;
+function globeRun(on){ if (on && !globeOn){ globeOn = true; requestAnimationFrame(globeDraw); } globeOn = on; }
+function globeDraw(now){
+  if (!globeOn) return;
+  const W = globe.width, R = W * .42, cx = W / 2, cy = W / 2, cs = getComputedStyle(document.documentElement);
+  const ink = cs.getPropertyValue('--ink').trim() || '#1a1a1a', hl = cs.getPropertyValue('--hl').trim() || '#fff';
+  const a = (reduce ? 0 : now / 9000) + globeSpin * .35, ca = Math.cos(a), sa = Math.sin(a), tilt = -.35, ct = Math.cos(tilt), st = Math.sin(tilt);
+  const proj = ([x, y, z]) => { const x1 = x * ca + z * sa, z1 = -x * sa + z * ca; const y1 = y * ct - z1 * st, z2 = y * st + z1 * ct; return [cx + x1 * R, cy - y1 * R, z2]; };
+  gctx.clearRect(0, 0, W, W);
+  gctx.fillStyle = ink;
+  for (const pt of GPTS){ const [x, y, z] = proj(pt); gctx.globalAlpha = z > 0 ? .25 + .65 * z : .07; gctx.beginPath(); gctx.arc(x, y, z > 0 ? 4.2 : 2.6, 0, 7); gctx.fill(); }
+  gctx.globalAlpha = .3; gctx.strokeStyle = ink; gctx.lineWidth = 3; gctx.beginPath(); gctx.arc(cx, cy, R + 16, 0, 7); gctx.stroke();
+  const [x, y, z] = proj(IL);
+  if (z > -.1){
+    const k = (now / 1400) % 1;
+    gctx.globalAlpha = (1 - k) * .9; gctx.strokeStyle = hl; gctx.lineWidth = 6; gctx.beginPath(); gctx.arc(x, y, 14 + k * 60, 0, 7); gctx.stroke();
+    gctx.globalAlpha = 1; gctx.fillStyle = hl; gctx.beginPath(); gctx.arc(x, y, 13, 0, 7); gctx.fill(); gctx.strokeStyle = ink; gctx.lineWidth = 4; gctx.stroke();
+  }
+  gctx.globalAlpha = 1;
+  requestAnimationFrame(globeDraw);
+}
+
+// 3 · projects, from the same cards as the chat's "what I built"
+function workBuild(){
+  const src = Q.flatMap(x => x.a).find(l => l && l.cards); if (!src) return;
+  const ext = h => h.startsWith('http') ? ' target="_blank" rel="noopener"' : ' target="_blank"';
+  document.getElementById('track').innerHTML = src.cards.map(c => c.more
+    ? `<a class="wcard wmore" role="listitem" href="${c.href}"${ext(c.href)}>${GH}<span>${c.more} ↗</span></a>`
+    : `<a class="wcard" role="listitem" href="${c.href}"${ext(c.href)}>
+        <div class="wimg"${c.solo ? ` style="background:${c.solo}"` : ''}><img src="${c.img}" alt=""${c.solo ? ' class="solo"' : ''}></div>
+        <div class="wb"><h3><img src="${c.icon}" alt=""><span class="en">${c.name}</span></h3><p>${c.text}</p>
+          <div class="wtags">${c.tags.map(t => `<span>${t}</span>`).join('')}</div><span class="wgo">${c.btn}</span></div></a>`).join('');
+  document.querySelectorAll('#track img').forEach(i => i.addEventListener('load', workSize, {once:true}));
+  workSize();
+}
+let workDist = 0;
+function workSize(){
+  const sec = document.getElementById('s-work'), tr = document.getElementById('track');
+  workDist = Math.max(0, tr.scrollWidth - innerWidth);
+  sec.style.height = Math.round(innerHeight * 1.35 + workDist * 1.1) + 'px';
+  scrollSoon();
+}
+function workAt(p){
+  const q = Math.min(1, Math.max(0, (p - .08) / .84));                 // a short pause at both ends
+  document.getElementById('track').style.setProperty('--tx', ((T.dir === 'rtl' ? 1 : -1) * workDist * q).toFixed(1) + 'px');
+}
+
+// 4 · the themes ring
+function ringBuild(){
+  const ring = document.getElementById('ring'), [first, last] = T.liav.split(' ');
+  ring.setAttribute('aria-label', T.colors);
+  ring.innerHTML = Object.entries(THEMES).map(([id, t], i) =>
+    `<button type="button" class="tcard" role="radio" data-theme="${id}" style="--i:${i};background:${t.bg};color:${t.ink}" aria-label="${T.themes[id]}">
+      <b>${first}<span style="color:${t.hl === t.bg ? t.ink : t.hl}">${last}.</span></b>
+      <span class="mini" style="background:${t.paper}"><i style="background:${t.card}"></i><i style="background:${t.ink}"></i><i style="background:${t.card}"></i></span>
+      <em>${T.themes[id]}</em></button>`).join('');
+  document.getElementById('themesTitle').textContent = T.themesTitle(Object.keys(THEMES).length);
+  ringMark();
+}
+function ringMark(){ document.querySelectorAll('#ring .tcard').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === document.documentElement.dataset.theme)); }
+document.getElementById('ring').addEventListener('click', e => {
+  const b = e.target.closest('.tcard'); if (!b) return;
+  themeWave(b.dataset.theme, ...centerOf(b)); track('section/theme');
+  setTimeout(ringMark, 60);
+});
+
+// 5 · the secret modes
+const ART = {
+  matrix: () => Array.from({length:300}, () => '01אבגדהוזחטיכלמנ'[Math.random() * 16 | 0]).join(''),
+  gravity: () => ['L', 'I', 'A', 'V'].map((c, i) => `<span style="left:${6 + i * 23}%;transform:translateY(${[-8, 0, -40, 0][i]}%) rotate(${[-14, 8, -4, 20][i]}deg)">${c}</span>`).join(''),
+  ascii: () => ' .:-=+*#%@@%#*+=-:. .:-=+*#\n'.repeat(2) + ' #     ###    #    #   #\n #      #    # #   #   #\n #      #   #####   # # \n #####  ###  #   #    #  \n' + '@%#*+=-:. .:-=+*#%@%#*+=-\n'.repeat(5),
+};
+function bentoBuild(){
+  document.getElementById('bento').innerHTML = SECRETS.map((s, i) => `<button type="button" class="tile" data-m="${s.m}" style="--i:${i}"><span class="art a-${s.m}">${ART[s.m] ? ART[s.m]() : ''}</span><span class="lab"></span></button>`).join('');
+  bentoMark();
+}
+function bentoMark(){
+  const box = document.getElementById('bento'); if (!box || !T) return;
+  box.querySelectorAll('.tile').forEach(t => {
+    const m = t.dataset.m, got = found.has(m), s = SECRETS.find(x => x.m === m), c = CMDS.find(x => x.c === s.cmd);
+    t.classList.toggle('locked', !got); t.classList.toggle('active', mode === m);
+    t.querySelector('.lab').innerHTML = got ? `${T.modeName[m]}<small>/${c ? cmdName(c) : s.cmd}</small>` : `${T.locked}<small>???</small>`;
+    t.setAttribute('aria-label', got ? T.modeName[m] : T.locked);
+  });
+  const h = document.getElementById('secretsTitle'); if (h) h.textContent = T.secretsTitle(SECRETS.length, found.size);
+}
+// the chat is where riddles and the tour happen: bring it into view, then ask
+function chatAsk(pick){
+  const item = Q.find(pick); if (!item || busy) return;
+  document.getElementById('phone').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'});
+  setTimeout(() => ask(item.q, item), reduce ? 0 : 700);
+}
+document.getElementById('bento').addEventListener('click', e => {
+  const t = e.target.closest('.tile'); if (!t) return;
+  if (found.has(t.dataset.m)){ setMode(mode === t.dataset.m ? null : t.dataset.m); track('section/mode/' + t.dataset.m); }
+  else { track('section/riddle'); chatAsk(x => x.game); }
+});
+document.getElementById('playBtn').onclick = () => { track('section/riddles'); chatAsk(x => x.game); };
+document.getElementById('tourBtn').onclick = () => { track('section/tour'); chatAsk(x => x.tour); };
+
+function sectionsBuild(){ wordsBuild(); whatBuild(); workBuild(); ringBuild(); bentoBuild(); scrollSoon(); }
 
 // ---- small touches ----
 // hidden achievements: earned by what a visitor does, shown with the riddles and on the trophy
@@ -2032,6 +2443,7 @@ function setLang(l, save){
   document.getElementById('draw').setAttribute('aria-label', T.drawLabel); document.getElementById('draw').title = T.drawLabel;
   document.getElementById('pull').setAttribute('aria-label', T.pullLabel); document.getElementById('boot').setAttribute('aria-label', T.bootLabel);
   nameLetters();
+  if (typeof sectionsBuild === 'function') sectionsBuild();
   if (mode === 'ascii') setTimeout(asciiDraw, 1400);                 // the new name, once its letters have landed
   const lb = document.getElementById('lang'); lb.textContent = T.other; lb.setAttribute('aria-label', T.otherLabel);
   lb.lang = l === 'he' ? 'en' : 'he';
