@@ -954,7 +954,9 @@ addEventListener('resize', () => { if (mode === 'matrix'){ rainSize(); if (reduc
 const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];
 let kPos = 0;
 function konamiStep(key){
-  kPos = key === KONAMI[kPos] ? kPos + 1 : (key === KONAMI[0] ? 1 : 0);
+  if (key === KONAMI[kPos]) kPos++;
+  else if (key === 'ArrowUp') kPos = kPos === 2 ? 2 : 1;      // an extra ↑ at the start doesn't break the code
+  else kPos = 0;
   if (kPos < KONAMI.length) return false;
   kPos = 0;
   if (busy){ snakeGame(); return true; }
@@ -962,10 +964,25 @@ function konamiStep(key){
   say([T.konami, {snake:true}], id).then(() => { if (id === run){ busy = false; offer(); } });
   return true;
 }
+// The same key reported in every browser and keyboard: Safari on a Mac with a Hebrew keyboard may not give
+// e.code, so the typed letter (b/נ, a/ש) and the old keyCode count too.
+function konamiKey(e){
+  if (['Shift','Control','Alt','Meta','CapsLock','Fn'].includes(e.key)) return null;
+  const k = e.key, c = e.code, n = e.keyCode;
+  const arrows = {ArrowUp:'ArrowUp', Up:'ArrowUp', ArrowDown:'ArrowDown', Down:'ArrowDown', ArrowLeft:'ArrowLeft', Left:'ArrowLeft', ArrowRight:'ArrowRight', Right:'ArrowRight'};
+  if (arrows[k] || arrows[c]) return arrows[k] || arrows[c];
+  const byCode = {38:'ArrowUp', 40:'ArrowDown', 37:'ArrowLeft', 39:'ArrowRight', 66:'KeyB', 65:'KeyA'};
+  if (c === 'KeyB' || c === 'KeyA') return c;
+  if (['b','B','נ'].includes(k)) return 'KeyB';
+  if (['a','A','ש'].includes(k)) return 'KeyA';
+  return byCode[n] || c || k;
+}
 addEventListener('keydown', e => {
+  if (snake && !snake.live()) snake.stop();                            // a game whose board left the chat
   if (snake && snake.alive && /^Arrow/.test(e.key)) return;          // the game is using the arrows
   if (e.target === qIn && qIn.value.trim() && kPos < 8){ kPos = 0; return; }    // someone typing a message
-  const key = /^Arrow/.test(e.key) ? e.key : e.code;
+  const key = konamiKey(e);
+  if (!key) return;                                                  // Shift, Fn and the like don't break the code
   const done = konamiStep(key);
   if ((kPos > 8 || done) && e.target === qIn) e.preventDefault();      // don't type the B and A into the chat box
 });
@@ -1053,7 +1070,7 @@ function snakeGame(){
     p0 = [e.touches[0].clientX, e.touches[0].clientY];
   }, {passive:true});
   again.onclick = () => { reset(); cv.focus(); };
-  snake = {alive:true, stop(){ clearTimeout(timer); removeEventListener('keydown', onKey); snake = null; }};
+  snake = {alive:true, live: () => wrap.isConnected, stop(){ clearTimeout(timer); removeEventListener('keydown', onKey); snake = null; }};
   reset(); cv.focus({preventScroll:true});
 }
 
