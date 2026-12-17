@@ -291,6 +291,25 @@ const L = {
 };
 
 // ---- color themes ----
+// Tab icon: "LB." as pixel art on a 16x16 grid. Each cell is 4 units of the 64 viewBox,
+// so at the tab's 16px every cell is exactly one screen pixel and stays sharp.
+const ICON_PIXELS = [
+  '...x...xxx......',
+  '...x...x..x.....',
+  '...x...x..x.....',
+  '...x...xxx......',
+  '...x...x..x.....',
+  '...x...x..x.....',
+  '...xxx.xxx...d..'];            // rows 4-10 of the grid; d is the dot
+function iconSvg(t, id){
+  let cells = '';
+  ICON_PIXELS.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== '.') cells += `<rect x="${x*4}" y="${(y+4)*4}" width="4" height="4" fill="${c === 'd' ? t.hl : t.ink}"/>`;
+  }));
+  const stripes = id === 'israel' ? '<rect y="4" width="64" height="4" fill="#0038b8"/><rect y="56" width="64" height="4" fill="#0038b8"/>' : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges"><rect width="64" height="64" rx="14" fill="${t.bg}" shape-rendering="auto"/>${stripes}${cells}</svg>`;
+}
+
 const THEMES = {
   orange:  {bg:'#ff5a36', ink:'#1a1a1a', 'on-ink':'#ffffff', hl:'#ffffff', paper:'#f4f1ec', card:'#ffffff', line:'#ddd6cc', link:'#ff7a5c', hot:'#ff5a36', 'on-hot':'#1a1a1a'},
   electric:{bg:'#2b44ff', ink:'#ffffff', 'on-ink':'#10113a', hl:'#d9ff3f', paper:'#10113a', card:'#1d2063', line:'#2e3280', link:'#2b44ff', hot:'#d9ff3f', 'on-hot':'#10113a'},
@@ -309,10 +328,8 @@ function applyTheme(id, save){
   const t = THEMES[id] || THEMES.orange;
   for (const [k,v] of Object.entries(t)) document.documentElement.style.setProperty('--'+k, v);
   document.querySelector('meta[name="theme-color"]').content = t.bg;
-  // the tab icon follows the theme too: the same bubble as favicon.svg, in this theme's colors
-  const stripes = id === 'israel' ? '<rect y="4" width="64" height="4" fill="#0038b8"/><rect y="56" width="64" height="4" fill="#0038b8"/>' : '';
-  const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${t.bg}"/>${stripes}<path d="M14 16h36a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H30l-10 8v-8h-6a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6z" fill="${t.ink}"/><text x="32" y="38" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="17" fill="${t.bg}">LB</text></svg>`;
-  document.querySelector('link[rel="icon"]').href = 'data:image/svg+xml,' + encodeURIComponent(icon);
+  // the tab icon follows the theme too (favicon.svg is the orange one, for search results)
+  document.querySelector('link[rel="icon"]').href = 'data:image/svg+xml,' + encodeURIComponent(iconSvg(t, id));
   document.documentElement.dataset.theme = THEMES[id] ? id : 'orange';   // for theme decorations in CSS
   picker.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
   if (save) store.set('theme', id);
