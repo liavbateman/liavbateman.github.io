@@ -539,6 +539,12 @@
   .pad small{opacity:.7;font-size:12px}
   .pad .row{display:flex;gap:6px;flex-wrap:wrap}
   .msg img.doodle{display:block;width:220px;max-width:100%;border-radius:10px;margin-bottom:4px}
+  .tl > div{margin:7px 0}
+  .tl b{display:block;font-weight:700;opacity:.8}
+  .tl span::before{content:'↳ ';opacity:.7}
+  .tourbar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:10px;
+    padding:7px 8px 7px 14px;background:#111;color:#fff;border-radius:999px;font:800 14px/1.2 Rubik,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:nowrap}
+  .tourbar button{border:0;border-radius:999px;padding:5px 11px;background:#fff;color:#111;font:inherit;cursor:pointer}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
   @media (max-width:780px){
@@ -710,6 +716,23 @@ const L = {
     me:'אני ליאב 👋',
     nightNote:'עכשיו לילה אצלי, אבל הבועות פה עונות מיד 🙂',
     intro:'בחרו שאלה למטה, תכתבו משהו משלכם, או תקפצו ישר ל"בוא נדבר".',
+    aiLine: n => `את האתר הזה בניתי עם AI 🤖 ויש בו ${n} סודות. רוצים לראות מה הוא יודע? 🎬`,
+    buildQ:'🤖 איך בנית את האתר הזה?', tourQ:'🎬 תראה לי מה האתר יודע',
+    buildIntro:'ב‑<span class="en">vibe coding</span> עם <span class="en">Claude Code</span>: אני מתאר מה אני רוצה, ה‑AI כותב את הקוד, ואני בודק, מכוון ומשפר עד שזה בדיוק כמו שדמיינתי.',
+    buildStats: s => `📊 <b>${s.day} גרסאות ביום הראשון</b>, ב‑${s.hours} שעות. ${s.total > s.day ? `ו‑${s.total} עד היום.` : ''}<br>📄 קובץ אחד של <b>${s.lines.toLocaleString('en')} שורות</b>, בלי framework ובלי build.<br>🎨 ${s.themes} ערכות נושא · 🕹️ ${s.secrets} מצבים סודיים · 🏅 ${s.badges} הישגים · 🐍 משחק`,
+    buildTl:'ככה זה נראה בפועל. מה ביקשתי, ומה יצא:',
+    timeline:[['תעשה לי color themes לבחירה', 'ערכות נושא עם בוחר, וגל צבע שעובר על המסך'],
+      ['פיקסל אהבתי ממש, תכניס את זה לאתר', 'אייקון בפיקסלים שמשנה צבע עם כל ערכה'],
+      ['תוסיף עוד שניים כאלו בסגנון', 'מצבים סודיים שהופכים את כל האתר: פיקסל, מטריקס, שנות ה‑90'],
+      ['זה נסתר מדי, צריך מיני גיים', 'משחק חידות שפותח את הסודות, וסנייק כבונוס'],
+      ['שייראה יותר כמו שיחת וואטסאפ', 'צ׳אט במסך מלא בטלפון, כמו אפליקציה'],
+      ['תעשה דף 404, זה חשוב', 'דף שגיאה שהוא צ׳אט קטן, בשפה ובצבעים שלכם'],
+      ['אני רוצה Toy Story theme', 'ערכה עם חוט משיכה, מגף עם השם שלי וכנפיים'],
+      ['תבנה אותם אחד אחד', 'אסקי, אוריגמי ומתחת למים, כל אחד עם חידה']],
+    buildOutro:'כל שינוי כזה עולה לאוויר תוך דקה. רוצים לראות את הכל בפעולה? 🎬',
+    tourStart:'יאללה 🎬 סיור של חצי דקה בכל המצבים. אפשר לעצור מתי שרוצים.',
+    tourEnd: n => `זה הכל 🎬 את כל זה בניתי עם AI. ואת ${n} המצבים אפשר לפתוח גם לבד, דרך החידות 🎮`,
+    tourStopBtn:'⏹ עצירה',
     personal:/כמה|מחיר|עולה|גובה|תשלום|הצע|זמין|מתי/,
     fallback: link => ['שאלה טובה. על זאת עדיף שאענה בעצמי, לא בבועה מוכנה מראש 🙂',
                        `<a href="${link}" target="_blank" rel="noopener">שלחו לי אותה בוואטסאפ</a>, היא כבר מוקלדת שם.`],
@@ -725,6 +748,9 @@ const L = {
       { q:'מה בנית?', k:['בנית','פרויקטים','דוגמ','אפליקצי','משחק','btmn','אנטנה','שלט','טלוויזי','iptv'], a:[
         'כמה דוגמאות, תחליקו:',
         {cards:[
+          {name:'liavbateman.com', img:'og.png', icon:'favicon.svg', tags:['AI','JavaScript','CSS'],
+           text:'האתר הזה: כרטיס ביקור בצורת צ׳אט, עם ערכות נושא, מצבים סודיים, הישגים ומשחק. בניתי אותו עם AI, וביום הראשון לבד עלו עשרות גרסאות.',
+           href:'https://github.com/liavbateman/liavbateman.github.io', btn:'הקוד בגיטהאב ↗'},
           {name:'Retro Antenna', img:'projects/retro-antenna-banner.svg', icon:'projects/retro-antenna-icon.svg', tags:['Android TV','Java'],
            text:'נגן IPTV לטלוויזיית Android שכתבתי מאפס. מדריך שידורים, נגן מלא, ושליטה מהטלפון דרך QR.',
            href:'https://github.com/liavbateman/retro-antenna', btn:'הקוד בגיטהאב ↗'},
@@ -736,12 +762,14 @@ const L = {
            href:'/btmn/', btn:'לפתוח את האפליקציה ↗'},
           {more:'עוד פרויקטים בגיטהאב', href:'https://github.com/liavbateman'}]},
         'ובעבודה: מערכת CRM ופיצ׳רים למשחקים.'] },
+      { q:l.buildQ, k:['איך בנית','האתר הזה','איך נבנה','כמה זמן','קלוד','claude','איך עשית'], a:[l.buildIntro, {build: siteStatsHtml}, l.buildTl, {tl:true}, l.buildOutro] },
       { q:'מה אתה לומד?', k:['לומד','סטודנט','תואר','אוניברסיט','מכללה','לימוד','מדעי המדינה','יחסים','בינלאומי','בין לאומי'], a:[
         'מדעי המדינה ויחסים בינלאומיים.',
         'זה מתחבר למכירות יותר ממה שנדמה: בשני המקרים צריך להבין אנשים, אינטרסים ואיך מגיעים להסכמה.'] },
       { q:'איפה עבדת?', k:['עבדת','ניסיון','רקע','קורות','startupkid','חברה'], a:[
         'היום ב‑Startupkid: מכירות, וגם חלק מצוות הפיתוח.',
         'לפני זה: מסחר עצמאי במניות ובקריפטו, מכירות בתמי 4, וניהול אירועים ב‑Via Events.'] },
+      { q:l.tourQ, tour:true, k:['תראה','סיור','דמו','מה האתר יודע','demo','tour'], a:[] },
       { q:l.gameQ, game:true, k:['סוד','משחק','חיד','איסטר','easter'], a:[] },
       { q:'בוא נדבר', hot:true, k:['דבר','קשר','טלפון','מייל','וואטסאפ','פגישה','נדבר'], a:[
         'בשמחה 🙂', CONTACT(l),
@@ -821,6 +849,23 @@ const L = {
     me:"I'm Liav 👋",
     nightNote:"It's night in Israel right now, but these bubbles answer instantly 🙂",
     intro:'Pick a question below, type your own, or jump straight to "Let\'s talk".',
+    aiLine: n => `I built this site with AI 🤖 and it hides ${n} secrets. Want to see what it can do? 🎬`,
+    buildQ:'🤖 How did you build this site?', tourQ:'🎬 Show me what this site can do',
+    buildIntro:"By <span class=\"en\">vibe coding</span> with <span class=\"en\">Claude Code</span>: I describe what I want, the AI writes the code, and I test, steer and polish until it's exactly what I pictured.",
+    buildStats: s => `📊 <b>${s.day} versions on day one</b>, in ${s.hours} hours. ${s.total > s.day ? `And ${s.total} so far.` : ''}<br>📄 One file of <b>${s.lines.toLocaleString('en')} lines</b>, no framework and no build step.<br>🎨 ${s.themes} themes · 🕹️ ${s.secrets} secret modes · 🏅 ${s.badges} achievements · 🐍 a game`,
+    buildTl:"Here's what it looks like in practice. What I asked for, and what came out:",
+    timeline:[['Make me color themes to choose from', 'Themes with a picker, and a color wave across the screen'],
+      ['Loved the pixel one, put it on the site', 'A pixel-art icon that changes color with every theme'],
+      ['Add two more like that', 'Secret modes that transform the whole site: pixel, matrix, the 90s'],
+      ['Too hidden, it needs a mini game', 'A riddle game that unlocks the secrets, and Snake as a bonus'],
+      ['Make it feel more like a WhatsApp chat', 'A full-screen chat on phones, like an app'],
+      ['Make a 404 page, it matters', 'An error page that is a small chat, in your language and colors'],
+      ['I want a Toy Story theme', 'A theme with a pull string, a boot with my name and wings'],
+      ['Build them one by one', 'ASCII, origami and underwater, each with a riddle']],
+    buildOutro:'Every change like this goes live within a minute. Want to see it all in action? 🎬',
+    tourStart:"Let's go 🎬 A half-minute tour of every mode. Stop it whenever you like.",
+    tourEnd: n => `That's it 🎬 I built all of this with AI. And you can unlock all ${n} modes yourself, through the riddles 🎮`,
+    tourStopBtn:'⏹ Stop',
     personal:/how much|price|cost|rate|charge|quote|budget|available|when/,
     fallback: link => ["Good question. That one I'd rather answer myself, not with a canned bubble 🙂",
                        `<a href="${link}" target="_blank" rel="noopener">Send it to me on WhatsApp</a>, it's already typed in.`],
@@ -836,6 +881,9 @@ const L = {
       { q:'What have you built?', k:['built','build','project','example','app','game','btmn','portfolio','antenna','remote','iptv',' tv'], a:[
         'A few examples, swipe through:',
         {cards:[
+          {name:'liavbateman.com', img:'og.png', icon:'favicon.svg', tags:['AI','JavaScript','CSS'],
+           text:'This site: a business card shaped like a chat, with themes, secret modes, achievements and a game. Built with AI, with dozens of versions on day one alone.',
+           href:'https://github.com/liavbateman/liavbateman.github.io', btn:'Code on GitHub ↗'},
           {name:'Retro Antenna', img:'projects/retro-antenna-banner.svg', icon:'projects/retro-antenna-icon.svg', tags:['Android TV','Java'],
            text:'An IPTV player for Android TV, written from scratch. TV guide, a full player, and phone control via a QR code.',
            href:'https://github.com/liavbateman/retro-antenna', btn:'Code on GitHub ↗'},
@@ -847,12 +895,14 @@ const L = {
            href:'/btmn/', btn:'Open the app ↗'},
           {more:'More projects on GitHub', href:'https://github.com/liavbateman'}]},
         'And at work: a CRM and game features.'] },
+      { q:l.buildQ, k:['how did you build','this site','how was','how long','claude','built this','with ai'], a:[l.buildIntro, {build: siteStatsHtml}, l.buildTl, {tl:true}, l.buildOutro] },
       { q:'What do you study?', k:['study','student','degree','university','college','political','international'], a:[
         'Political Science and International Relations.',
         "It connects to sales more than you'd think: both are about understanding people, interests and how to reach agreement."] },
       { q:'Where have you worked?', k:['worked','experience','background','resume','cv','startupkid','company'], a:[
         'Today at Startupkid: sales, and part of the dev team.',
         'Before that: independent stock and crypto trading, sales at Tami 4, and event management at Via Events.'] },
+      { q:l.tourQ, tour:true, k:['show me','tour','demo','what can it do','what this site can do'], a:[] },
       { q:l.gameQ, game:true, k:['secret','game','riddle','easter'], a:[] },
       { q:'Let’s talk', hot:true, k:['talk','contact','phone','email','whatsapp','meet','call'], a:[
         'Gladly 🙂', CONTACT(l),
@@ -1000,9 +1050,10 @@ async function say(lines, id){
     if (lastTick){ lastTick.textContent = '✓✓'; lastTick.classList.add('read'); lastTick = null; }   // seen, now "typing"
     const t = document.createElement('div'); t.className = 'typing'; t.setAttribute('aria-hidden','true'); t.innerHTML = '<i></i><i></i><i></i>';
     log.appendChild(t); log.scrollTop = log.scrollHeight;
-    await sleep(l.cards ? 900 : 450 + Math.min(l.replace(/<[^>]+>/g,'').length * 14, 1000)); t.remove();
+    const html = l.build ? await l.build() : l.tl ? timelineHtml() : l;
+    await sleep(l.cards ? 900 : 450 + Math.min(String(html).replace(/<[^>]+>/g,'').length * 14, 1000)); t.remove();
     if (id !== run) return;
-    if (l.cards) cards(l.cards); else bubble(l, 'them');
+    if (l.cards) cards(l.cards); else bubble(html, 'them');
   }
 }
 function offer(){
@@ -1025,6 +1076,7 @@ async function ask(text, item){
   await sleep(250); if (lastTick) lastTick.textContent = '✓✓';   // delivered
   await sleep(350);
   if (item && item.game) await say(gameStart(), id);
+  else if (item && item.tour){ asked.add(item.q); await say([T.tourStart], id); if (id === run) await tourRun(id); if (id === run) await say([T.tourEnd(SECRETS.length)], id); }
   else if (item){ asked.add(item.q); await say(item.a, id); }
   else await say(T.fallback(`${WA}?text=${encodeURIComponent(text)}`), id);
   if (id === run){ busy = false; offer(); }
@@ -1830,6 +1882,44 @@ trophy.onclick = () => {
   else qIn.focus();
 };
 
+// ---- the build story: real numbers from GitHub and from this file, with a snapshot to fall back on ----
+let statsCache = null;
+async function siteStats(){
+  if (statsCache) return statsCache;
+  const s = {day:50, hours:6, total:50, lines:2034, themes:Object.keys(THEMES).length, secrets:SECRETS.length, badges:BADGES.length};   // as of 2026-12-17
+  const api = 'https://api.github.com/repos/liavbateman/liavbateman.github.io/commits';
+  const get = u => Promise.race([fetch(u), sleep(3500).then(() => null)]).catch(() => null);
+  const [all, day, file] = await Promise.all([get(api + '?per_page=1'), get(api + '?per_page=100&since=2026-12-16T22:00:00Z&until=2026-12-17T22:00:00Z'), get('/index.html')]);
+  try { const m = /[?&]page=(\d+)>;\s*rel="last"/.exec(all && all.ok ? all.headers.get('link') || '' : ''); if (m) s.total = +m[1]; } catch {}
+  try { if (day && day.ok){ const list = await day.json(); if (list.length){ const t = list.map(c => Date.parse(c.commit.author.date)); s.day = list.length; s.hours = Math.max(1, Math.round((Math.max(...t) - Math.min(...t)) / 36e5)); } } } catch {}
+  try { if (file && file.ok) s.lines = (await file.text()).split('\n').length; } catch {}
+  s.total = Math.max(s.total, s.day);
+  return statsCache = s;
+}
+const siteStatsHtml = async () => T.buildStats(await siteStats());
+const timelineHtml = () => `<div class="tl">${T.timeline.map(([q, r]) => `<div><b>“${q}”</b><span>${r}</span></div>`).join('')}</div>`;
+
+// ---- the tour: every secret mode for a few seconds, for visitors who won't solve the riddles ----
+const TOUR = ['pixel', 'matrix', 'nineties', 'gameboy', 'xray', 'ascii', 'origami', 'underwater', 'gravity'];
+async function tourRun(id){
+  const h = document.documentElement;
+  if (h.classList.contains('chatfull')) document.getElementById('back').click();
+  const bar = document.createElement('div'); bar.className = 'tourbar'; bar.setAttribute('role', 'status');
+  bar.innerHTML = `<span></span><button type="button">${T.tourStopBtn}</button>`;
+  document.body.appendChild(bar);
+  let stopped = false; bar.querySelector('button').onclick = () => { stopped = true; track('tour/stopped'); };
+  track('tour/start');
+  scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'});
+  for (let i = 0; i < TOUR.length && !stopped && id === run; i++){
+    const m = TOUR[i]; bar.firstChild.textContent = `🎬 ${i + 1}/${TOUR.length} · ${T.modeName[m]}`;
+    setMode(m);
+    for (let t = 0; t < (m === 'gravity' ? 3600 : 3000) && !stopped && id === run; t += 100) await sleep(100);
+  }
+  setMode(null); bar.remove();
+  await sleep(700);
+  document.getElementById('phone').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'nearest'});
+}
+
 // ---- small touches ----
 // hidden achievements: earned by what a visitor does, shown with the riddles and on the trophy
 function earn(id){
@@ -2010,7 +2100,7 @@ async function start(){
   await sleep(400);
   const lines = [`${T.hello(new Date().getHours())} ${T.me}`];
   if (nightInIsrael()) lines.push(T.nightNote);
-  lines.push(T.intro);
+  lines.push(T.aiLine(SECRETS.length), T.intro);
   await say(lines, id);
   if (id === run){ busy = false; offer(); }
   // a question typed on the 404 page waits in sessionStorage (never in the address): ask it now
