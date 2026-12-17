@@ -1844,9 +1844,9 @@ function gravityStop(){
   setTimeout(() => { for (const b of bodies){ b.c.remove(); b.el.classList.remove('gone'); } }, reduce ? 0 : 680);
 }
 
-// code rain for matrix mode: Hebrew letters and binary, on a canvas behind the page
+// code rain for matrix mode: binary, LIAV and code symbols (no Hebrew: Liav asked), on a canvas behind the page
 const rainC = document.getElementById('rain'), rainG = rainC.getContext('2d');
-const RAIN = 'אבגדהוזחטיכלמנסעפצקרשת01010110LIAV';
+const RAIN = '0101010101101001LIAV<>/{}=+*#';
 let rainDrops = [], rainOn = false, rainLast = 0;
 function rainSize(){
   rainC.width = innerWidth; rainC.height = innerHeight;
@@ -2251,7 +2251,7 @@ document.getElementById('ring').addEventListener('click', e => {
 
 // 5 · the secret modes
 const ART = {
-  matrix: () => Array.from({length:300}, () => '01אבגדהוזחטיכלמנ'[Math.random() * 16 | 0]).join(''),
+  matrix: () => Array.from({length:300}, () => '0101010110LIAV<>/{}'[Math.random() * 19 | 0]).join(''),
   gravity: () => ['L', 'I', 'A', 'V'].map((c, i) => `<span style="left:${6 + i * 23}%;transform:translateY(${[-8, 0, -40, 0][i]}%) rotate(${[-14, 8, -4, 20][i]}deg)">${c}</span>`).join(''),
   ascii: () => ' .:-=+*#%@@%#*+=-:. .:-=+*#\n'.repeat(2) + ' #     ###    #    #   #\n #      #    # #   #   #\n #      #   #####   # # \n #####  ###  #   #    #  \n' + '@%#*+=-:. .:-=+*#%@%#*+=-\n'.repeat(5),
 };
