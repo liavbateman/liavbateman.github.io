@@ -419,6 +419,7 @@
   .wing.l > div{transform-origin:right center} .wing.r > div{transform-origin:left center}
   .wing.l svg{transform:scaleX(-1)} .wing svg{display:block;width:100%;height:auto}
   .wing .blink{animation:blink .4s steps(2) infinite}
+  .wing.over{z-index:1000;width:min(46vw,190px);filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}   /* on a phone: out of the chat's back, over it */
   @keyframes blink{50%{opacity:.2}}
   @media (max-width:780px){
     html.toy .boot{position:static;width:96px;margin-inline-start:auto;transform:rotate(-10deg)}
@@ -1805,26 +1806,34 @@ function toyLine(){
   });
 })();
 const WING = `<svg viewBox='0 0 130 60' aria-hidden='true'><path d='M2 16L118 5q10-1 7 8L102 40Q60 47 2 46z' fill='#fff' stroke='var(--ink)' stroke-width='3' stroke-linejoin='round'/><path d='M8 27L112 18l-6 9L8 37z' fill='var(--hot)'/><circle cx='112' cy='12' r='4' fill='var(--hl)' class='blink'/></svg>`;
-function wings(ms){                                     // white wings unfold from behind the chat, then fold back
-  if (reduce || document.documentElement.classList.contains('chatfull')) return [];
+function wings(ms, over){                               // white wings unfold from behind the chat, then fold back
+  // a phone's chat fills the width, so there is no room beside it: only the takeoff (over) opens them there, from its back
+  const small = narrow.matches || document.documentElement.classList.contains('chatfull');
+  if (reduce || (small && !over)) return [];
   const r = document.getElementById('phone').getBoundingClientRect(), out = [];
   for (const side of ['l', 'r']){
-    const w = document.createElement('div'); w.className = 'wing ' + side; w.innerHTML = `<div>${WING}</div>`;
-    w.style.top = (r.top + r.height * .38) + 'px';
-    w.style.left = (side === 'l' ? r.left - 130 + 10 : r.right - 10) + 'px';
-    document.body.appendChild(w); out.push(w);
+    const w = document.createElement('div'); w.className = 'wing ' + side + (small ? ' over' : ''); w.innerHTML = `<div>${WING}</div>`;
+    document.body.appendChild(w);
+    const ww = w.offsetWidth, mid = r.left + r.width / 2;
+    w.style.top = (small ? r.top + Math.min(r.height * .3, 230) : r.top + r.height * .38) + 'px';
+    w.style.left = (small ? (side === 'l' ? mid - ww + 6 : mid - 6) : (side === 'l' ? r.left - 130 + 10 : r.right - 10)) + 'px';
+    out.push(w);
     w.firstChild.animate([{transform:'scaleX(0)'}, {transform:'scaleX(1.08)', offset:.18}, {transform:'scaleX(1)', offset:.26}, {transform:'scaleX(1)', offset:.8}, {transform:'scaleX(0)'}],
       {duration: ms, easing:'ease-out'}).onfinish = () => w.remove();
   }
   return out;
 }
-function liftoff(){                                     // /infinity: the chat takes off through the clouds and lands back
+async function liftoff(){                               // /infinity: the chat takes off through the clouds and lands back
   if (reduce) return;
-  const h = document.documentElement, ph = document.getElementById('phone'), ws = wings(2900);
+  const h = document.documentElement, ph = document.getElementById('phone');
+  // on a phone the keyboard goes down first: iPhone moves the screen under an open keyboard mid-flight
+  if (document.activeElement && document.activeElement.blur){ document.activeElement.blur(); if (h.classList.contains('chatfull')) await new Promise(r => setTimeout(r, 450)); }
+  const ws = wings(2900, true);
+  // the `translate` property, not transform: the full-screen chat keeps its own keyboard transform underneath
   const fly = [
-    {transform:'none'}, {transform:'translateY(14px)', offset:.14, easing:'ease-in'},
-    {transform:'translateY(-140vh)', offset:.42}, {transform:'translateY(-140vh)', offset:.58, easing:'cubic-bezier(.2,.8,.3,1)'},
-    {transform:'translateY(10px)', offset:.86}, {transform:'translateY(-6px)', offset:.93}, {transform:'none'}];
+    {translate:'0 0'}, {translate:'0 14px', offset:.14, easing:'ease-in'},
+    {translate:'0 -140vh', offset:.42}, {translate:'0 -140vh', offset:.58, easing:'cubic-bezier(.2,.8,.3,1)'},
+    {translate:'0 10px', offset:.86}, {translate:'0 -6px', offset:.93}, {translate:'0 0'}];
   setTimeout(() => h.classList.add('rush'), 350); setTimeout(() => h.classList.remove('rush'), 1900);
   ws.forEach(w => w.animate(fly, 2900));
   return new Promise(res => ph.animate(fly, 2900).onfinish = res);
