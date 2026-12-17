@@ -34,6 +34,9 @@
   .who{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--ink);color:var(--on-ink)}
   .av{width:40px;height:40px;border-radius:50%;background:var(--hot);display:grid;place-items:center;font-weight:900;color:var(--on-hot);direction:ltr;flex:none}
   .who small{display:block;opacity:.7;font-size:12px}
+  .who > div:nth-child(2){flex:1;min-width:0}
+  .lang{flex:none;font:700 12px "Rubik",sans-serif;color:var(--on-ink);background:transparent;cursor:pointer;border:2px solid currentColor;border-radius:999px;padding:3px 10px;opacity:.85}
+  .lang:hover,.lang:focus-visible{opacity:1;background:var(--on-ink);color:var(--ink);border-color:var(--on-ink);outline:none}
   .log{flex:1;padding:16px;display:flex;flex-direction:column;gap:8px}
   .msg{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.45;font-size:15px;animation:pop .25s ease-out both;overflow-wrap:anywhere}
   .them{align-self:flex-start;background:var(--ink);color:var(--on-ink);border-end-start-radius:4px}
@@ -78,7 +81,7 @@
     <a class="home" href="/" data-t="home"></a>
   </header>
   <section class="phone" aria-labelledby="liav">
-    <div class="who"><div class="av" aria-hidden="true">LB</div><div><span id="liav" data-t="liav"></span><small data-t="status"></small></div></div>
+    <div class="who"><div class="av" aria-hidden="true">LB</div><div><span id="liav" data-t="liav"></span><small data-t="status"></small></div><button type="button" class="lang" id="lang"></button></div>
     <div class="log" id="log" role="log" aria-live="polite"></div>
     <div class="replies" id="replies"></div>
     <form id="ask">
@@ -93,11 +96,11 @@ const L = {
   he: {title:'404 · ליאב בייטמן', oops:'אופס.', sub:'הדף הזה לא קיים. אבל אני כן 🙂', home:'חזרה לאתר', liav:'ליאב בייטמן', status:'מחפש את הדף…',
        statusDone:'זמין · liavbateman.com', qlabel:'שאלה לליאב', ph:'או תשאלו אותי משהו…', send:'שליחה',
        lines:['אין פה דף כזה 🤔', 'אולי הקישור נשבר, או שהייתה טעות הקלדה. אבל אני עדיין כאן 🙂', 'אפשר לחזור לאתר, או לשאול אותי משהו ישר מפה:'],
-       back:'חזרה לאתר', wa:'וואטסאפ'},
+       back:'חזרה לאתר', wa:'וואטסאפ', other:'English', otherLabel:'Switch to English'},
   en: {title:'404 · Liav Bateman', oops:'Oops.', sub:"This page doesn't exist. But I do 🙂", home:'Back to the site', liav:'Liav Bateman', status:'looking for that page…',
        statusDone:'around · liavbateman.com', qlabel:'A question for Liav', ph:'Or ask me something…', send:'Send',
        lines:["There's no page here 🤔", "Maybe the link broke, or there's a typo. But I'm still here 🙂", 'Head back to the site, or ask me something right here:'],
-       back:'Back to the site', wa:'WhatsApp'},
+       back:'Back to the site', wa:'WhatsApp', other:'עברית', otherLabel:'לעברית'},
 };
 const THEMES = {
   orange:  {bg:'#ff5a36', ink:'#1a1a1a', 'on-ink':'#ffffff', hl:'#ffffff', paper:'#f4f1ec', card:'#ffffff', line:'#ddd6cc', link:'#ff7a5c', hot:'#ff5a36', 'on-hot':'#1a1a1a'},
@@ -127,13 +130,20 @@ for (const [k, v] of Object.entries(t)) root.style.setProperty('--' + k, v);
 root.dataset.theme = id;
 document.querySelector('meta[name="theme-color"]').content = t.bg;
 document.querySelector('link[rel="icon"]').href = 'data:image/svg+xml,' + encodeURIComponent(iconSvg(t));
+// Hebrew for anyone in Israel (by time zone) or with Hebrew in their browser; English for everyone else
 let lang = store('lang');
 if (!L[lang]) lang = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Jerusalem'
   || (navigator.languages || [navigator.language]).some(x => /^(he|iw)/i.test(x)) ? 'he' : 'en';
-const W = L[lang];
-root.lang = lang; root.dir = lang === 'he' ? 'rtl' : 'ltr'; document.title = W.title;
-document.querySelectorAll('[data-t]').forEach(el => el.textContent = W[el.dataset.t]);
-const q = document.getElementById('q'); q.placeholder = W.ph; document.getElementById('send').setAttribute('aria-label', W.send);
+let W;
+const q = document.getElementById('q'), langBtn = document.getElementById('lang');
+function setWords(){
+  W = L[lang];
+  root.lang = lang; root.dir = lang === 'he' ? 'rtl' : 'ltr'; document.title = W.title;
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = W[el.dataset.t]);
+  q.placeholder = W.ph; document.getElementById('send').setAttribute('aria-label', W.send);
+  langBtn.textContent = W.other; langBtn.setAttribute('aria-label', W.otherLabel); langBtn.lang = lang === 'he' ? 'en' : 'he';
+}
+setWords();
 
 // count the miss in GoatCounter as "404/<address>", so broken links show up there
 window.goatcounter = {path: () => '404' + decodeURI(location.pathname).slice(0, 80)};
@@ -151,12 +161,15 @@ function bubble(cls, fill){
   m.appendChild(meta); log.appendChild(m);
 }
 let path = location.pathname; try { path = decodeURI(path); } catch {}
-(async () => {
+let run = 0;
+async function chat(){
+  const id = ++run; log.innerHTML = ''; replies.innerHTML = '';
   bubble('me', m => { const c = document.createElement('code'); c.textContent = 'liavbateman.com' + path; m.appendChild(c); });
   for (const line of W.lines){
-    await sleep(500);
+    await sleep(500); if (id !== run) return;
     const ty = document.createElement('div'); ty.className = 'typing'; ty.setAttribute('aria-hidden', 'true'); ty.innerHTML = '<i></i><i></i><i></i>';
     log.appendChild(ty); await sleep(500 + line.length * 14); ty.remove();
+    if (id !== run) return;                                          // the language changed meanwhile
     bubble('them', m => m.textContent = line);
   }
   document.querySelector('.who small').textContent = W.statusDone;
@@ -165,7 +178,14 @@ let path = location.pathname; try { path = decodeURI(path); } catch {}
     if (href.startsWith('http')){ a.target = '_blank'; a.rel = 'noopener'; }
     replies.appendChild(a);
   }
-})();
+}
+chat();
+// the language button: saved like on the site, so the site opens in it too
+langBtn.addEventListener('click', () => {
+  lang = lang === 'he' ? 'en' : 'he';
+  try { localStorage.setItem('lang', lang); } catch {}
+  setWords(); chat();
+});
 // a question asked here is answered on the site: it waits in sessionStorage, not in the address
 document.getElementById('ask').addEventListener('submit', e => {
   e.preventDefault();
