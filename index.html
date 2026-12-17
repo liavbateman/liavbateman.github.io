@@ -142,7 +142,90 @@
   }
   .replies button.hot{background:var(--hot);color:var(--on-hot);border-color:var(--hot)}
   .replies button:hover,.replies button:focus-visible{background:var(--ink);color:var(--on-ink);outline:none}
-  form{display:flex;gap:8px;padding:6px 12px 12px}
+  form{display:flex;gap:8px;padding:6px 12px 12px;position:relative}
+  /* slash-command menu: opens above the input when the visitor types "/" */
+  .cmdmenu{
+    position:absolute;inset-inline:12px;bottom:calc(100% + 2px);z-index:5;max-height:min(290px,50vh);overflow:auto;
+    background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:5px;
+    box-shadow:0 16px 36px -14px rgba(0,0,0,.45);animation:pop .15s ease-out both
+  }
+  .cmdmenu[hidden]{display:none}
+  .cmdmenu .hint{font-size:11px;opacity:.6;padding:4px 10px 6px}
+  .cmdmenu [role=option]{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:9px;cursor:pointer;font-size:14px}
+  .cmdmenu [role=option] code{min-width:6.2em}
+  .cmdmenu [role=option] span{opacity:.8}
+  .cmdmenu [aria-selected=true]{background:var(--ink);color:var(--on-ink)}
+  .cmdmenu [aria-selected=true] span{opacity:1}
+  code,.cmd{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-weight:600;direction:ltr;unicode-bidi:isolate}
+
+  /* pixel mode: a hidden easter egg (/pixel or the Konami code) */
+  html.pixel *,html.pixel *::before,html.pixel *::after{border-radius:0 !important}
+  html.pixel .phone{box-shadow:10px 10px 0 var(--ink)}
+  html.pixel .side-links a,html.pixel .replies button,html.pixel .lang,html.pixel .pcard,html.pixel .msg.me,html.pixel input,html.pixel .cnav button{box-shadow:3px 3px 0 var(--ink)}
+  html.pixel .msg.them,html.pixel .typing{box-shadow:3px 3px 0 rgba(0,0,0,.28)}
+  html.pixel .msg,html.pixel .cardsWrap,html.pixel .cmdmenu{animation-timing-function:steps(3)}
+  html.pixel .big,html.pixel .av,html.pixel .who > div > span,html.pixel .two em,html.pixel .ptitle,html.pixel code{font-family:"Press Start 2P","Rubik",monospace;letter-spacing:0}
+  html.pixel[lang=en] .big{font-size:clamp(30px,5.6vw,74px);line-height:1.12}
+  html.pixel .who > div > span{font-size:12px}
+  html.pixel .two em,html.pixel .ptitle,html.pixel code{font-size:.72em}
+  html.pixel .av{background:var(--pixicon) center/cover;color:transparent;border-radius:0}
+  html.pixel #scan{display:block}
+  #scan{
+    display:none;position:fixed;inset:0;z-index:60;pointer-events:none;
+    background:repeating-linear-gradient(to bottom,rgba(0,0,0,.07) 0 1px,transparent 1px 3px)
+  }
+  .wipe{position:fixed;inset:0;z-index:70;pointer-events:none}
+
+  /* matrix mode: green phosphor and code rain (the !important beats the theme's inline colors) */
+  #rain{position:fixed;inset:0;z-index:0;pointer-events:none;display:none}
+  html.matrix #rain{display:block}
+  html.matrix{
+    --bg:#020a04 !important;--ink:#3dff7a !important;--on-ink:#021006 !important;--hl:#c6ffd6 !important;
+    --paper:rgba(1,12,5,.88) !important;--card:#03200c !important;--line:#0e5226 !important;
+    --link:#003d12 !important;--hot:#3dff7a !important;--on-hot:#021006 !important
+  }
+  html.matrix body{background:var(--bg) !important}
+  html.matrix *{font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace !important}
+  html.matrix .big,html.matrix .two,html.matrix .tag{text-shadow:0 0 12px rgba(61,255,122,.55)}
+  html.matrix .phone{box-shadow:0 0 0 1px #3dff7a,0 0 40px rgba(61,255,122,.25)}
+  html.matrix .msg.me{color:#b9ffcf}
+
+  /* 90s mode: a grey desktop computer from 1995 */
+  html.nineties{
+    --bg:#008080 !important;--ink:#000 !important;--on-ink:#fff !important;--hl:#fff !important;
+    --paper:#c0c0c0 !important;--card:#c0c0c0 !important;--line:#808080 !important;
+    --link:#0000ee !important;--hot:#000080 !important;--on-hot:#fff !important
+  }
+  html.nineties body{background:#008080 !important}
+  html.nineties *{font-family:Tahoma,"MS Sans Serif",Verdana,Arial,sans-serif !important;border-radius:0 !important}
+  html.nineties .big{text-shadow:3px 3px 0 #004040}
+  html.nineties .two em{background:#000080}
+  html.nineties .side-links a,html.nineties .replies button,html.nineties .lang,html.nineties form button,
+  html.nineties .cnav button,html.nineties .pbtn,html.nineties .msg.me{
+    background:#c0c0c0 !important;color:#000 !important;border:2px solid !important;border-color:#fff #404040 #404040 #fff !important;
+    box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf !important
+  }
+  html.nineties .replies button.hot{font-weight:700}
+  html.nineties .side-links a:active,html.nineties .replies button:active,html.nineties form button:active,html.nineties .pbtn:active{
+    border-color:#404040 #fff #fff #404040 !important;box-shadow:inset 1px 1px #808080 !important
+  }
+  html.nineties .phone{border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:1px 1px 0 #000;padding:3px}
+  html.nineties .who{background:linear-gradient(90deg,#000080,#1084d0);padding:5px 8px;position:relative}
+  html.nineties .who::after{
+    content:"✕";position:absolute;inset-inline-end:7px;top:50%;transform:translateY(-50%);width:20px;height:18px;
+    display:grid;place-items:center;font:700 11px Tahoma,sans-serif;background:#c0c0c0;color:#000;
+    border:2px solid;border-color:#fff #404040 #404040 #fff
+  }
+  html.nineties .av{width:28px;height:28px;font-size:11px;background:#c0c0c0;color:#000080}
+  html.nineties .log{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;margin:3px 0}
+  html.nineties .msg.them{background:#ffffe1;color:#000;border:1px solid #000}
+  html.nineties .msg.them a{color:#0000ee;text-decoration:underline}
+  html.nineties .typing{background:#ffffe1;border:1px solid #000}
+  html.nineties .typing i{background:#000}
+  html.nineties input{background:#fff !important;border:2px solid !important;border-color:#808080 #fff #fff #808080 !important}
+  html.nineties .pcard,html.nineties .cmdmenu,html.nineties .mailmenu{border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:1px 1px 0 #000}
+  html.nineties .cmdmenu [aria-selected=true],html.nineties .mailmenu a:hover{background:#000080;color:#fff}
+  html.matrix body::before,html.matrix body::after,html.nineties body::before,html.nineties body::after{display:none}
   input{
     flex:1;min-width:0;font:400 15px "Rubik",sans-serif;padding:10px 14px;border-radius:999px;
     border:2px solid var(--line);background:var(--card);color:var(--ink);
@@ -220,12 +303,15 @@
     <div class="replies" id="replies"></div>
     <form id="ask">
       <label class="sr" for="q" data-t="qlabel"></label>
-      <input id="q" autocomplete="off">
+      <div class="cmdmenu" id="cmdmenu" role="listbox" hidden></div>
+      <input id="q" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="cmdmenu" aria-expanded="false">
       <button type="submit" id="send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
     </form>
   </section>
 </div>
 <div class="mailmenu" id="mailmenu" role="menu" hidden></div>
+<div id="scan" aria-hidden="true"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
 <script>
 const WA = 'https://wa.me/000000000000';
 const MAIL = 'Liavbateman@gmail.com';
@@ -241,7 +327,20 @@ const L = {
     side1:'מצד אחד', sales:'איש מכירות.', side2:'מצד שני', side3:'ובינתיים', student:'סטודנט למדעי המדינה ויחסים בינלאומיים.',
     tag:'במקום לקרוא עליי, פשוט תשאלו.',
     wa:'וואטסאפ', email:'מייל', projectsLabel:'פרויקטים', prev:'הקודם', next:'הבא', mailApp:'אפליקציית המייל', mailCopy:'העתקת הכתובת', copied:'הועתק ✓', save:'שמירת איש קשר', color:'צבע:', links:'יצירת קשר', colors:'ערכת צבע',
-    chat:'שיחה עם ליאב', qlabel:'שאלה לליאב', ph:'או תכתבו שאלה משלכם…', send:'שליחה',
+    chat:'שיחה עם ליאב', qlabel:'שאלה לליאב', ph:'או תכתבו שאלה משלכם… (/ לפקודות)', send:'שליחה',
+    cmdHint:'פקודות · ↑↓ לבחירה · Enter להרצה',
+    cmd:{projects:'מה בניתי', cv:'איפה עבדתי', contact:'איך משיגים אותי', theme:'ערכת הצבע הבאה, או <code>/theme pink</code>', lang:'Switch to English', clear:'מתחילים את השיחה מחדש', help:'כל הפקודות'},
+    cmdTheme: n => `עברתי לערכה <b>${n}</b>. עוד פעם <code>/theme</code> לבאה.`,
+    cmdContact: () => `הכי מהר: ${CONTACT(L.he)}.`,
+    cmdHelp: list => `הפקודות שלי:<br>${list}<br>ויש גם שלוש סודיות. רמזים: 🕹️ 🐇 💾`,
+    cmdUnknown: c => `לא מכיר את <code>/${esc(c)}</code>. נסו <code>/help</code>.`,
+    pixelOn:'🕹️ מצב פיקסל הופעל. <code>/pixel</code> שוב כדי לחזור.',
+    pixelOff:'חזרנו לרזולוציה מלאה ✨',
+    matrixOn:'Wake up, visitor… 🐇 מצב מטריקס הופעל. <code>/matrix</code> שוב כדי לצאת.',
+    matrixOff:'חזרתם למציאות 💊',
+    ninetiesOn:'💾 ברוכים הבאים ל‑1995. המודם מתחבר… <code>/90s</code> שוב כדי לחזור.',
+    ninetiesOff:'חזרנו להווה ✨',
+    konami:'↑↑↓↓←→←→BA… אתם מכירים את הקוד 🕹️ מצב פיקסל הופעל.',
     themes:{orange:'כתום', electric:'חשמלי', night:'לילה', lime:'ליים', pink:'ורוד', sand:'חול', israel:'כחול-לבן', yellowblack:'צהוב-שחור'},
     online: t => `זמין עכשיו · ${t} אצלי`,
     away:   t => `${t} אצלי · עכשיו לילה`,
@@ -294,7 +393,20 @@ const L = {
     side1:'On one side', sales:'a salesman.', side2:'On the other', side3:'Meanwhile', student:'a Political Science & International Relations student.',
     tag:'Instead of reading about me, just ask.',
     wa:'WhatsApp', email:'Email', projectsLabel:'Projects', prev:'Previous', next:'Next', mailApp:'Mail app', mailCopy:'Copy address', copied:'Copied ✓', save:'Save contact', color:'Color:', links:'Contact', colors:'Color theme',
-    chat:'Chat with Liav', qlabel:'A question for Liav', ph:'Or ask your own question…', send:'Send',
+    chat:'Chat with Liav', qlabel:'A question for Liav', ph:'Or ask your own question… (/ for commands)', send:'Send',
+    cmdHint:'Commands · ↑↓ to choose · Enter to run',
+    cmd:{projects:'What I built', cv:'Where I worked', contact:'How to reach me', theme:'Next color theme, or <code>/theme pink</code>', lang:'לעברית', clear:'Start the chat over', help:'All commands'},
+    cmdTheme: n => `Switched to <b>${n}</b>. <code>/theme</code> again for the next one.`,
+    cmdContact: () => `Fastest: ${CONTACT(L.en)}.`,
+    cmdHelp: list => `My commands:<br>${list}<br>There are three secret ones too. Hints: 🕹️ 🐇 💾`,
+    cmdUnknown: c => `I don't know <code>/${esc(c)}</code>. Try <code>/help</code>.`,
+    pixelOn:'🕹️ Pixel mode on. <code>/pixel</code> again to go back.',
+    pixelOff:'Back to full resolution ✨',
+    matrixOn:'Wake up, visitor… 🐇 Matrix mode on. <code>/matrix</code> again to leave.',
+    matrixOff:'Back to reality 💊',
+    ninetiesOn:'💾 Welcome to 1995. Dialing up… <code>/90s</code> again to come back.',
+    ninetiesOff:'Back to the present ✨',
+    konami:'↑↑↓↓←→←→BA… you know the code 🕹️ Pixel mode on.',
     themes:{orange:'Orange', electric:'Electric', night:'Night', lime:'Lime', pink:'Pink', sand:'Sand', israel:'Blue & White', yellowblack:'Yellow & Black'},
     online: t => `around now · ${t} in Israel`,
     away:   t => `${t} in Israel · it's night here`,
@@ -382,6 +494,7 @@ function applyTheme(id, save){
   // the tab icon follows the theme too (favicon.svg is the orange one, for search results)
   document.querySelector('link[rel="icon"]').href = 'data:image/svg+xml,' + encodeURIComponent(iconSvg(t, id));
   document.documentElement.dataset.theme = THEMES[id] ? id : 'orange';   // for theme decorations in CSS
+  document.documentElement.style.setProperty('--pixicon', `url("data:image/svg+xml,${encodeURIComponent(iconSvg(t, id))}")`);   // pixel mode avatar
   picker.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
   if (save) store.set('theme', id);
 }
@@ -466,7 +579,7 @@ function offer(){
 async function ask(text, item){
   if (busy) return; busy = true; replies.innerHTML = '';
   const id = run;
-  lastTick = bubble(esc(text), 'me');
+  lastTick = bubble(text.startsWith('/') ? `<span class="cmd">${esc(text)}</span>` : esc(text), 'me');
   await sleep(250); if (lastTick) lastTick.textContent = '✓✓';   // delivered
   await sleep(350);
   if (item){ asked.add(item.q); await say(item.a, id); }
@@ -476,7 +589,8 @@ async function ask(text, item){
 document.getElementById('ask').addEventListener('submit', e => {
   e.preventDefault();
   const inp = document.getElementById('q'), text = inp.value.trim();
-  if (!text || busy) return; inp.value = '';
+  if (!text || busy) return; inp.value = ''; closeCmds();
+  if (text.startsWith('/')) return runCommand(text);
   const low = text.toLowerCase();
   // price, availability and anything specific: better answered by Liav himself
   ask(text, T.personal.test(low) ? null : Q.find(i => i.k.some(k => low.includes(k))));
@@ -531,6 +645,154 @@ document.addEventListener('keydown', e => {
   }
 });
 addEventListener('resize', closeMenu);
+
+// ---- slash commands: type "/" in the chat ----
+let mode = null;     // a secret site mode: 'pixel', 'matrix' or 'nineties'
+const curTheme = () => document.documentElement.dataset.theme || 'orange';
+const CMDS = [
+  {c:'projects', al:['פרויקטים','פרויקט'], run: t => ask(t, Q.find(i => i.a.some(l => l.cards)))},
+  {c:'cv',       al:['קוח','ניסיון','resume'], run: t => ask(t, Q.find(i => i.k.includes('startupkid')))},
+  {c:'contact',  al:['קשר','צור'], run: t => ask(t, {q:t, a:[T.cmdContact()]})},
+  {c:'theme',    al:['צבע','ערכה','color'], run: (t, arg) => {
+      const ids = Object.keys(THEMES);
+      let id = ids.find(k => k === arg || T.themes[k] === arg || L.en.themes[k].toLowerCase() === arg);
+      if (!id) id = ids[(ids.indexOf(curTheme()) + 1) % ids.length];
+      applyTheme(id, true);
+      ask(t, {q:t, a:[T.cmdTheme(T.themes[id])]});
+  }},
+  {c:'lang',     al:['שפה','english','עברית'], run: () => setLang(lang === 'he' ? 'en' : 'he', true)},
+  {c:'clear',    al:['נקה','reset'], run: () => setLang(lang)},
+  {c:'help',     al:['עזרה','?'], run: t => ask(t, {q:t, a:[T.cmdHelp(CMDS.filter(c => !c.hidden).map(c => `<code>/${c.c}</code> · ${T.cmd[c.c]}`).join('<br>'))]})},
+  // secret ones: not in the menu or /help, only matched when typed in full
+  {c:'pixel',  hidden:true, al:['פיקסל','8bit'], run: t => toggleMode(t, 'pixel')},
+  {c:'matrix', hidden:true, al:['מטריקס','neo'], run: t => toggleMode(t, 'matrix')},
+  {c:'90s',    hidden:true, al:['ניינטיז','95','win95','retro','רטרו'], run: t => toggleMode(t, 'nineties')},
+];
+const MODE_WORDS = {pixel:['pixelOn','pixelOff'], matrix:['matrixOn','matrixOff'], nineties:['ninetiesOn','ninetiesOff']};
+function toggleMode(t, m){
+  const on = mode !== m;
+  setMode(on ? m : null);
+  ask(t, {q:t, a:[T[MODE_WORDS[m][on ? 0 : 1]]]});
+}
+function runCommand(text){
+  const [w = '', ...rest] = text.slice(1).trim().split(/\s+/);
+  const name = w.toLowerCase(), cmd = CMDS.find(c => c.c === name || c.al.includes(name));
+  if (!cmd) return ask(text, {q:text, a:[T.cmdUnknown(w)]});
+  cmd.run(text, rest.join(' ').toLowerCase());
+}
+
+const qIn = document.getElementById('q'), cmdBox = document.getElementById('cmdmenu');
+let cmdList = [], cmdSel = 0;
+function closeCmds(){ cmdBox.hidden = true; qIn.setAttribute('aria-expanded', 'false'); qIn.removeAttribute('aria-activedescendant'); }
+function showCmds(){
+  const v = qIn.value;
+  if (!v.startsWith('/') || /\s/.test(v)) return closeCmds();
+  const w = v.slice(1).toLowerCase();
+  cmdList = CMDS.filter(c => c.hidden ? (c.c === w || c.al.includes(w)) : (c.c.startsWith(w) || c.al.some(a => a.startsWith(w))));
+  if (!cmdList.length) return closeCmds();
+  cmdSel = Math.min(cmdSel, cmdList.length - 1);
+  cmdBox.innerHTML = `<div class="hint">${T.cmdHint}</div>` + cmdList.map((c, i) =>
+    `<div role="option" id="cmd-${i}" aria-selected="${i === cmdSel}" data-i="${i}"><code>/${c.c}</code><span>${T.cmd[c.c] || ''}</span></div>`).join('');
+  cmdBox.hidden = false; qIn.setAttribute('aria-expanded', 'true'); qIn.setAttribute('aria-activedescendant', 'cmd-' + cmdSel);
+  cmdBox.querySelector('[aria-selected=true]').scrollIntoView({block:'nearest'});
+}
+function pickCmd(i){
+  const c = cmdList[i]; if (!c) return;
+  qIn.value = ''; closeCmds();
+  if (!busy) runCommand('/' + c.c);
+}
+qIn.addEventListener('input', () => { cmdSel = 0; showCmds(); });
+qIn.addEventListener('keydown', e => {
+  if (cmdBox.hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    cmdSel = (cmdSel + (e.key === 'ArrowDown' ? 1 : cmdList.length - 1)) % cmdList.length; showCmds(); e.preventDefault();
+  } else if (e.key === 'Enter'){ e.preventDefault(); pickCmd(cmdSel); }
+  else if (e.key === 'Tab'){ e.preventDefault(); qIn.value = '/' + cmdList[cmdSel].c + ' '; closeCmds(); }
+  else if (e.key === 'Escape'){ closeCmds(); }
+});
+qIn.addEventListener('blur', () => setTimeout(closeCmds, 150));
+cmdBox.addEventListener('mousedown', e => e.preventDefault());      // keep the focus in the input
+cmdBox.addEventListener('click', e => { const o = e.target.closest('[role=option]'); if (o) pickCmd(+o.dataset.i); });
+
+// ---- pixel mode ----
+function pixelWipe(change){
+  if (reduce){ change(); return; }
+  const c = document.createElement('canvas'), s = 26, W = innerWidth, H = innerHeight;
+  c.className = 'wipe'; c.width = W; c.height = H; document.body.appendChild(c);
+  const g = c.getContext('2d'), cols = Math.ceil(W / s), rows = Math.ceil(H / s);
+  const cells = [...Array(cols * rows).keys()].sort(() => Math.random() - .5);
+  const color = getComputedStyle(document.documentElement).getPropertyValue('--ink');
+  const DUR = 260;                               // ms to cover, then the same to uncover, at any frame rate
+  let k = 0, phase = 0, t0 = performance.now();
+  (function frame(now = performance.now()){
+    const goal = Math.min(cells.length, Math.ceil((now - t0) / DUR * cells.length));
+    for (; k < goal; k++){
+      const x = (cells[k] % cols) * s, y = Math.floor(cells[k] / cols) * s;
+      if (phase === 0){ g.fillStyle = color; g.fillRect(x, y, s, s); } else g.clearRect(x, y, s, s);
+    }
+    if (k >= cells.length){
+      if (phase === 1) return c.remove();
+      phase = 1; k = 0; t0 = performance.now(); change(); cells.sort(() => Math.random() - .5);
+    }
+    requestAnimationFrame(frame);
+  })();
+}
+function setMode(m){
+  if (m === mode) return;
+  mode = m;
+  if (m === 'pixel' && !document.getElementById('pixfont')){
+    const f = document.createElement('link'); f.id = 'pixfont'; f.rel = 'stylesheet';
+    f.href = 'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap'; document.head.appendChild(f);
+  }
+  pixelWipe(() => {
+    document.documentElement.classList.remove('pixel', 'matrix', 'nineties');
+    if (m) document.documentElement.classList.add(m);
+    m === 'matrix' ? rainStart() : rainStop();
+  });
+}
+
+// code rain for matrix mode: Hebrew letters and binary, on a canvas behind the page
+const rainC = document.getElementById('rain'), rainG = rainC.getContext('2d');
+const RAIN = 'אבגדהוזחטיכלמנסעפצקרשת01010110LIAV';
+let rainDrops = [], rainOn = false, rainLast = 0;
+function rainSize(){
+  rainC.width = innerWidth; rainC.height = innerHeight;
+  rainDrops = Array.from({length: Math.ceil(innerWidth / 16)}, () => Math.random() * -innerHeight / 16);
+}
+function rainStep(){
+  rainG.fillStyle = 'rgba(2,10,4,.12)'; rainG.fillRect(0, 0, rainC.width, rainC.height);
+  rainG.font = '15px ui-monospace,Consolas,monospace';
+  rainDrops.forEach((y, i) => {
+    rainG.fillStyle = Math.random() < .04 ? '#d8ffe4' : '#22c55e';
+    rainG.fillText(RAIN[Math.floor(Math.random() * RAIN.length)], i * 16, y * 16);
+    rainDrops[i] = y * 16 > rainC.height && Math.random() > .975 ? 0 : y + 1;
+  });
+}
+function rainFrame(now){
+  if (!rainOn) return;
+  if (now - rainLast > 55){ rainLast = now; rainStep(); }   // about 18 steps a second at any refresh rate
+  requestAnimationFrame(rainFrame);
+}
+function rainStart(){
+  rainSize();
+  if (reduce){ rainDrops = rainDrops.map(() => Math.random() * innerHeight / 16); for (let k = 0; k < 30; k++) rainStep(); return; }   // a still frame
+  rainOn = true; requestAnimationFrame(rainFrame);
+}
+function rainStop(){ rainOn = false; rainG.clearRect(0, 0, rainC.width, rainC.height); }
+addEventListener('resize', () => { if (mode === 'matrix'){ rainSize(); if (reduce) rainStart(); } });
+// the Konami code anywhere on the page (not while typing in the chat)
+const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let kPos = 0;
+addEventListener('keydown', e => {
+  if (e.target === qIn) return;
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  kPos = key === KONAMI[kPos] ? kPos + 1 : (key === KONAMI[0] ? 1 : 0);
+  if (kPos === KONAMI.length){
+    kPos = 0;
+    if (mode !== 'pixel'){ setMode('pixel'); if (!busy){ busy = true; const id = run; say([T.konami], id).then(() => { if (id === run){ busy = false; offer(); } }); } }
+    else setMode(null);
+  }
+});
 
 // ---- language ----
 function setLang(l, save){
