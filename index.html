@@ -52,6 +52,9 @@
     border:2px solid var(--ink);border-radius:999px;padding:6px 14px;
   }
   .side-links a:hover,.side-links a:focus-visible{background:var(--ink);color:var(--on-ink);outline:none}
+  .side-links a.contact{background:var(--ink);color:var(--on-ink)}
+  .side-links a.contact:hover,.side-links a.contact:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .mailmenu .sep{height:1px;background:var(--line);margin:4px 6px}
   /* email menu: mailto does nothing on a computer with no mail program, so offer web mail and copy too */
   .mailmenu{
     position:absolute;z-index:20;min-width:210px;padding:6px;border-radius:14px;
@@ -59,7 +62,8 @@
     display:grid;gap:2px;animation:pop .15s ease-out both
   }
   .mailmenu[hidden]{display:none}
-  .mailmenu .addr{font-size:12px;opacity:.7;padding:6px 10px 4px;direction:ltr;text-align:start}
+  .mailmenu .addr{font-size:12px;opacity:.7;padding:6px 10px 4px;text-align:start}
+  .mailmenu .addr span{direction:ltr;unicode-bidi:isolate}
   .mailmenu a,.mailmenu button{
     font:500 15px "Rubik",sans-serif;color:inherit;background:none;border:0;text-align:start;cursor:pointer;
     padding:9px 10px;border-radius:9px;text-decoration:none
@@ -290,11 +294,9 @@
     </div>
     <p class="tag" data-t="tag"></p>
     <nav class="side-links" id="links">
-      <a href="https://wa.me/000000000000" target="_blank" rel="noopener" data-t="wa"></a>
-      <a href="mailto:Liavbateman@gmail.com" class="mail" data-t="email"></a>
+      <a href="https://wa.me/000000000000" target="_blank" rel="noopener" class="contact" aria-haspopup="menu" data-t="contact"></a>
       <a href="https://www.linkedin.com/in/liav-bateman-903b6118a/" target="_blank" rel="noopener" data-t="li"></a>
       <a href="https://github.com/liavbateman" target="_blank" rel="noopener" data-t="gh"></a>
-      <a href="liav-bateman.vcf" download data-t="save"></a>
     </nav>
     <div class="themes" id="themes" role="radiogroup"><span data-t="color"></span></div>
   </header>
@@ -328,7 +330,7 @@ const L = {
     name:'ליאב<span>בייטמן.</span>', liav:'ליאב בייטמן',
     side1:'מצד אחד', sales:'איש מכירות.', side2:'מצד שני', side3:'ובינתיים', student:'סטודנט למדעי המדינה ויחסים בינלאומיים.',
     tag:'במקום לקרוא עליי, פשוט תשאלו.',
-    wa:'וואטסאפ', email:'מייל', gh:'GitHub', li:'LinkedIn', projectsLabel:'פרויקטים', prev:'הקודם', next:'הבא', mailApp:'אפליקציית המייל', mailCopy:'העתקת הכתובת', copied:'הועתק ✓', save:'שמירת איש קשר', color:'צבע:', links:'יצירת קשר', colors:'ערכת צבע',
+    wa:'וואטסאפ', email:'מייל', contact:'יצירת קשר', mailHead:'מייל', gh:'GitHub', li:'LinkedIn', projectsLabel:'פרויקטים', prev:'הקודם', next:'הבא', mailApp:'אפליקציית המייל', mailCopy:'העתקת הכתובת', copied:'הועתק ✓', save:'שמירת איש קשר', color:'צבע:', links:'יצירת קשר', colors:'ערכת צבע',
     chat:'שיחה עם ליאב', qlabel:'שאלה לליאב', ph:'או תכתבו שאלה משלכם… (/ לפקודות)', send:'שליחה',
     cmdHint:'פקודות · ↑↓ לבחירה · Enter להרצה',
     cmd:{projects:'מה בניתי', cv:'איפה עבדתי', contact:'איך משיגים אותי', theme:'ערכת הצבע הבאה, או <code>/theme pink</code>', lang:'Switch to English', clear:'מתחילים את השיחה מחדש', help:'כל הפקודות'},
@@ -394,7 +396,7 @@ const L = {
     name:'Liav<span>Bateman.</span>', liav:'Liav Bateman',
     side1:'On one side', sales:'a salesman.', side2:'On the other', side3:'Meanwhile', student:'a Political Science & International Relations student.',
     tag:'Instead of reading about me, just ask.',
-    wa:'WhatsApp', email:'Email', gh:'GitHub', li:'LinkedIn', projectsLabel:'Projects', prev:'Previous', next:'Next', mailApp:'Mail app', mailCopy:'Copy address', copied:'Copied ✓', save:'Save contact', color:'Color:', links:'Contact', colors:'Color theme',
+    wa:'WhatsApp', email:'Email', contact:'Contact', mailHead:'Email', gh:'GitHub', li:'LinkedIn', projectsLabel:'Projects', prev:'Previous', next:'Next', mailApp:'Mail app', mailCopy:'Copy address', copied:'Copied ✓', save:'Save contact', color:'Color:', links:'Contact', colors:'Color theme',
     chat:'Chat with Liav', qlabel:'A question for Liav', ph:'Or ask your own question… (/ for commands)', send:'Send',
     cmdHint:'Commands · ↑↓ to choose · Enter to run',
     cmd:{projects:'What I built', cv:'Where I worked', contact:'How to reach me', theme:'Next color theme, or <code>/theme pink</code>', lang:'לעברית', clear:'Start the chat over', help:'All commands'},
@@ -612,7 +614,8 @@ function closeMenu(){ if (!menu.hidden){ menu.hidden = true; if (menuFrom) menuF
 function openMenu(link){
   menuFrom = link;
   const enc = encodeURIComponent(MAIL);
-  menu.innerHTML = `<div class="addr">${MAIL}</div>
+  const withWA = link.classList.contains('contact');
+  menu.innerHTML = (withWA ? `<a role="menuitem" href="${WA}" target="_blank" rel="noopener">${T.wa}</a><div class="sep"></div>` : '') + `<div class="addr">${withWA ? T.mailHead + ' · ' : ''}<span>${MAIL}</span></div>
     <a role="menuitem" href="https://mail.google.com/mail/?view=cm&fs=1&to=${enc}" target="_blank" rel="noopener">Gmail</a>
     <a role="menuitem" href="https://outlook.live.com/mail/0/deeplink/compose?to=${enc}" target="_blank" rel="noopener">Outlook</a>
     <a role="menuitem" href="mailto:${MAIL}">${T.mailApp}</a>
@@ -633,7 +636,7 @@ function openMenu(link){
   menu.querySelector('[role=menuitem]').focus();
 }
 document.addEventListener('click', e => {
-  const link = e.target.closest('a.mail');
+  const link = e.target.closest('a.mail, a.contact');
   if (link){ e.preventDefault(); menu.hidden || menuFrom !== link ? openMenu(link) : closeMenu(); return; }
   if (!menu.contains(e.target)) closeMenu();
   else if (e.target.closest('a[role=menuitem]')) setTimeout(closeMenu, 0);
