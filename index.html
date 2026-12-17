@@ -41,6 +41,7 @@
   .big{font-weight:900;font-size:clamp(56px,10vw,132px);line-height:.85;letter-spacing:-.03em;margin:0}
   .big > span:not(.ch){display:block;color:var(--hl)}
   /* the name comes in letter by letter, and a tap makes it wave */
+  .big{white-space:nowrap}            /* letters are separate boxes: without this a line could break mid-word */
   .big .ch{display:inline-block;white-space:pre}
   .big.intro .ch{animation:rise .7s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:calc(var(--i) * 55ms + 120ms)}
   .big.intro .ch.dot{animation:dotpop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 55ms + 380ms)}
