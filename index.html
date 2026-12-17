@@ -70,6 +70,7 @@
     font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;
     border:2px solid var(--ink);border-radius:999px;padding:6px 14px;
   }
+  @media (max-width:420px){ .side-links{gap:6px} .side-links a{padding:6px 9px;font-size:13px} }   /* the four links fit one row on most phones */
   .side-links a:hover,.side-links a:focus-visible{background:var(--ink);color:var(--on-ink);outline:none}
   .side-links a.contact{background:var(--ink);color:var(--on-ink)}
   .side-links a.contact:hover,.side-links a.contact:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -521,7 +522,7 @@
     html.underwater header > *,html.underwater header .big .ch,html.underwater .phone,#sea .rays,#sea .weed{animation:none !important}
     html.origami.unfold header > *,html.origami.unfold .phone,html.origami .msg{animation:none !important}
   }
-  /* small touches: eyes on the avatar, the paper plane, achievements, doodles */
+  /* small touches: eyes on the avatar, the paper plane, achievements */
   .av{align-content:center;gap:2px;line-height:1}
   .av > span{font-size:12px}
   .eyes{display:flex;gap:5px}
@@ -532,13 +533,6 @@
   html.nineties .av > span,html.gameboy .av > span{font-size:9px} html.nineties .eyes b{width:7px;height:6px}
   .plane{position:fixed;left:0;top:0;width:40px;height:40px;z-index:70;pointer-events:none}
   .plane svg{display:block;width:100%;height:100%}
-  form button.draw{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-  form button.draw[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
-  .pad{flex:1 1 100%;display:flex;flex-direction:column;gap:6px}
-  .pad canvas{width:100%;height:150px;border:2px dashed var(--ink);border-radius:12px;touch-action:none;cursor:crosshair;background:var(--card)}
-  .pad small{opacity:.7;font-size:12px}
-  .pad .row{display:flex;gap:6px;flex-wrap:wrap}
-  .msg img.doodle{display:block;width:220px;max-width:100%;border-radius:10px;margin-bottom:4px}
   .tourbar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:10px;
     padding:7px 8px 7px 14px;background:#111;color:#fff;border-radius:999px;font:800 14px/1.2 Rubik,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:nowrap}
   .tourbar button{border:0;border-radius:999px;padding:5px 11px;background:#fff;color:#111;font:inherit;cursor:pointer}
@@ -689,6 +683,7 @@
       <a href="https://wa.me/000000000000" target="_blank" rel="noopener" class="contact" aria-haspopup="menu" data-t="contact"></a>
       <a href="https://www.linkedin.com/in/liavbateman/" target="_blank" rel="noopener" data-t="li"></a>
       <a href="https://github.com/liavbateman" target="_blank" rel="noopener" data-t="gh"></a>
+      <a href="https://www.instagram.com/liavbateman/" target="_blank" rel="noopener" data-t="ig"></a>
       <button type="button" class="boot" id="boot"><svg viewBox='0 0 200 80' aria-hidden='true'><path d='M60 20C92 8 150 7 181 21c17 8 17 31 0 39-31 13-89 13-121 0-9-5-11-35 0-40z' fill='#c98a4b' stroke='#5a3412' stroke-width='3.5'/><path d='M64 27C94 17 148 16 176 28c10 5 10 20 0 25-28 11-82 11-112 0' fill='none' stroke='#5a3412' stroke-width='1.6' stroke-dasharray='4 4' opacity='.6'/><path d='M40 30h22v20H40z' fill='#a86c33' stroke='#5a3412' stroke-width='3'/><path d='M9 19q-3 21 0 42 18 7 35 0 3-21 0-42-17-7-35 0z' fill='#8c5526' stroke='#5a3412' stroke-width='3.5'/><g fill='#5a3412'><circle cx='16' cy='28' r='2'/><circle cx='37' cy='28' r='2'/><circle cx='16' cy='52' r='2'/><circle cx='37' cy='52' r='2'/></g><g fill='none' stroke='#13294b' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'><path d='M86 27q-1 13 1 26 7 0 13-1'/><path d='M109 28q1 12-1 25'/><path d='M118 53q4-13 10-26 6 12 10 26M121 44q7-1 14 0'/><path d='M146 27q4 13 10 26 5-13 11-26'/></g></svg></button>
     </nav>
     <div class="themes" id="themes" role="radiogroup"><span data-t="color"></span></div>
@@ -702,7 +697,6 @@
       <label class="sr" for="q" data-t="qlabel"></label>
       <div class="cmdmenu" id="cmdmenu" role="listbox" hidden></div>
       <input id="q" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="cmdmenu" aria-expanded="false">
-      <button type="button" id="draw" class="draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>
       <button type="submit" id="send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
     </form>
     <div class="gbpad" id="gbpad">
@@ -731,7 +725,7 @@ const L = {
     name:'ליאב<span>בייטמן.</span>', liav:'ליאב בייטמן', back:'חזרה לאתר',
     side1:'מצד אחד', sales:'איש מכירות.', side2:'מצד שני', side3:'ובינתיים', student:'סטודנט למדעי המדינה ויחסים בינלאומיים.',
     tag:'במקום לקרוא עליי, פשוט תשאלו.',
-    wa:'וואטסאפ', email:'מייל', contact:'יצירת קשר', mailHead:'מייל', gh:'GitHub', li:'LinkedIn', projectsLabel:'פרויקטים', prev:'הקודם', next:'הבא', mailApp:'אפליקציית המייל', mailCopy:'העתקת הכתובת', copied:'הועתק ✓', save:'שמירת איש קשר', color:'ערכת נושא:', links:'יצירת קשר', colors:'ערכת צבע',
+    wa:'וואטסאפ', email:'מייל', contact:'יצירת קשר', mailHead:'מייל', gh:'GitHub', li:'LinkedIn', ig:'Instagram', projectsLabel:'פרויקטים', prev:'הקודם', next:'הבא', mailApp:'אפליקציית המייל', mailCopy:'העתקת הכתובת', copied:'הועתק ✓', save:'שמירת איש קשר', color:'ערכת נושא:', links:'יצירת קשר', colors:'ערכת צבע',
     chat:'שיחה עם ליאב', qlabel:'שאלה לליאב', ph:'או תכתבו שאלה משלכם… (/ לפקודות)', send:'שליחה',
     cmdHint:'פקודות · ↑↓ לבחירה · Enter להרצה',
     cmd:{projects:'מה בניתי', cv:'איפה עבדתי', contact:'איך משיגים אותי', theme:'ערכת הצבע הבאה, או <code>/צבע ורוד</code>', lang:'Switch to English', clear:'מתחילים את השיחה מחדש', help:'כל הפקודות'},
@@ -781,10 +775,9 @@ const L = {
     underwaterOn:'🐠 צללנו! בועות, דגים, והכל צף. כל שאלה ששולחים עולה בבועות. <code>/מתחתלמים</code> שוב כדי לעלות.',
     underwaterOff:'עלינו לאוויר 🌬️',
     pullLabel:'משיכה בחוט', bootLabel:'המגף של ליאב',
-    drawLabel:'לצייר ולשלוח ציור', doodleHint:'ציירו משהו כאן 👇 הציור נשאר רק אצלכם.', doodleSend:'✈️ שליחה', doodleClear:'ניקוי', doodleCancel:'ביטול', doodleAlt:'ציור ששלחתם',
-    doodleReplies:['וואו, יצירת אמנות 🎨', 'זה הולך ישר למקרר 😄', 'רגע, זה אני? 😅', 'פיקאסו מי? 🖌️', 'הייתי תולה את זה במשרד 🖼️'],
+    
     badgeNew:'הישג נסתר', badgeLine: (got, n) => `🏅 יש גם הישגים נסתרים, ${got.length}/${n}: ${got.join(' · ') || 'עוד לא מצאתם אף אחד'}. אותם לא פותרים, הם מגיעים ממה שעושים באתר.`,
-    badges:{owl:['🦉','ינשוף לילה'], curious:['🧐','סקרן'], snake:['🐍','נחש זהב'], painter:['🎨','צייר'], bilingual:['🌍','דו־לשוני'], regular:['📅','קבוע'], artist:['✏️','אמן']},
+    badges:{owl:['🦉','ינשוף לילה'], curious:['🧐','סקרן'], snake:['🐍','נחש זהב'], painter:['🎨','צייר'], bilingual:['🌍','דו־לשוני'], regular:['📅','קבוע']},
     toyLines:['יש נחש במגף שלי! 🐍', 'אל האינסוף ומעבר לו! 🚀', 'ידיים לשמיים! 🤠', 'יי־הא! 🐴', 'מישהו כתב את השם שלו על המגף שלי? 🥾', 'תמשכו שוב, יש לי עוד משפטים 🤠'],
     toyBoot:'יש נחש במגף שלי! 🐍',
     infinity:'אל האינסוף ומעבר לו! 🚀 וחזרנו בשלום.',
@@ -852,7 +845,7 @@ const L = {
     name:'Liav<span>Bateman.</span>', liav:'Liav Bateman', back:'Back to the site',
     side1:'On one side', sales:'a salesman.', side2:'On the other', side3:'Meanwhile', student:'a Political Science & International Relations student.',
     tag:'Instead of reading about me, just ask.',
-    wa:'WhatsApp', email:'Email', contact:'Contact', mailHead:'Email', gh:'GitHub', li:'LinkedIn', projectsLabel:'Projects', prev:'Previous', next:'Next', mailApp:'Mail app', mailCopy:'Copy address', copied:'Copied ✓', save:'Save contact', color:'Theme:', links:'Contact', colors:'Color theme',
+    wa:'WhatsApp', email:'Email', contact:'Contact', mailHead:'Email', gh:'GitHub', li:'LinkedIn', ig:'Instagram', projectsLabel:'Projects', prev:'Previous', next:'Next', mailApp:'Mail app', mailCopy:'Copy address', copied:'Copied ✓', save:'Save contact', color:'Theme:', links:'Contact', colors:'Color theme',
     chat:'Chat with Liav', qlabel:'A question for Liav', ph:'Or ask your own question… (/ for commands)', send:'Send',
     cmdHint:'Commands · ↑↓ to choose · Enter to run',
     cmd:{projects:'What I built', cv:'Where I worked', contact:'How to reach me', theme:'Next color theme, or <code>/theme pink</code>', lang:'לעברית', clear:'Start the chat over', help:'All commands'},
@@ -902,10 +895,9 @@ const L = {
     underwaterOn:'🐠 We dived! Bubbles, fish, and everything floats. Every question you send rises in bubbles. <code>/underwater</code> again to come up.',
     underwaterOff:'Back up for air 🌬️',
     pullLabel:'Pull the string', bootLabel:"Liav's boot",
-    drawLabel:'Draw and send a doodle', doodleHint:'Draw something here 👇 It stays only with you.', doodleSend:'✈️ Send', doodleClear:'Clear', doodleCancel:'Cancel', doodleAlt:'Your doodle',
-    doodleReplies:['Wow, a work of art 🎨', 'This is going straight on the fridge 😄', 'Wait, is that me? 😅', 'Picasso who? 🖌️', "I'd hang this in the office 🖼️"],
+    
     badgeNew:'Hidden achievement', badgeLine: (got, n) => `🏅 There are hidden achievements too, ${got.length}/${n}: ${got.join(' · ') || 'none found yet'}. You don't solve these, they come from what you do on the site.`,
-    badges:{owl:['🦉','Night owl'], curious:['🧐','Curious'], snake:['🐍','Golden snake'], painter:['🎨','Painter'], bilingual:['🌍','Bilingual'], regular:['📅','Regular'], artist:['✏️','Artist']},
+    badges:{owl:['🦉','Night owl'], curious:['🧐','Curious'], snake:['🐍','Golden snake'], painter:['🎨','Painter'], bilingual:['🌍','Bilingual'], regular:['📅','Regular']},
     toyLines:["There's a snake in my boot! 🐍", 'To infinity and beyond! 🚀', 'Reach for the sky! 🤠', 'Yee-haw! 🐴', 'Somebody wrote their name on my boot? 🥾', 'Pull again, I have more lines 🤠'],
     toyBoot:"There's a snake in my boot! 🐍",
     infinity:'To infinity and beyond! 🚀 And back, safe and sound.',
@@ -1918,7 +1910,7 @@ function isAnswer(t, i){
       || ans.some(a => a.length >= 5 && whole.includes(a));
 }
 const found = new Set((() => { try { return JSON.parse(store.get('secrets') || '[]'); } catch { return []; } })());
-const BADGES = ['owl', 'curious', 'snake', 'painter', 'bilingual', 'regular', 'artist'];
+const BADGES = ['owl', 'curious', 'snake', 'painter', 'bilingual', 'regular'];
 const badges = new Set((() => { try { return JSON.parse(store.get('badges') || '[]'); } catch { return []; } })().filter(b => BADGES.includes(b)));   // a removed one (the tornado) no longer counts
 const game = {on:false, cur:-1};
 const trophy = document.getElementById('trophy');
@@ -2084,7 +2076,7 @@ new IntersectionObserver(es => { ringSeen = es[0].isIntersecting; if (ringSeen) 
 
 // ---- on a computer: buttons lean toward the pointer (Liav dropped the custom cursor) ----
 if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce){
-  const MAG = '.side-links a, #send, #draw, .lang, .replies button, .themes button, .cnav button';
+  const MAG = '.side-links a, #send, .lang, .replies button, .themes button, .cnav button';
   let mx = -100, my = -100, magEl = null;
   const pulled = new Map();                                          // element → its current offset, eased back when the pointer leaves
   addEventListener('pointermove', e => {
@@ -2162,41 +2154,6 @@ function planeIn(msg){
              {transform: at(to[0], to[1], rot + 12, .45), opacity:.3}], {duration:600, easing:'ease-in-out'}).onfinish = done;
 }
 
-// a doodle pad in the chat: draw, send it as a picture, Liav reacts; it never leaves the visitor's browser
-const drawBtn = document.getElementById('draw');
-function doodleOpen(){
-  if (busy) return; chatFront();
-  if (replies.querySelector('.pad')){ offer(); drawBtn.setAttribute('aria-pressed', 'false'); return; }
-  drawBtn.setAttribute('aria-pressed', 'true'); replies.innerHTML = '';
-  const pad = document.createElement('div'); pad.className = 'pad';
-  pad.innerHTML = `<small>${T.doodleHint}</small><canvas></canvas><div class="row"><button type="button" class="hot" disabled>${T.doodleSend}</button><button type="button">${T.doodleClear}</button><button type="button">${T.doodleCancel}</button></div>`;
-  replies.appendChild(pad);
-  const cv = pad.querySelector('canvas'), [sendB, clearB, cancelB] = pad.querySelectorAll('button'), dpr = Math.min(2, devicePixelRatio || 1);
-  const cs = getComputedStyle(document.documentElement), ink = cs.getPropertyValue('--ink').trim() || '#111', card = cs.getPropertyValue('--card').trim() || '#fff';
-  cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
-  const x = cv.getContext('2d'); x.scale(dpr, dpr);
-  const clear = () => { x.fillStyle = card.startsWith('rgba') || card === 'transparent' ? '#ffffff' : card; x.fillRect(0, 0, cv.width, cv.height); sendB.disabled = true; };
-  clear(); x.lineWidth = 3.5; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = ink;
-  let down = false, lx = 0, ly = 0;
-  const pos = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  cv.addEventListener('pointerdown', e => { down = true; sendB.disabled = false; try { cv.setPointerCapture(e.pointerId); } catch {} [lx, ly] = pos(e); x.beginPath(); x.arc(lx, ly, 1.6, 0, 7); x.fillStyle = ink; x.fill(); sendB.disabled = false; });
-  cv.addEventListener('pointermove', e => { if (!down) return; const [nx, ny] = pos(e); x.beginPath(); x.moveTo(lx, ly); x.lineTo(nx, ny); x.stroke(); [lx, ly] = [nx, ny]; });
-  const up = () => { down = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  clearB.onclick = clear;
-  cancelB.onclick = () => { drawBtn.setAttribute('aria-pressed', 'false'); offer(); };
-  sendB.onclick = () => { drawBtn.setAttribute('aria-pressed', 'false'); doodleSend(cv.toDataURL('image/png')); };
-}
-async function doodleSend(url){
-  if (busy) return; busy = true; replies.innerHTML = '';
-  const id = run;
-  lastTick = bubble(`<img class="doodle" src="${url}" alt="${T.doodleAlt}">`, 'me');
-  planeIn(lastTick && lastTick.closest('.msg')); track('doodle/sent'); earn('artist');
-  await sleep(250); if (lastTick) lastTick.textContent = '✓✓';
-  await sleep(350);
-  await say([T.doodleReplies[Math.floor(Math.random() * T.doodleReplies.length)]], id);
-  if (id === run){ busy = false; offer(); }
-}
-drawBtn.addEventListener('click', doodleOpen);
 
 // ---- the name: letter by letter on load, a wave on tap ----
 const bigName = document.querySelector('.big');
@@ -2265,7 +2222,6 @@ function setLang(l, save){
   const html = document.documentElement; html.lang = l; html.dir = T.dir;
   document.title = T.title; document.querySelector('meta[name="description"]').content = T.desc;
   document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = T[el.dataset.t]);
-  document.getElementById('draw').setAttribute('aria-label', T.drawLabel); document.getElementById('draw').title = T.drawLabel;
   document.getElementById('pull').setAttribute('aria-label', T.pullLabel); document.getElementById('boot').setAttribute('aria-label', T.bootLabel);
   nameLetters();
   if (mode === 'ascii') setTimeout(asciiDraw, 1400);                 // the new name, once its letters have landed
