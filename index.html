@@ -800,8 +800,9 @@
   #twister .tw-card{position:absolute;left:0;top:0;width:58px;height:92px;margin:-46px 0 0 -29px;border-radius:12px;padding:7px 6px;box-sizing:border-box;
     font:900 11px/1 Rubik,system-ui,sans-serif;box-shadow:0 10px 24px -8px rgba(0,0,0,.45);will-change:transform}
   #twister .tw-bit{position:absolute;left:0;top:0;width:9px;height:9px;margin:-4px;border-radius:2px;will-change:transform}
-  .ring{transition:opacity .5s}
-  .ring.gone{opacity:0;transition-duration:.2s}
+  .stage{transition:opacity .45s}
+  .stage.gone{opacity:0;transition-duration:.2s}   /* never fade .ring itself: opacity under 1 flattens its 3D in Safari */
+  html.locked{overflow:hidden;scrollbar-gutter:stable}
   @keyframes dizzy{15%{rotate:-6deg;translate:-10px 0}30%{rotate:5deg;translate:9px 0}45%{rotate:-4deg;translate:-6px 0}60%{rotate:3deg;translate:4px 0}75%{rotate:-1.5deg}}
 
   @media (prefers-reduced-motion:reduce){
@@ -2426,8 +2427,22 @@ function ringLoop(now){
   }
   if (busy || ringDrag) ringRaf = requestAnimationFrame(ringLoop); else ringT = 0;
 }
+// while the tornado runs the page holds still (wheel, touch and keys are stopped; no body{position:fixed}, which broke iPhone before)
+const stopScroll = e => e.preventDefault(), SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+const stopKeys = e => { if (SCROLL_KEYS.includes(e.key)) e.preventDefault(); };
+function lockScroll(on){
+  const f = on ? addEventListener : removeEventListener, o = {passive:false};
+  f('wheel', stopScroll, o); f('touchmove', stopScroll, o); f('keydown', stopKeys, o);
+  root.classList.toggle('locked', on);
+}
 function tornado(){
   if (reduce || document.getElementById('twister')) return;
+  lockScroll(true);
+  const r0 = stageEl.getBoundingClientRect();
+  if (!FINE && (r0.top < 40 || r0.bottom > innerHeight - 20)) scrollBy({top:r0.top + r0.height / 2 - innerHeight / 2, behavior:'smooth'});   // bring it to the middle first
+  setTimeout(twist, FINE ? 0 : 380);
+}
+function twist(){
   const sr = stageEl.getBoundingClientRect(), cx = sr.left + sr.width / 2, base = sr.top + sr.height * .8;
   const top = Math.min(sr.top - 40, 60), H = Math.max(200, base - top), maxR = Math.min(innerWidth * .44, 380);
   const ink = getComputedStyle(stageEl).color, NS = 'http://www.w3.org/2000/svg';
@@ -2444,7 +2459,7 @@ function tornado(){
   ids.forEach((id, i) => {
     const t = THEMES[id], d = document.createElement('div'); d.className = 'tw-card';
     d.style.background = t.bg; d.style.color = t.ink; d.textContent = T.themes[id]; wrap.appendChild(d);
-    riders.push({d, a:i / ids.length * 6.283, h:.15 + (i % 4) * .17, w:3 + Math.random() * 1.4, card:true});
+    riders.push({d, id, a:i / ids.length * 6.283, h:.15 + (i % 4) * .17, w:3 + Math.random() * 1.4, card:true});
   });
   for (let i = 0; i < 40; i++){
     const d = document.createElement('i'); d.className = 'tw-bit'; const t = THEMES[ids[i % ids.length]];
@@ -2452,22 +2467,26 @@ function tornado(){
     riders.push({d, a:Math.random() * 6.283, h:Math.random(), w:5 + Math.random() * 4, rise:.12 + Math.random() * .2});
   }
   document.body.appendChild(wrap);
-  ringEl.classList.add('gone');
+  stageEl.classList.add('gone');
   root.classList.remove('dizzy'); void root.offsetWidth; root.classList.add('dizzy');
   if (navigator.vibrate) navigator.vibrate([30, 60, 30, 60, 30]);
-  const t0 = performance.now(), DUR = 4400, R = y => 12 + Math.pow(y, 1.45) * maxR;   // y: 0 at the funnel's foot, 1 at its top
+  const t0 = performance.now(), DUR = 4600, LAND = .7, BACK = .9;
+  const R = y => 12 + Math.pow(y, 1.45) * maxR;                      // y: 0 at the funnel's foot, 1 at its top
+  let slots = null, shown = false;
   (function frame(now){
-    const t = (now - t0) / DUR;
-    if (t >= 1){
-      wrap.remove(); ringEl.classList.remove('gone'); root.classList.remove('dizzy');
-      voice(T.dizzy, stageEl); setTimeout(() => earn('dizzy'), 2700); return;
+    const t = Math.min(1, (now - t0) / DUR), s = now / 1000;
+    if (t >= LAND && !slots){                                         // where each card sits on the ring right now: they land there
+      slots = {};
+      ringEl.querySelectorAll('.tcard').forEach(c => { const b = c.getBoundingClientRect(); slots[c.dataset.theme] = {x:b.left + b.width / 2, y:b.top + b.height / 2, w:b.width, h:b.height, front:b.width > 40}; });
     }
-    const s = now / 1000, grow = Math.min(1, t / .2), end = t > .78 ? (t - .78) / .22 : 0, ease = end * end * (3 - 2 * end);
-    const sway = y => Math.sin(s * 2.4 + y * 3.4) * 30 * y + Math.sin(s * 1.5) * 16;
+    if (t >= BACK && !shown){ shown = true; stageEl.classList.remove('gone'); }   // the real ring fades in under the landed cards
+    const grow = Math.min(1, t / .2), land = t > LAND ? Math.min(1, (t - LAND) / (BACK - LAND)) : 0, ease = land * land * (3 - 2 * land);
+    const out = t > BACK ? (t - BACK) / (1 - BACK) : 0;
+    const sway = y => (Math.sin(s * 2.4 + y * 3.4) * 30 * y + Math.sin(s * 1.5) * 16) * (1 - ease);
     layers.forEach(({e, off, sp}, k) => {
-      const y = k / (L - 1), shown = y <= grow * (1 - ease * .9);
-      e.style.opacity = shown ? ((.2 + .55 * (1 - y * .5)) * (1 - ease)).toFixed(3) : 0;
-      if (!shown) return;
+      const y = k / (L - 1), on = y <= grow * (1 - ease * .95);
+      e.style.opacity = on ? ((.2 + .55 * (1 - y * .5)) * (1 - ease)).toFixed(3) : 0;
+      if (!on) return;
       const r = R(y);
       e.setAttribute('cx', (cx + sway(y)).toFixed(1)); e.setAttribute('cy', (base - y * H).toFixed(1));
       e.setAttribute('rx', r.toFixed(1)); e.setAttribute('ry', (r * .2 + 3).toFixed(1));
@@ -2478,13 +2497,24 @@ function tornado(){
       y = Math.min(y, grow);
       const a = p.a + s * p.w * (1.4 - y * .6), r = R(y) * (p.card ? .92 : 1.05), z = Math.cos(a);
       let x = cx + sway(y) + Math.sin(a) * r, py = base - y * H + z * (r * .2 + 3);
-      let sc = .55 + .45 * (z + 1) / 2;
-      if (end){ x += (cx - x) * ease; py += (sr.top + sr.height / 2 - py) * ease; sc *= 1 - ease * .7; }   // everything drops back into the ring
-      p.d.style.transform = `translate3d(${x.toFixed(1)}px,${py.toFixed(1)}px,0) rotate(${(Math.sin(a) * 30 + (p.card ? 0 : s * 400)).toFixed(1)}deg) scale(${(p.card ? sc * (.45 + .55 * Math.abs(z)) : sc).toFixed(3)},${sc.toFixed(3)})`;
-      p.d.style.zIndex = z > 0 ? 2 : 0;
-      p.d.style.opacity = (Math.min(1, grow * 1.5) * (p.card ? 1 : 1 - ease) * (z > 0 ? 1 : .7)).toFixed(3);
+      let sx = .55 + .45 * (z + 1) / 2, sy = sx, rot = Math.sin(a) * 30 + (p.card ? 0 : s * 400), op = Math.min(1, grow * 1.5) * (z > 0 ? 1 : .7);
+      if (p.card) sx *= .45 + .55 * Math.abs(z);
+      if (land){
+        if (p.card && slots[p.id]){
+          const g = slots[p.id];                                      // fly into its own slot on the ring, at its size, upright
+          x += (g.x - x) * ease; py += (g.y - py) * ease; rot *= 1 - ease;
+          sx += (g.w / 58 - sx) * ease; sy += (g.h / 92 - sy) * ease;
+          op = op + ((g.front ? 1 : .5) - op) * ease;
+          p.d.style.zIndex = g.front ? 3 : 1;
+        } else op *= 1 - ease;
+      } else p.d.style.zIndex = z > 0 ? 2 : 0;
+      op *= 1 - out;
+      p.d.style.transform = `translate3d(${x.toFixed(1)}px,${py.toFixed(1)}px,0) rotate(${rot.toFixed(1)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+      p.d.style.opacity = op.toFixed(3);
     }
-    requestAnimationFrame(frame);
+    if (t < 1) return requestAnimationFrame(frame);
+    wrap.remove(); root.classList.remove('dizzy'); lockScroll(false);
+    voice(T.dizzy, stageEl); setTimeout(() => earn('dizzy'), 2700);
   })(t0);
   track('ring/tornado');
 }
