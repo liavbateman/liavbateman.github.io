@@ -533,8 +533,8 @@ const L = {
     wa:'וואטסאפ', email:'מייל', contact:'יצירת קשר', mailHead:'מייל', gh:'GitHub', li:'LinkedIn', projectsLabel:'פרויקטים', prev:'הקודם', next:'הבא', mailApp:'אפליקציית המייל', mailCopy:'העתקת הכתובת', copied:'הועתק ✓', save:'שמירת איש קשר', color:'ערכת נושא:', links:'יצירת קשר', colors:'ערכת צבע',
     chat:'שיחה עם ליאב', qlabel:'שאלה לליאב', ph:'או תכתבו שאלה משלכם… (/ לפקודות)', send:'שליחה',
     cmdHint:'פקודות · ↑↓ לבחירה · Enter להרצה',
-    cmd:{projects:'מה בניתי', cv:'איפה עבדתי', contact:'איך משיגים אותי', theme:'ערכת הצבע הבאה, או <code>/theme pink</code>', lang:'Switch to English', clear:'מתחילים את השיחה מחדש', help:'כל הפקודות'},
-    cmdTheme: n => `עברתי לערכה <b>${n}</b>. עוד פעם <code>/theme</code> לבאה.`,
+    cmd:{projects:'מה בניתי', cv:'איפה עבדתי', contact:'איך משיגים אותי', theme:'ערכת הצבע הבאה, או <code>/צבע ורוד</code>', lang:'Switch to English', clear:'מתחילים את השיחה מחדש', help:'כל הפקודות'},
+    cmdTheme: n => `עברתי לערכה <b>${n}</b>. עוד פעם <code>/צבע</code> לבאה.`,
     cmdContact: () => `הכי מהר: ${CONTACT(L.he)}.`,
     cmdHelp: list => `הפקודות שלי:<br>${list}<br>ויש גם שישה סודות. תשאלו "🎮 יש פה סודות?"`,
     gameQ:'🎮 יש פה סודות?',
@@ -552,23 +552,23 @@ const L = {
     gameNext: n => `🏆 ${n}/${SECRETS.length}. הבאה:`,
     gameWrong: hint => `לא בדיוק 🙂 ${hint}`,
     gameDone:`🏆 מצאתם את כל ששת הסודות! ויש עוד בונוס אחד למי שהגיע עד לפה: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
-    gameAllDone:`כבר מצאתם את כל השישה 🏆 להפעלה: <code>/pixel</code> <code>/matrix</code> <code>/90s</code> <code>/gameboy</code> <code>/xray</code> <code>/gravity</code>. והבונוס: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
+    gameAllDone:`כבר מצאתם את כל השישה 🏆 להפעלה: <code>/פיקסל</code> <code>/מטריקס</code> <code>/ניינטיז</code> <code>/גיימבוי</code> <code>/רנטגן</code> <code>/כבידה</code>. והבונוס: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
     gameLast:'זו החידה האחרונה שנשארה 🙂',
     gameBye:'אין בעיה. החידות מחכות פה מתי שתרצו 🎮',
     hintBtn:'💡 רמז', skipBtn:'⏭️ חידה אחרת', exitBtn:'יציאה מהמשחק',
     trophyLabel: n => `סודות שנמצאו: ${n} מתוך ${SECRETS.length}`,
-    cmdUnknown: c => `לא מכיר את <code>/${esc(c)}</code>. נסו <code>/help</code>.`,
-    pixelOn:'🕹️ מצב פיקסל הופעל. <code>/pixel</code> שוב כדי לחזור.',
+    cmdUnknown: c => `לא מכיר את <code>/${esc(c)}</code>. נסו <code>/עזרה</code>.`,
+    pixelOn:'🕹️ מצב פיקסל הופעל. <code>/פיקסל</code> שוב כדי לחזור.',
     pixelOff:'חזרנו לרזולוציה מלאה ✨',
-    matrixOn:'Wake up, visitor… 🐇 מצב מטריקס הופעל. <code>/matrix</code> שוב כדי לצאת.',
+    matrixOn:'Wake up, visitor… 🐇 מצב מטריקס הופעל. <code>/מטריקס</code> שוב כדי לצאת.',
     matrixOff:'חזרתם למציאות 💊',
-    ninetiesOn:'💾 ברוכים הבאים ל‑1995. המודם מתחבר… <code>/90s</code> שוב כדי לחזור.',
+    ninetiesOn:'💾 ברוכים הבאים ל‑1995. המודם מתחבר… <code>/ניינטיז</code> שוב כדי לחזור.',
     ninetiesOff:'חזרנו להווה ✨',
-    gameboyOn:'🎮 מצב גיימבוי: ארבעה גוונים של ירוק, והכפתורים באמת עובדים. <code>/gameboy</code> שוב כדי לחזור.',
+    gameboyOn:'🎮 מצב גיימבוי: ארבעה גוונים של ירוק, והכפתורים באמת עובדים. <code>/גיימבוי</code> שוב כדי לחזור.',
     gameboyOff:'חזרנו לצבע מלא ✨',
-    xrayOn:'🩻 מצב רנטגן: ככה האתר בנוי מבפנים. כל קופסה היא חלק בקוד, עם השם והמידות שלו. <code>/xray</code> שוב כדי לחזור.',
+    xrayOn:'🩻 מצב רנטגן: ככה האתר בנוי מבפנים. כל קופסה היא חלק בקוד, עם השם והמידות שלו. <code>/רנטגן</code> שוב כדי לחזור.',
     xrayOff:'חזרנו לפני השטח ✨',
-    gravityOn:'🍎 כוח המשיכה הופעל! אפשר לתפוס חלקים ולזרוק אותם. <code>/gravity</code> שוב, או הכפתור למעלה, מחזיר הכל.',
+    gravityOn:'🍎 כוח המשיכה הופעל! אפשר לתפוס חלקים ולזרוק אותם. <code>/כבידה</code> שוב, או הכפתור למעלה, מחזיר הכל.',
     gravityOff:'הכל חזר למקום ✨', gravBack:'⤴ להחזיר הכל למקום',
     pullLabel:'משיכה בחוט', bootLabel:'המגף של ליאב',
     toyLines:['יש נחש במגף שלי! 🐍', 'אל האינסוף ומעבר לו! 🚀', 'ידיים לשמיים! 🤠', 'יי־הא! 🐴', 'מישהו כתב את השם שלו על המגף שלי? 🥾', 'תמשכו שוב, יש לי עוד משפטים 🤠'],
@@ -990,26 +990,26 @@ addEventListener('resize', closeMenu);
 let mode = null;     // a secret site mode: 'pixel', 'matrix', 'nineties', 'gameboy', 'xray' or 'gravity'
 const curTheme = () => document.documentElement.dataset.theme || 'orange';
 const CMDS = [
-  {c:'projects', al:['פרויקטים','פרויקט'], run: t => ask(t, Q.find(i => i.a.some(l => l.cards)))},
-  {c:'cv',       al:['קוח','ניסיון','resume'], run: t => ask(t, Q.find(i => i.k.includes('startupkid')))},
-  {c:'contact',  al:['קשר','צור'], run: t => ask(t, {q:t, a:[T.cmdContact()]})},
-  {c:'theme',    al:['צבע','ערכה','color'], run: (t, arg) => {
+  {c:'projects', he:'פרויקטים', al:['פרויקטים','פרויקט'], run: t => ask(t, Q.find(i => i.a.some(l => l.cards)))},
+  {c:'cv', he:'קו״ח',       al:['קוח','ניסיון','resume'], run: t => ask(t, Q.find(i => i.k.includes('startupkid')))},
+  {c:'contact', he:'קשר',  al:['קשר','צור'], run: t => ask(t, {q:t, a:[T.cmdContact()]})},
+  {c:'theme', he:'צבע', al:['צבע','ערכה','color'], run: (t, arg) => {
       const ids = Object.keys(THEMES);
       let id = ids.find(k => k === arg || T.themes[k] === arg || L.en.themes[k].toLowerCase() === arg);
       if (!id) id = ids[(ids.indexOf(curTheme()) + 1) % ids.length];
       themeWave(id, ...centerOf(document.getElementById('send')));
       ask(t, {q:t, a:[T.cmdTheme(T.themes[id])]});
   }},
-  {c:'lang',     al:['שפה','english','עברית'], run: () => setLang(lang === 'he' ? 'en' : 'he', true)},
-  {c:'clear',    al:['נקה','reset'], run: () => setLang(lang)},
-  {c:'help',     al:['עזרה','?'], run: t => ask(t, {q:t, a:[T.cmdHelp(CMDS.filter(c => !c.hidden).map(c => `<code>/${c.c}</code> · ${T.cmd[c.c]}`).join('<br>'))]})},
+  {c:'lang', he:'שפה', al:['שפה','english','עברית'], run: () => setLang(lang === 'he' ? 'en' : 'he', true)},
+  {c:'clear', he:'נקה', al:['נקה','reset'], run: () => setLang(lang)},
+  {c:'help', he:'עזרה',     al:['עזרה','?'], run: t => ask(t, {q:t, a:[T.cmdHelp(CMDS.filter(c => !c.hidden).map(c => `<code>/${cmdName(c)}</code> · ${T.cmd[c.c]}`).join('<br>'))]})},
   // secret ones: not in the menu or /help, only matched when typed in full
   {c:'pixel',  hidden:true, al:['פיקסל','8bit'], run: t => toggleMode(t, 'pixel')},
   {c:'matrix', hidden:true, al:['מטריקס','neo'], run: t => toggleMode(t, 'matrix')},
   {c:'90s',    hidden:true, al:['ניינטיז','95','win95','retro','רטרו'], run: t => toggleMode(t, 'nineties')},
   {c:'gameboy', hidden:true, al:['גיימבוי','gb','גיים'], run: t => toggleMode(t, 'gameboy')},
   {c:'xray',    hidden:true, al:['רנטגן','x-ray','blueprint'], run: t => toggleMode(t, 'xray')},
-  {c:'gravity', hidden:true, al:['כבידה','גרביטציה','משיכה'], run: t => toggleMode(t, 'gravity')},
+  {c:'gravity', hidden:true, al:['כבידה','גרביטציה','משיכה','כוחהמשיכה','כוחמשיכה','כחהמשיכה','כחמשיכה'], run: t => toggleMode(t, 'gravity')},
   {c:'infinity', hidden:true, al:['אינסוף','לאינסוף','beyond'], run: t => {
       if (mode) setMode(null);
       if (curTheme() !== 'toystory') themeWave('toystory', ...centerOf(document.getElementById('send')));
@@ -1025,12 +1025,16 @@ function toggleMode(t, m){
   ask(t, {q:t, a:[T[MODE_WORDS[m][on ? 0 : 1]]]});
 }
 const enQ = item => { const i = Q.indexOf(item); return i >= 0 ? L.en.Q(L.en)[i].q : '?'; };
+const cmdName = c => lang === 'he' && c.he ? c.he : c.c;
 function runCommand(text){
   const [w = '', ...rest] = text.slice(1).trim().split(/\s+/);
-  const name = w.toLowerCase(), cmd = CMDS.find(c => c.c === name || c.al.includes(name));
+  const same = n => c => n && (norm(c.c) === n || c.al.some(a => norm(a) === n));
+  const name = w.toLowerCase();
+  let cmd = CMDS.find(c => c.c === name || c.al.includes(name)) || CMDS.find(same(norm(w))), arg = rest.join(' ').toLowerCase();
+  if (!cmd && rest.length && (cmd = CMDS.find(same(norm(text))))) arg = '';
   track('command/' + (cmd ? cmd.c : '(unknown)'));
   if (!cmd) return ask(text, {q:text, a:[T.cmdUnknown(w)]});
-  cmd.run(text, rest.join(' ').toLowerCase());
+  cmd.run(text, arg);
 }
 
 const qIn = document.getElementById('q'), cmdBox = document.getElementById('cmdmenu');
@@ -1070,11 +1074,11 @@ function showCmds(){
   const v = qIn.value;
   if (!v.startsWith('/') || /\s/.test(v)) return closeCmds();
   const w = v.slice(1).toLowerCase();
-  cmdList = CMDS.filter(c => c.hidden ? (c.c === w || c.al.includes(w)) : (c.c.startsWith(w) || c.al.some(a => a.startsWith(w))));
+  cmdList = CMDS.filter(c => c.hidden ? (c.c === w || c.al.includes(w)) : (c.c.startsWith(w) || c.al.some(a => a.startsWith(w)) || (c.he || '').startsWith(w)));
   if (!cmdList.length) return closeCmds();
   cmdSel = Math.min(cmdSel, cmdList.length - 1);
   cmdBox.innerHTML = `<div class="hint">${T.cmdHint}</div>` + cmdList.map((c, i) =>
-    `<div role="option" id="cmd-${i}" aria-selected="${i === cmdSel}" data-i="${i}"><code>/${c.c}</code><span>${T.cmd[c.c] || ''}</span></div>`).join('');
+    `<div role="option" id="cmd-${i}" aria-selected="${i === cmdSel}" data-i="${i}"><code>/${cmdName(c)}</code><span>${T.cmd[c.c] || ''}</span></div>`).join('');
   cmdBox.hidden = false; qIn.setAttribute('aria-expanded', 'true'); qIn.setAttribute('aria-activedescendant', 'cmd-' + cmdSel);
   cmdBox.querySelector('[aria-selected=true]').scrollIntoView({block:'nearest'});
 }
