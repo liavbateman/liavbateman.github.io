@@ -1,0 +1,10 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Bateman;Liav;;;
+FN:Liav Bateman
+TITLE:Sales & Vibe Coding
+TEL;TYPE=CELL:000000000000
+EMAIL;TYPE=INTERNET:Liavbateman@gmail.com
+URL:https://liavbateman.com
+ADR;TYPE=HOME:;;;Ness Ziona;;;Israel
+END:VCARD

@@ -2,14 +2,197 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>liavbateman.com</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ליאב בייטמן · פשוט תשאלו</title>
+<meta name="description" content="ליאב בייטמן: איש מכירות מצד אחד, vibe coder מצד שני, וסטודנט למדעי המדינה ויחסים בינלאומיים. במקום לקרוא עליי, פשוט תשאלו.">
+<meta property="og:title" content="ליאב בייטמן · פשוט תשאלו">
+<meta property="og:description" content="איש מכירות מצד אחד, vibe coder מצד שני.">
+<meta property="og:url" content="https://liavbateman.com/">
+<meta property="og:type" content="profile">
+<meta name="theme-color" content="#ff5a36">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-  html,body{height:100%;margin:0}
-  body{display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f4f2;color:#222}
-  h1{font-weight:600;font-size:clamp(1.4rem,5vw,2.4rem);letter-spacing:.02em}
+  :root{--bg:#ff5a36;--ink:#1a1a1a;--paper:#f4f1ec;--line:#ddd6cc}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100dvh;background:var(--bg);color:var(--ink);font-family:"Rubik",system-ui,sans-serif;
+    display:grid;place-items:center;padding:clamp(14px,3vw,36px);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{width:min(100%,1060px);display:grid;grid-template-columns:1fr minmax(0,440px);gap:clamp(20px,5vw,64px);align-items:center}
+
+  .big{font-weight:900;font-size:clamp(56px,10vw,132px);line-height:.85;letter-spacing:-.03em;margin:0}
+  .big span{display:block;color:#fff}
+  .two{margin:22px 0 0;display:grid;gap:6px;font-size:clamp(16px,2vw,20px);font-weight:500}
+  .two div{display:flex;gap:10px;align-items:baseline}
+  .two b{font-weight:900;min-width:5.2em}
+  .two em{font-style:normal;direction:ltr;unicode-bidi:isolate;font-weight:700;background:var(--ink);color:#fff;padding:0 .35em;border-radius:4px}
+  .tag{margin:18px 0 0;font-size:clamp(15px,1.7vw,18px);max-width:30ch;opacity:.85}
+  .side-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .side-links a{
+    font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;
+    border:2px solid var(--ink);border-radius:999px;padding:6px 14px;
+  }
+  .side-links a:hover,.side-links a:focus-visible{background:var(--ink);color:#fff;outline:none}
+
+  .phone{
+    background:var(--paper);border-radius:28px;border:6px solid var(--ink);
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.45);
+    height:min(80vh,660px);display:flex;flex-direction:column;overflow:hidden;
+  }
+  .who{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--ink);color:#fff}
+  .av{width:38px;height:38px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:900;color:var(--ink);direction:ltr;flex:none}
+  .who small{display:block;opacity:.65;font-size:12px}
+  .who .dot{width:8px;height:8px;border-radius:50%;background:#3ddc84;display:inline-block;margin-inline-end:5px}
+  .log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+  .msg{max-width:84%;padding:10px 14px;border-radius:18px;line-height:1.45;font-size:15px;animation:pop .25s ease-out both;overflow-wrap:anywhere}
+  .them{align-self:flex-start;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+  .me{align-self:flex-end;background:#fff;border:2px solid var(--ink);border-bottom-left-radius:4px}
+  .msg a{color:var(--bg);font-weight:700}
+  .me a{color:var(--ink)}
+  .msg .en{direction:ltr;unicode-bidi:isolate}
+  .typing{align-self:flex-start;background:var(--ink);border-radius:18px;padding:12px 14px;display:flex;gap:4px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.4;animation:dot 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes dot{50%{opacity:1;transform:translateY(-2px)}}
+  @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}}
+
+  .replies{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 4px;border-top:1px solid var(--line);min-height:48px}
+  .replies button{
+    font:500 14px "Rubik",sans-serif;border:2px solid var(--ink);background:#fff;color:var(--ink);
+    border-radius:999px;padding:6px 12px;cursor:pointer
+  }
+  .replies button.hot{background:var(--bg)}
+  .replies button:hover,.replies button:focus-visible{background:var(--ink);color:#fff;outline:none}
+  form{display:flex;gap:8px;padding:6px 12px 12px}
+  input{
+    flex:1;min-width:0;font:400 15px "Rubik",sans-serif;padding:10px 14px;border-radius:999px;
+    border:2px solid var(--line);background:#fff;color:var(--ink);
+  }
+  input:focus{outline:none;border-color:var(--ink)}
+  form button{
+    flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:#fff;cursor:pointer;
+    display:grid;place-items:center
+  }
+  form button:hover,form button:focus-visible{background:var(--bg);color:var(--ink);outline:2px solid var(--ink)}
+  form svg{width:18px;height:18px;transform:scaleX(-1)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  @media (max-width:780px){
+    body{place-items:start center}
+    .wrap{grid-template-columns:1fr;gap:22px}
+    .big{font-size:clamp(48px,16vw,84px)}
+    .two{margin-top:14px}
+    .tag{display:none}
+    .phone{height:72dvh;min-height:460px}
+  }
+  @media (prefers-reduced-motion:reduce){.msg,.typing i{animation:none}.log{scroll-behavior:auto}}
 </style>
 </head>
-<body><h1>liavbateman.com</h1></body>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="big">ליאב<span>בייטמן.</span></h1>
+    <div class="two">
+      <div><b>מצד אחד</b> איש מכירות.</div>
+      <div><b>מצד שני</b> <em>vibe coder</em>.</div>
+      <div><b>ובינתיים</b> סטודנט למדעי המדינה ויחסים בינלאומיים.</div>
+    </div>
+    <p class="tag">במקום לקרוא עליי, פשוט תשאלו.</p>
+    <nav class="side-links" aria-label="יצירת קשר">
+      <a href="https://wa.me/000000000000" target="_blank" rel="noopener">וואטסאפ</a>
+      <a href="tel:000000000000">חיוג</a>
+      <a href="mailto:Liavbateman@gmail.com">מייל</a>
+      <a href="liav-bateman.vcf" download>שמירת איש קשר</a>
+    </nav>
+  </header>
+
+  <section class="phone" aria-label="שיחה עם ליאב">
+    <div class="who"><div class="av" aria-hidden="true">LB</div><div>ליאב בייטמן<small><span class="dot"></span>נס ציונה · מכירות × vibe coding</small></div></div>
+    <div class="log" id="log" role="log" aria-live="polite"></div>
+    <div class="replies" id="replies"></div>
+    <form id="ask">
+      <label class="sr" for="q">שאלה לליאב</label>
+      <input id="q" autocomplete="off" placeholder="או תכתבו שאלה משלכם…">
+      <button type="submit" aria-label="שליחה"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
+    </form>
+  </section>
+</div>
+<script>
+const WA = 'https://wa.me/000000000000';
+const log = document.getElementById('log'), replies = document.getElementById('replies');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let busy = false;
+
+function bubble(html, who){ const d=document.createElement('div'); d.className='msg '+who; d.innerHTML=html; log.appendChild(d); log.scrollTop=log.scrollHeight; }
+async function say(lines){
+  for (const l of lines){
+    const t=document.createElement('div'); t.className='typing'; t.setAttribute('aria-hidden','true'); t.innerHTML='<i></i><i></i><i></i>';
+    log.appendChild(t); log.scrollTop=log.scrollHeight;
+    await sleep(450 + Math.min(l.replace(/<[^>]+>/g,'').length*14, 1000)); t.remove(); bubble(l,'them');
+  }
+}
+
+const Q = [
+  { q:'מה אתה עושה?', k:['עושה','עובד','תפקיד','מקצוע','מי אתה'], a:[
+    'כמה דברים במקביל.',
+    'מצד אחד מכירות: לידים, לקוחות עסקיים ושותפויות. כל הדרך מהשיחה הראשונה ועד הסגירה.',
+    'מצד שני אני <span class="en">vibe coder</span>: בונה מוצרים עם AI. מערכת CRM, פיצ׳רים למשחקים, אפליקציות.',
+    'ובינתיים אני גם סטודנט למדעי המדינה ויחסים בינלאומיים.'] },
+  { q:'מה זה vibe coder?', k:['vibe','וייב','ויב','קוד','מתכנת','פיתוח','בינה'], a:[
+    'אני מתאר מה אני רוצה לבנות, ה‑AI כותב את הקוד, ואני מכוון, בודק ומשפר עד שזה עובד בדיוק כמו שצריך.',
+    'ככה אני הופך רעיון למוצר עובד מהר, בלי לחכות לצוות פיתוח.'] },
+  { q:'מה בנית?', k:['בנית','פרויקטים','דוגמ','אפליקצי','משחק','btmn'], a:[
+    'למשל <a href="/btmn/">BTMN</a>, אפליקציית אימונים שבניתי.',
+    'ובעבודה: מערכת CRM ופיצ׳רים למשחקים. עוד דברים יש ב‑<a href="https://github.com/liavbateman" target="_blank" rel="noopener">GitHub</a>.'] },
+  { q:'מה אתה לומד?', k:['לומד','סטודנט','תואר','אוניברסיט','מכללה','לימוד','מדעי המדינה','יחסים','בינלאומי','בין לאומי'], a:[
+    'מדעי המדינה ויחסים בינלאומיים.',
+    'זה מתחבר למכירות יותר ממה שנדמה: בשני המקרים צריך להבין אנשים, אינטרסים ואיך מגיעים להסכמה.'] },
+  { q:'איפה עבדת?', k:['עבדת','ניסיון','רקע','קורות','startupkid','חברה'], a:[
+    'היום ב‑Startupkid: מכירות, וגם חלק מצוות הפיתוח.',
+    'לפני זה: מסחר עצמאי במניות ובקריפטו, מכירות בתמי 4, וניהול אירועים ב‑Via Events.'] },
+  { q:'בוא נדבר', hot:true, k:['דבר','קשר','טלפון','מייל','וואטסאפ','פגישה','נדבר'], a:[
+    'בשמחה 🙂',
+    `<a href="${WA}" target="_blank" rel="noopener">וואטסאפ</a> · <a href="tel:000000000000">000-000-0000</a> · <a href="mailto:Liavbateman@gmail.com">מייל</a>`,
+    'ואם בא לכם לשמור אותי באנשי הקשר: <a href="liav-bateman.vcf" download>liav-bateman.vcf</a>'] },
+];
+const asked = new Set();
+
+function offer(){
+  replies.innerHTML='';
+  for (const item of Q) if (!asked.has(item.q) || item.hot){
+    const b=document.createElement('button'); b.type='button'; b.textContent=item.q; if (item.hot) b.className='hot';
+    b.onclick=()=>ask(item.q, item);
+    replies.appendChild(b);
+  }
+}
+async function ask(text, item){
+  if (busy) return; busy = true; replies.innerHTML='';
+  bubble(esc(text),'me'); await sleep(300);
+  if (item){ asked.add(item.q); await say(item.a); }
+  else {
+    const link = `${WA}?text=${encodeURIComponent(text)}`;
+    await say(['שאלה טובה. על זאת עדיף שאענה בעצמי, לא בבועה מוכנה מראש 🙂',
+               `<a href="${link}" target="_blank" rel="noopener">שלחו לי אותה בוואטסאפ</a>, היא כבר מוקלדת שם.`]);
+  }
+  busy = false; offer();
+}
+document.getElementById('ask').addEventListener('submit', e => {
+  e.preventDefault();
+  const inp = document.getElementById('q'), text = inp.value.trim();
+  if (!text || busy) return; inp.value='';
+  const low = text.toLowerCase();
+  // price, availability and anything specific: better answered by Liav himself
+  const personal = /כמה|מחיר|עולה|גובה|תשלום|הצע|זמין|מתי/.test(low);
+  ask(text, personal ? null : Q.find(i => i.k.some(k => low.includes(k))));
+});
+(async()=>{ busy = true; await sleep(400); await say(['היי! אני ליאב 👋','בחרו שאלה למטה, תכתבו משהו משלכם, או תקפצו ישר ל"בוא נדבר".']); busy = false; offer(); })();
+</script>
+</body>
 </html>
