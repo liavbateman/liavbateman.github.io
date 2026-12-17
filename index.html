@@ -761,6 +761,32 @@
     .tile{border-radius:20px}
     .tile:first-child{grid-row:auto;aspect-ratio:2/1.1}
   }
+  /* ---- on a phone or tablet nothing is pinned: iPhone Safari moves sticky layers a beat late, and the page
+     jumped. The sections flow like a normal page, and each plays its own animation when it comes into view. ---- */
+  html.flow .stmt,html.flow .what,html.flow .work,html.flow .themes3d{height:auto !important}
+  html.flow .stick{position:relative;height:auto;overflow:visible}
+  html.flow .stmt .stick{padding:16vh clamp(20px,6vw,90px)}
+  html.flow .words span{opacity:.13;transition:opacity .5s;transition-delay:calc(var(--k) * 1.8s)}
+  html.flow .words.in span{opacity:1}
+  html.flow .what .stick{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:12vh clamp(20px,6vw,90px) 4vh;max-width:none}
+  html.flow .steps,html.flow .vis{display:contents}
+  html.flow .step{position:relative;inset:auto;opacity:1;transform:none;pointer-events:auto}
+  html.flow .v{position:relative;inset:auto;opacity:1;transform:none;margin:26px 0 70px}
+  html.flow .step:nth-child(1){order:1} html.flow .v:nth-child(1){order:2}
+  html.flow .step:nth-child(2){order:3} html.flow .v:nth-child(2){order:4}
+  html.flow .step:nth-child(3){order:5} html.flow .v:nth-child(3){order:6}
+  html.flow .wdots{display:none}
+  html.flow .work .stick{padding:10vh 0 6vh}
+  html.flow .track{width:auto;transform:none;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:18px;scrollbar-width:none;overscroll-behavior-x:contain}
+  html.flow .track::-webkit-scrollbar{display:none}
+  html.flow .wcard{scroll-snap-align:center}
+  html.flow .wcard:hover{transform:none}
+  html.flow .themes3d .stick{padding:10vh 0 4vh}
+  html.flow .ring{animation:ringspin 46s linear infinite}
+  @keyframes ringspin{from{transform:translateZ(calc(var(--cw) * -1.75)) rotateX(-7deg) rotateY(0deg)}
+    to{transform:translateZ(calc(var(--cw) * -1.75)) rotateX(-7deg) rotateY(-360deg)}}
+  @media (prefers-reduced-motion:reduce){ html.flow .ring{animation:none} html.flow .words span{transition:none} }
+
   @media (prefers-reduced-motion:reduce){
     .rv,.tile,.step,.v{transition:none}
     .rv,.tile{transform:none}
@@ -1514,6 +1540,8 @@ addEventListener('pointerdown', e => { lastPress = {x:e.clientX, y:e.clientY, t:
 // visible height and it moves down by the shift (a transform, updated at most once per frame). Locking the page
 // with body{position:fixed} made iPhone lose the chat, so the page itself is left alone.
 const narrow = matchMedia('(max-width:780px)'), root = document.documentElement;
+const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;   // a mouse: the pinned, scroll-driven page; else it flows (html.flow)
+root.classList.toggle('flow', !FINE);
 let fitQueued = false;
 const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
 function fitChat(){
@@ -2185,6 +2213,7 @@ function scrollTick(){
     if (r.bottom < -vh || r.top > vh * 2) continue;
     const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh)));
     sec.style.setProperty('--p', p.toFixed(4));
+    if (!FINE) continue;
     if (sec.id === 's-what') whatAt(p, r.top < vh && r.bottom > 0);
     if (sec.id === 's-work') workAt(p);
   }
@@ -2289,6 +2318,24 @@ function globeDraw(now){
   }
   gctx.globalAlpha = 1;
   requestAnimationFrame(globeDraw);
+}
+
+// on a phone or tablet (html.flow): the statement lights up, the funnel fills, the terminal types and the globe turns as each comes into view
+if (!FINE){
+  let typing = 0;
+  const playIO = new IntersectionObserver(es => es.forEach(e => {
+    const t = e.target;
+    if (t.id === 'words'){ if (e.isIntersecting) t.classList.add('in'); return; }
+    const i = [...t.parentNode.children].indexOf(t);
+    if (i === 0 && e.isIntersecting) document.getElementById('funnel').style.setProperty('--lp', 1);
+    if (i === 1 && e.isIntersecting && !typing){
+      const t0 = performance.now();
+      (function type(now){ const q = Math.min(1, (now - t0) / 2600); termAt(q / 1.2 + (q === 1 ? .2 : 0)); if (q < 1) typing = requestAnimationFrame(type); else typing = 0; })(t0);
+    }
+    if (i === 2) globeRun(e.isIntersecting);
+  }), {threshold:.35});
+  playIO.observe(document.getElementById('words'));
+  document.querySelectorAll('.vis .v').forEach(v => playIO.observe(v));
 }
 
 // 3 · projects, from the same cards as the chat's "what I built"
@@ -2409,7 +2456,6 @@ function sectionColors(){
 }
 // which section fills the middle of the screen: the backdrop and the top bar take its colors
 let secCur = null;
-const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
 function sbRepaint(){ if (!FINE || root.classList.contains('chatfull')) return; root.style.overflowY = 'hidden'; void root.offsetWidth; root.style.overflowY = ''; }
 function sectionTint(){
   if (!secPal['s-stmt'] || root.classList.contains('chatfull')) return;
