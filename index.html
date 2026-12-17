@@ -644,12 +644,6 @@
   html.chatfull .snav,html.gravity .snav{display:none}
   html.chatfull .more{visibility:hidden}   /* in gravity the "put it all back" button takes its place */
 
-  /* 1 · a statement whose words light up as you scroll */
-  .stmt{height:230vh}
-  .stmt .stick{display:grid;place-items:center;padding:0 clamp(20px,6vw,90px)}
-  .words{max-width:1050px;margin:0;font-weight:900;font-size:clamp(32px,5.6vw,76px);line-height:1.07;letter-spacing:-.025em}
-  .words span{opacity:calc(.13 + .87 * clamp(0, (var(--p,0) * 1.3 - var(--k)) * 9, 1))}
-  .words span.em{color:var(--hl)}
 
   /* 2 · what I do: the text steps through while the picture beside it changes */
   .what{height:400vh}
@@ -772,11 +766,8 @@
   }
   /* ---- on a phone or tablet nothing is pinned: iPhone Safari moves sticky layers a beat late, and the page
      jumped. The sections flow like a normal page, and each plays its own animation when it comes into view. ---- */
-  html.flow .stmt,html.flow .what,html.flow .work,html.flow .themes3d{height:auto !important}
+  html.flow .what,html.flow .work,html.flow .themes3d{height:auto !important}
   html.flow .stick{position:relative;height:auto;overflow:visible}
-  html.flow .stmt .stick{padding:16vh clamp(20px,6vw,90px)}
-  html.flow .words span{opacity:.13;transition:opacity .5s;transition-delay:calc(var(--k) * 1.8s)}
-  html.flow .words.in span{opacity:1}
   html.flow .what .stick{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:12vh clamp(20px,6vw,90px) 4vh;max-width:none}
   html.flow .steps,html.flow .vis{display:contents}
   html.flow .step{position:relative;inset:auto;opacity:1;transform:none;pointer-events:auto}
@@ -792,7 +783,6 @@
   html.flow .wcard:hover{transform:none}
   html.flow .themes3d .stick{padding:10vh 0 4vh}
   html.flow .ring{transform:translateZ(calc(var(--cw) * -1.75)) rotateX(-7deg) rotateY(var(--rot,0deg))}
-  @media (prefers-reduced-motion:reduce){ html.flow .words span{transition:none} }
   /* spun too hard: the heading gets dizzy while the wheel picks a theme */
   html.dizzy #s-themes .shead{animation:dizzy 1.4s cubic-bezier(.36,.07,.19,.97) 3}
   /* the tornado (tornado()): an svg funnel of spinning streaks, the theme cards and bits of color riding it */
@@ -905,7 +895,6 @@
 </div>
 </div>
 <main class="more" id="more">
-  <section class="stmt sc" id="s-stmt"><div class="stick"><p class="words" id="words"></p></div></section>
   <section class="what sc" id="s-what">
     <div class="stick">
       <div class="steps" id="steps"></div>
@@ -1032,7 +1021,6 @@ const L = {
     intro:'בחרו שאלה למטה, תכתבו משהו משלכם, או תקפצו ישר ל"בוא נדבר".',
     tourQ:'🎬 תראה לי מה האתר יודע',
     navTop:'', navWhat:'מה אני עושה', navWork:'פרויקטים', navThemes:'ערכות', navSecrets:'סודות',
-    stmt:'מה שמניע אותי הוא *המדינה הזאת.* אני רוצה לעשות בה שינוי, ולעזור להוביל אותה *לעתיד טוב יותר.* בגלל זה אני לומד מדעי המדינה: מתוך תחושת *שליחות לעם ישראל.*',
     steps:[{k:'מצד אחד', t:'מכירות.', d:'לידים, לקוחות עסקיים ושותפויות. כל הדרך מהשיחה הראשונה ועד הסגירה.'},
       {k:'מצד שני', t:'<span class="en" dir="ltr">vibe coding.</span>', d:'אני מתאר, ה‑AI כותב, ואני מכוון ובודק עד שזה עובד. מערכת CRM, פיצ׳רים למשחקים ואפליקציות.'},
       {k:'ובינתיים', t:'מדעי המדינה.', d:'סטודנט למדעי המדינה ויחסים בינלאומיים. להבין אנשים, אינטרסים ואיך מגיעים להסכמה.'}],
@@ -1162,7 +1150,6 @@ const L = {
     intro:'Pick a question below, type your own, or jump straight to "Let\'s talk".',
     tourQ:'🎬 Show me what this site can do',
     navTop:'', navWhat:'What I do', navWork:'Projects', navThemes:'Themes', navSecrets:'Secrets',
-    stmt:'What drives me is *this country.* I want to make a change here, and help lead it *to a better future.* That is why I study political science: out of a *sense of mission to the people of Israel.*',
     steps:[{k:'On one side', t:'Sales.', d:'Leads, business clients and partnerships. All the way from the first call to the close.'},
       {k:'On the other', t:'Vibe coding.', d:'I describe it, the AI writes it, and I steer and test until it works. A CRM, game features and apps.'},
       {k:'Meanwhile', t:'Political Science.', d:'A Political Science & International Relations student. Understanding people, interests and how to reach a deal.'}],
@@ -2283,16 +2270,6 @@ snav.addEventListener('click', e => {
 const seenIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); seenIO.unobserve(e.target); } }), {threshold:.15});
 document.querySelectorAll('.rv, .bento').forEach(el => seenIO.observe(el));
 
-// 1 · the statement, one span per word; *words* get the highlight color
-function wordsBuild(){
-  const el = document.getElementById('words'), parts = T.stmt.split(' ');
-  let em = false;
-  el.innerHTML = parts.map((w, i) => {
-    let on = false; for (const ch of w){ if (ch === '*') em = !em; else if (em) on = true; }   // a word with any *marked* letters is highlighted
-    return `<span class="${on ? 'em' : ''}" style="--k:${(i / parts.length).toFixed(3)}">${w.replace(/\*/g, '')}</span>`;
-  }).join(' ');
-}
-
 // 2 · what I do: three steps, each with its own picture that plays along with the scroll
 let whatStep = -1;
 function whatBuild(){
@@ -2352,12 +2329,11 @@ function globeDraw(now){
   requestAnimationFrame(globeDraw);
 }
 
-// on a phone or tablet (html.flow): the statement lights up, the funnel fills, the terminal types and the globe turns as each comes into view
+// on a phone or tablet (html.flow): the funnel fills, the terminal types and the globe turns as each comes into view
 if (!FINE){
   let typing = 0;
   const playIO = new IntersectionObserver(es => es.forEach(e => {
     const t = e.target;
-    if (t.id === 'words'){ if (e.isIntersecting) t.classList.add('in'); return; }
     const i = [...t.parentNode.children].indexOf(t);
     if (i === 0 && e.isIntersecting) document.getElementById('funnel').style.setProperty('--lp', 1);
     if (i === 1 && e.isIntersecting && !typing){
@@ -2366,7 +2342,6 @@ if (!FINE){
     }
     if (i === 2) globeRun(e.isIntersecting);
   }), {threshold:.35});
-  playIO.observe(document.getElementById('words'));
   document.querySelectorAll('.vis .v').forEach(v => playIO.observe(v));
 }
 
@@ -2595,7 +2570,7 @@ document.getElementById('bento').addEventListener('click', e => {
 document.getElementById('playBtn').onclick = () => { track('section/riddles'); chatAsk(x => x.game); };
 document.getElementById('tourBtn').onclick = () => { track('section/tour'); chatAsk(x => x.tour); };
 
-function sectionsBuild(){ wordsBuild(); whatBuild(); workBuild(); ringBuild(); bentoBuild(); sectionColors(); scrollSoon(); }
+function sectionsBuild(){ whatBuild(); workBuild(); ringBuild(); bentoBuild(); sectionColors(); scrollSoon(); }
 
 // ---- each section in its own colors, taken from the theme, with enough contrast ----
 var sectionsReady = true;
@@ -2619,7 +2594,6 @@ function sectionColors(){
   const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue('--' + k).trim();
   const t = {bg:v('bg'), ink:v('ink'), on:v('on-ink'), hl:v('hl'), paper:v('paper'), hot:v('hot'), onhot:v('on-hot'), link:v('link')};
   secPal = {
-    's-stmt':    [t.ink,   t.on,    accentOn(t.ink, [t.hot, t.hl, t.bg, t.link], t.on)],
     's-what':    [t.paper, t.ink,   accentOn(t.paper, [t.hl, t.hot, t.bg], t.ink)],
     's-work':    [t.bg,    t.ink,   accentOn(t.bg, [t.hl, t.hot, t.link], t.ink)],
     's-themes':  [t.ink,   t.on,    accentOn(t.ink, [t.hot, t.hl, t.bg], t.on)],
@@ -2637,7 +2611,7 @@ function sectionColors(){
 let secCur = null;
 function sbRepaint(){ if (!FINE || root.classList.contains('chatfull')) return; root.style.overflowY = 'hidden'; void root.offsetWidth; root.style.overflowY = ''; }
 function sectionTint(){
-  if (!secPal['s-stmt'] || root.classList.contains('chatfull')) return;
+  if (!secPal['s-what'] || root.classList.contains('chatfull')) return;
   const mid = innerHeight / 2; let cur = null;
   for (const s of document.getElementById('more').children){ const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid){ cur = s.id; break; } }
   if (cur === secCur) return; secCur = cur;
