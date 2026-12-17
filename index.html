@@ -227,6 +227,58 @@
   html.matrix .phone{box-shadow:0 0 0 1px #3dff7a,0 0 40px rgba(61,255,122,.25)}
   html.matrix .msg.me{color:#b9ffcf}
 
+  /* gameboy mode: the page is a green dot-matrix screen in four shades, the chat is the grey handheld
+     around it, and its D-pad and A/B buttons work (arrow keys, B and A: Snake and the Konami code too) */
+  html.gameboy{
+    --bg:#9bbc0f !important;--ink:#0f380f !important;--on-ink:#9bbc0f !important;--hl:#306230 !important;
+    --paper:#8bac0f !important;--card:#9bbc0f !important;--line:#306230 !important;
+    --link:#306230 !important;--hot:#306230 !important;--on-hot:#9bbc0f !important
+  }
+  html.gameboy body{background:var(--bg) !important}
+  html.gameboy body::before,html.gameboy body::after{display:none}
+  html.gameboy *,html.gameboy *::before,html.gameboy *::after{border-radius:0 !important}
+  html.gameboy .big,html.gameboy .av,html.gameboy .who > div > span,html.gameboy .two em,html.gameboy .ptitle,html.gameboy code,html.gameboy .gbpad{font-family:"Press Start 2P","Rubik",monospace;letter-spacing:0}
+  html.gameboy[lang=en] .big{font-size:clamp(30px,5.6vw,74px);line-height:1.12}
+  html.gameboy .big .ch.dot{width:.2em;height:.2em;overflow:hidden;-webkit-text-fill-color:transparent;background:currentColor;margin-inline-start:.08em;vertical-align:baseline}
+  html.gameboy .two em,html.gameboy .ptitle,html.gameboy code{font-size:.72em}
+  html.gameboy .who > div > span{font-size:12px}
+  html.gameboy .side-links a,html.gameboy .replies button,html.gameboy .lang,html.gameboy .pcard,html.gameboy .msg.me,html.gameboy input,html.gameboy .cnav button{box-shadow:3px 3px 0 var(--ink)}
+  html.gameboy .msg,html.gameboy .cardsWrap,html.gameboy .cmdmenu{animation-timing-function:steps(3)}
+  html.gameboy #scan{display:block;background:
+    repeating-linear-gradient(to bottom,rgba(15,56,15,.07) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(to right,rgba(15,56,15,.07) 0 1px,transparent 1px 3px)}
+  /* the handheld: a grey case, a dark bezel around the screen, rounded at the bottom right like the real one */
+  html.gameboy .phone{background:#c6c4bc;border:0;padding:16px 16px 10px;border-radius:10px 10px 64px 10px !important;
+    box-shadow:inset -5px -5px 0 rgba(0,0,0,.13),inset 3px 3px 0 rgba(255,255,255,.5),0 26px 50px -20px rgba(0,0,0,.55)}
+  html.gameboy .who{background:#585a6b;color:#c6c4bc;padding:10px 14px 6px}
+  html.gameboy .who small{color:#c6c4bc}
+  html.gameboy .av{background:var(--bg);color:var(--ink);width:34px;height:34px;font-size:10px}
+  html.gameboy .log{background:var(--bg);border:12px solid #585a6b;border-top-width:4px;border-bottom-right-radius:28px !important}
+  html.gameboy .replies{border-top:0}
+  html.gameboy .log{scrollbar-color:var(--hl) var(--paper)}
+  html.gameboy .who .dot{background:var(--bg)}
+  .gbpad{display:none}
+  html.gameboy .gbpad{display:flex;direction:ltr;align-items:center;justify-content:space-between;padding:4px 10px 6px;flex:none;user-select:none;-webkit-user-select:none}
+  .gbpad button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;border:0;padding:0}
+  .dpad{display:grid;grid-template:repeat(3,26px)/repeat(3,26px)}
+  .dpad button{background:#2a2a2e;box-shadow:inset -2px -2px 0 rgba(0,0,0,.45);color:#6b6b72;font-size:9px}
+  .dpad button:active,.ab button:active{transform:translateY(1px);filter:brightness(.8)}
+  .dpad .u{grid-area:1/2}.dpad .l{grid-area:2/1}.dpad .r{grid-area:2/3}.dpad .d{grid-area:3/2}
+  .dpad i{grid-area:2/2;background:#2a2a2e}
+  .ab{display:flex;gap:14px;align-items:flex-start;transform:rotate(-24deg);margin-inline-end:4px}
+  .ab div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px;color:#3c3a6e}
+  .ab button{width:40px;height:40px;border-radius:50% !important;background:#8c1d4f;box-shadow:inset -3px -3px 0 rgba(0,0,0,.3)}
+  .ab div:last-child{margin-top:-14px}
+  @media (max-width:780px){                      /* on a phone the questions scroll sideways in one row, so the screen stays big */
+    html.gameboy .replies{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:0;padding-bottom:6px}
+    html.gameboy .replies::-webkit-scrollbar{display:none}
+    html.gameboy .replies button{flex:none}
+  }
+  html.gameboy.chatfull .phone{padding:0}
+  html.gameboy.chatfull .gbpad{display:none}
+  html.gameboy.chatfull .log{border:0;border-radius:0 !important}
+  html.gameboy.chatfull .who{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px}
+
   /* 90s mode: a grey desktop computer from 1995. Like Windows 95's color schemes, the theme picks
      the desktop, its text and the title bar color (--t-* are the theme's own colors). */
   html.nineties{
@@ -346,7 +398,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="top"><button type="button" class="lang trophy" id="trophy">🏆 <b>0/3</b></button><button type="button" class="lang" id="lang"></button></div>
+    <div class="top"><button type="button" class="lang trophy" id="trophy">🏆 <b>0/4</b></button><button type="button" class="lang" id="lang"></button></div>
     <h1 class="big" data-t="name"></h1>
     <div class="two">
       <div><b data-t="side1"></b> <span data-t="sales"></span></div>
@@ -372,6 +424,10 @@
       <input id="q" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="cmdmenu" aria-expanded="false">
       <button type="submit" id="send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
     </form>
+    <div class="gbpad" id="gbpad">
+      <div class="dpad"><button type="button" class="u" data-k="ArrowUp" aria-label="↑">▲</button><button type="button" class="l" data-k="ArrowLeft" aria-label="←">◀</button><i></i><button type="button" class="r" data-k="ArrowRight" aria-label="→">▶</button><button type="button" class="d" data-k="ArrowDown" aria-label="↓">▼</button></div>
+      <div class="ab"><div><button type="button" data-k="KeyB" aria-label="B"></button>B</div><div><button type="button" data-k="KeyA" aria-label="A"></button>A</div></div>
+    </div>
   </section>
 </div>
 <div class="mailmenu" id="mailmenu" role="menu" hidden></div>
@@ -398,24 +454,25 @@ const L = {
     cmd:{projects:'מה בניתי', cv:'איפה עבדתי', contact:'איך משיגים אותי', theme:'ערכת הצבע הבאה, או <code>/theme pink</code>', lang:'Switch to English', clear:'מתחילים את השיחה מחדש', help:'כל הפקודות'},
     cmdTheme: n => `עברתי לערכה <b>${n}</b>. עוד פעם <code>/theme</code> לבאה.`,
     cmdContact: () => `הכי מהר: ${CONTACT(L.he)}.`,
-    cmdHelp: list => `הפקודות שלי:<br>${list}<br>ויש גם שלושה סודות. תשאלו "🎮 יש פה סודות?"`,
+    cmdHelp: list => `הפקודות שלי:<br>${list}<br>ויש גם ארבעה סודות. תשאלו "🎮 יש פה סודות?"`,
     gameQ:'🎮 יש פה סודות?',
-    gameIntro: n => n ? `יש פה שלושה סודות, וכבר מצאתם ${n}. כל סוד הופך את כל האתר: פותרים חידה, כותבים את התשובה בצ׳אט, והאתר משתנה.`
-                      : 'יש פה שלושה סודות 🤫 כל אחד הופך את כל האתר: פותרים חידה, כותבים את התשובה בצ׳אט, והאתר משתנה.',
+    gameIntro: n => n ? `יש פה ארבעה סודות, וכבר מצאתם ${n}. כל סוד הופך את כל האתר: פותרים חידה, כותבים את התשובה בצ׳אט, והאתר משתנה.`
+                      : 'יש פה ארבעה סודות 🤫 כל אחד הופך את כל האתר: פותרים חידה, כותבים את התשובה בצ׳אט, והאתר משתנה.',
     riddles:[
       {q:'🕹️ חידה: אני הנקודה הכי קטנה על המסך, ומאלפים כמוני בנויה כל תמונה. מי אני?', hint:'רמז: האייקון של האתר בנוי ממני. מתחיל ב‑פ׳.'},
       {q:'🐇 חידה: גלולה אדומה או כחולה? איך קוראים לסרט?', hint:'רמז: ניאו, טריניטי, מורפיוס.'},
-      {q:'💾 חידה: באיזה עשור שמעו מודם חורק, החליפו דיסקטים וחיכו דקה שתיטען תמונה?', hint:'רמז: שנות ה‑__. תכתבו את המספר.'}],
-    modeName:{pixel:'מצב פיקסל', matrix:'מצב מטריקס', nineties:'מצב שנות ה‑90'},
+      {q:'💾 חידה: באיזה עשור שמעו מודם חורק, החליפו דיסקטים וחיכו דקה שתיטען תמונה?', hint:'רמז: שנות ה‑__. תכתבו את המספר.'},
+      {q:'🎮 חידה: קונסולת כיס אפורה מ‑1989, עם מסך ירוק, ארבעה גוונים, ושני כפתורים: A ו‑B. איך קוראים לה?', hint:'רמז: <span class="en">Game ___</span>.'}],
+    modeName:{pixel:'מצב פיקסל', matrix:'מצב מטריקס', nineties:'מצב שנות ה‑90', gameboy:'מצב גיימבוי'},
     gameRight: (name, cmd) => `✓ נכון! פתחתם את <b>${name}</b>. להדליק או לכבות: <code>/${cmd}</code>`,
-    gameNext: n => `🏆 ${n}/3. הבאה:`,
+    gameNext: n => `🏆 ${n}/${SECRETS.length}. הבאה:`,
     gameWrong: hint => `לא בדיוק 🙂 ${hint}`,
-    gameDone:`🏆 מצאתם את כל שלושת הסודות! ויש עוד בונוס אחד למי שהגיע עד לפה: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
-    gameAllDone:`כבר מצאתם את כל השלושה 🏆 להפעלה: <code>/pixel</code> <code>/matrix</code> <code>/90s</code>. והבונוס: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
+    gameDone:`🏆 מצאתם את כל ארבעת הסודות! ויש עוד בונוס אחד למי שהגיע עד לפה: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
+    gameAllDone:`כבר מצאתם את כל הארבעה 🏆 להפעלה: <code>/pixel</code> <code>/matrix</code> <code>/90s</code> <code>/gameboy</code>. והבונוס: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
     gameLast:'זו החידה האחרונה שנשארה 🙂',
     gameBye:'אין בעיה. החידות מחכות פה מתי שתרצו 🎮',
     hintBtn:'💡 רמז', skipBtn:'⏭️ חידה אחרת', exitBtn:'יציאה מהמשחק',
-    trophyLabel: n => `סודות שנמצאו: ${n} מתוך 3`,
+    trophyLabel: n => `סודות שנמצאו: ${n} מתוך ${SECRETS.length}`,
     cmdUnknown: c => `לא מכיר את <code>/${esc(c)}</code>. נסו <code>/help</code>.`,
     pixelOn:'🕹️ מצב פיקסל הופעל. <code>/pixel</code> שוב כדי לחזור.',
     pixelOff:'חזרנו לרזולוציה מלאה ✨',
@@ -423,6 +480,8 @@ const L = {
     matrixOff:'חזרתם למציאות 💊',
     ninetiesOn:'💾 ברוכים הבאים ל‑1995. המודם מתחבר… <code>/90s</code> שוב כדי לחזור.',
     ninetiesOff:'חזרנו להווה ✨',
+    gameboyOn:'🎮 מצב גיימבוי: ארבעה גוונים של ירוק, והכפתורים באמת עובדים. <code>/gameboy</code> שוב כדי לחזור.',
+    gameboyOff:'חזרנו לצבע מלא ✨',
     konami:`<span class="en">↑↑↓↓←→←→BA</span>… אתם מכירים את הקוד 🕹️ הבונוס: סנייק. ${TOUCH ? 'מחליקים על הלוח כדי לפנות.' : 'החצים במקלדת מזיזים.'}`,
     snake:{score:'ניקוד', best:'שיא', start: TOUCH ? 'החליקו כדי להתחיל' : 'לחצו על חץ כדי להתחיל', over:'נפסלתם!', again:'עוד פעם', newBest:'שיא חדש! 🏆'},
     themes:{orange:'כתום', electric:'חשמלי', night:'לילה', lime:'ליים', pink:'ורוד', sand:'חול', bluewhite:'כחול-לבן', yellowblack:'צהוב-שחור'},
@@ -483,24 +542,25 @@ const L = {
     cmd:{projects:'What I built', cv:'Where I worked', contact:'How to reach me', theme:'Next color theme, or <code>/theme pink</code>', lang:'לעברית', clear:'Start the chat over', help:'All commands'},
     cmdTheme: n => `Switched to <b>${n}</b>. <code>/theme</code> again for the next one.`,
     cmdContact: () => `Fastest: ${CONTACT(L.en)}.`,
-    cmdHelp: list => `My commands:<br>${list}<br>There are three secrets too. Ask "🎮 Any secrets here?"`,
+    cmdHelp: list => `My commands:<br>${list}<br>There are four secrets too. Ask "🎮 Any secrets here?"`,
     gameQ:'🎮 Any secrets here?',
-    gameIntro: n => n ? `There are three secrets here, and you've found ${n}. Each one transforms the whole site: solve a riddle, type the answer in the chat, and watch.`
-                      : 'There are three secrets here 🤫 Each one transforms the whole site: solve a riddle, type the answer in the chat, and watch.',
+    gameIntro: n => n ? `There are four secrets here, and you've found ${n}. Each one transforms the whole site: solve a riddle, type the answer in the chat, and watch.`
+                      : 'There are four secrets here 🤫 Each one transforms the whole site: solve a riddle, type the answer in the chat, and watch.',
     riddles:[
       {q:"🕹️ Riddle: I'm the smallest dot on a screen, and every picture is made of thousands of me. What am I?", hint:"Hint: this site's icon is made of me. Starts with p."},
       {q:'🐇 Riddle: Red pill or blue pill? Name the movie.', hint:'Hint: Neo, Trinity, Morpheus.'},
-      {q:'💾 Riddle: Which decade had screeching dial-up modems, floppy disks, and a minute of waiting for one picture?', hint:'Hint: the __s. Type the number.'}],
-    modeName:{pixel:'pixel mode', matrix:'matrix mode', nineties:'90s mode'},
+      {q:'💾 Riddle: Which decade had screeching dial-up modems, floppy disks, and a minute of waiting for one picture?', hint:'Hint: the __s. Type the number.'},
+      {q:"🎮 Riddle: A grey pocket console from 1989 with a green screen in four shades and two buttons, A and B. What's it called?", hint:'Hint: Game ___.'}],
+    modeName:{pixel:'pixel mode', matrix:'matrix mode', nineties:'90s mode', gameboy:'Game Boy mode'},
     gameRight: (name, cmd) => `✓ Correct! You unlocked <b>${name}</b>. Turn it on or off: <code>/${cmd}</code>`,
-    gameNext: n => `🏆 ${n}/3. Next one:`,
+    gameNext: n => `🏆 ${n}/${SECRETS.length}. Next one:`,
     gameWrong: hint => `Not quite 🙂 ${hint}`,
-    gameDone:`🏆 You found all three secrets! There's one more bonus for making it this far: ${TOUCH ? 'swipe <span class="en">↑↑↓↓←→←→</span> on the screen, then tap twice' : '<span class="en">↑↑↓↓←→←→BA</span> on your keyboard'} 🕹️`,
-    gameAllDone:`You already found all three 🏆 Turn them on with <code>/pixel</code> <code>/matrix</code> <code>/90s</code>. And the bonus: ${TOUCH ? 'swipe <span class="en">↑↑↓↓←→←→</span> on the screen, then tap twice' : '<span class="en">↑↑↓↓←→←→BA</span> on your keyboard'} 🕹️`,
+    gameDone:`🏆 You found all four secrets! There's one more bonus for making it this far: ${TOUCH ? 'swipe <span class="en">↑↑↓↓←→←→</span> on the screen, then tap twice' : '<span class="en">↑↑↓↓←→←→BA</span> on your keyboard'} 🕹️`,
+    gameAllDone:`You already found all four 🏆 Turn them on with <code>/pixel</code> <code>/matrix</code> <code>/90s</code> <code>/gameboy</code>. And the bonus: ${TOUCH ? 'swipe <span class="en">↑↑↓↓←→←→</span> on the screen, then tap twice' : '<span class="en">↑↑↓↓←→←→BA</span> on your keyboard'} 🕹️`,
     gameLast:"That's the last one left 🙂",
     gameBye:'No problem. The riddles will be here whenever you want 🎮',
     hintBtn:'💡 Hint', skipBtn:'⏭️ Another riddle', exitBtn:'Quit the game',
-    trophyLabel: n => `Secrets found: ${n} of 3`,
+    trophyLabel: n => `Secrets found: ${n} of ${SECRETS.length}`,
     cmdUnknown: c => `I don't know <code>/${esc(c)}</code>. Try <code>/help</code>.`,
     pixelOn:'🕹️ Pixel mode on. <code>/pixel</code> again to go back.',
     pixelOff:'Back to full resolution ✨',
@@ -508,6 +568,8 @@ const L = {
     matrixOff:'Back to reality 💊',
     ninetiesOn:'💾 Welcome to 1995. Dialing up… <code>/90s</code> again to come back.',
     ninetiesOff:'Back to the present ✨',
+    gameboyOn:'🎮 Game Boy mode: four shades of green, and the buttons really work. <code>/gameboy</code> again to go back.',
+    gameboyOff:'Back to full color ✨',
     konami:`<span class="en">↑↑↓↓←→←→BA</span>… you know the code 🕹️ Your bonus: Snake. ${TOUCH ? 'Swipe on the board to turn.' : 'Use the arrow keys.'}`,
     snake:{score:'Score', best:'Best', start: TOUCH ? 'Swipe to start' : 'Press an arrow to start', over:'Game over!', again:'Play again', newBest:'New best! 🏆'},
     themes:{orange:'Orange', electric:'Electric', night:'Night', lime:'Lime', pink:'Pink', sand:'Sand', bluewhite:'Blue & White', yellowblack:'Yellow & Black'},
@@ -609,7 +671,7 @@ const store = { get:k => { try { return localStorage.getItem(k); } catch { retur
 const params = new URLSearchParams(location.search);
 const picker = document.getElementById('themes');
 function applyTheme(id, save){
-  if (save && mode === 'matrix') setMode(null);     // matrix is always green: picking a color leaves it
+  if (save && (mode === 'matrix' || mode === 'gameboy')) setMode(null);   // these have their own colors: picking a theme leaves them
   const t = THEMES[id] || THEMES.orange;
   for (const [k,v] of Object.entries(t)){ document.documentElement.style.setProperty('--'+k, v); document.documentElement.style.setProperty('--t-'+k, v); }
   document.querySelector('meta[name="theme-color"]').content = t.bg;
@@ -699,7 +761,7 @@ function offer(){
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = fn;
     replies.appendChild(b);
   }
-  for (const item of Q) if (game.on ? item.hot : (item.game ? found.size < 3 : !asked.has(item.q) || item.hot)){
+  for (const item of Q) if (game.on ? item.hot : (item.game ? found.size < SECRETS.length : !asked.has(item.q) || item.hot)){
     const b = document.createElement('button'); b.type = 'button'; b.textContent = item.q; if (item.hot) b.className = 'hot';
     b.onclick = () => { track('ask/' + enQ(item)); ask(item.q, item); };
     replies.appendChild(b);
@@ -821,7 +883,7 @@ document.addEventListener('keydown', e => {
 addEventListener('resize', closeMenu);
 
 // ---- slash commands: type "/" in the chat ----
-let mode = null;     // a secret site mode: 'pixel', 'matrix' or 'nineties'
+let mode = null;     // a secret site mode: 'pixel', 'matrix', 'nineties' or 'gameboy'
 const curTheme = () => document.documentElement.dataset.theme || 'orange';
 const CMDS = [
   {c:'projects', al:['פרויקטים','פרויקט'], run: t => ask(t, Q.find(i => i.a.some(l => l.cards)))},
@@ -841,9 +903,10 @@ const CMDS = [
   {c:'pixel',  hidden:true, al:['פיקסל','8bit'], run: t => toggleMode(t, 'pixel')},
   {c:'matrix', hidden:true, al:['מטריקס','neo'], run: t => toggleMode(t, 'matrix')},
   {c:'90s',    hidden:true, al:['ניינטיז','95','win95','retro','רטרו'], run: t => toggleMode(t, 'nineties')},
+  {c:'gameboy', hidden:true, al:['גיימבוי','gb','גיים'], run: t => toggleMode(t, 'gameboy')},
   {c:'snake',  hidden:true, al:['סנייק','נחש'], run: t => ask(t, {q:t, a:[T.konami, {snake:true}]})},
 ];
-const MODE_WORDS = {pixel:['pixelOn','pixelOff'], matrix:['matrixOn','matrixOff'], nineties:['ninetiesOn','ninetiesOff']};
+const MODE_WORDS = {pixel:['pixelOn','pixelOff'], matrix:['matrixOn','matrixOff'], nineties:['ninetiesOn','ninetiesOff'], gameboy:['gameboyOn','gameboyOff']};
 function toggleMode(t, m){
   const on = mode !== m;
   setMode(on ? m : null);
@@ -948,12 +1011,12 @@ function pixelWipe(change){
 function setMode(m){
   if (m === mode) return;
   mode = m;
-  if (m === 'pixel' && !document.getElementById('pixfont')){
+  if ((m === 'pixel' || m === 'gameboy') && !document.getElementById('pixfont')){
     const f = document.createElement('link'); f.id = 'pixfont'; f.rel = 'stylesheet';
     f.href = 'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap'; document.head.appendChild(f);
   }
   pixelWipe(() => {
-    document.documentElement.classList.remove('pixel', 'matrix', 'nineties');
+    document.documentElement.classList.remove('pixel', 'matrix', 'nineties', 'gameboy');
     if (m) document.documentElement.classList.add(m);
     m === 'matrix' ? rainStart() : rainStop();
   });
@@ -1027,8 +1090,15 @@ addEventListener('keydown', e => {
   const done = konamiStep(key);
   if ((kPos > 8 || done) && e.target === qIn) e.preventDefault();      // don't type the B and A into the chat box
 });
+document.getElementById('gbpad').addEventListener('pointerdown', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  e.preventDefault();                                                // keep the focus (and a phone's keyboard) where it was
+  const k = b.dataset.k, key = k === 'KeyB' ? 'b' : k === 'KeyA' ? 'a' : k;
+  document.body.dispatchEvent(new KeyboardEvent('keydown', {key, code:k, bubbles:true, cancelable:true}));
+  if (!(snake && snake.alive) && (k === 'ArrowUp' || k === 'ArrowDown')) log.scrollBy({top: k === 'ArrowUp' ? -90 : 90});   // otherwise ↑↓ scroll the chat
+});
 let touch0 = null;
-addEventListener('touchstart', e => { if (e.touches.length === 1 && !e.target.closest('.snake')) touch0 = {x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()}; }, {passive:true});
+addEventListener('touchstart', e => { if (e.touches.length === 1 && !e.target.closest('.snake, .gbpad')) touch0 = {x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()}; }, {passive:true});
 addEventListener('touchend', e => {
   if (!touch0) return;
   const t = e.changedTouches[0], dx = t.clientX - touch0.x, dy = t.clientY - touch0.y, quick = Date.now() - touch0.t < 350;
@@ -1121,6 +1191,7 @@ const SECRETS = [
   {m:'pixel',    cmd:'pixel',  ans:['pixel','pixels','פיקסל','פיקסלים']},
   {m:'matrix',   cmd:'matrix', ans:['matrix','thematrix','מטריקס','המטריקס']},
   {m:'nineties', cmd:'90s',    ans:['90','90s','nineties','1990','1990s','ניינטיז','שנותה90','שנותהתשעים','תשעים','התשעים']},
+  {m:'gameboy',  cmd:'gameboy', ans:['gameboy','gameboys','gb','גיימבוי','גייםבוי','גימבוי','גיימבויי','גיים']},
 ];
 const norm = t => t.toLowerCase().replace(/^\//, '').replace(/[\s'"`׳״’.\-!?־]/g, '');
 // lenient: "a pixel", "the matrix", "I think it's pixel", "שנות ה-90" all count
@@ -1136,8 +1207,8 @@ const found = new Set((() => { try { return JSON.parse(store.get('secrets') || '
 const game = {on:false, cur:-1};
 const trophy = document.getElementById('trophy');
 function updateTrophy(pop){
-  trophy.querySelector('b').textContent = `${found.size}/3`;
-  trophy.classList.toggle('all', found.size === 3);
+  trophy.querySelector('b').textContent = `${found.size}/${SECRETS.length}`;
+  trophy.classList.toggle('all', found.size === SECRETS.length);
   trophy.setAttribute('aria-label', T.trophyLabel(found.size)); trophy.title = T.trophyLabel(found.size);
   if (pop){ trophy.classList.remove('won'); void trophy.offsetWidth; trophy.classList.add('won'); }
 }
