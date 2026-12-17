@@ -698,9 +698,11 @@
   /* 4 · the themes on a 3D ring that turns with the scroll */
   .themes3d{height:340vh}
   .themes3d .stick{display:flex;flex-direction:column;justify-content:center;gap:2vh}
-  .stage{perspective:1500px;display:grid;place-items:center;height:min(58vh,500px);--cw:168px}
+  .stage{perspective:1500px;display:grid;place-items:center;height:min(58vh,500px);--cw:168px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+  .stage.grab{cursor:grabbing}
+  .stage .tcard{-webkit-user-drag:none}
   .ring{position:relative;width:var(--cw);height:calc(var(--cw) * 1.7);transform-style:preserve-3d;
-    transform:translateZ(calc(var(--cw) * -1.75)) rotateX(-7deg) rotateY(calc(var(--p,0) * -320deg))}
+    -webkit-transform-style:preserve-3d;transform:translateZ(calc(var(--cw) * -1.75)) rotateX(-7deg) rotateY(calc(var(--p,0) * -320deg + var(--rot,0deg)))}
   .tcard{position:absolute;inset:0;border-radius:22px;border:0;padding:14px 12px;cursor:pointer;text-align:start;font:inherit;
     transform:rotateY(calc(var(--i) * 40deg)) translateZ(calc(var(--cw) * 1.75));box-shadow:0 24px 50px -20px rgba(0,0,0,.5);
     display:flex;flex-direction:column;gap:8px;overflow:hidden;outline:3px solid transparent;outline-offset:4px;transition:outline-color .3s}
@@ -782,10 +784,11 @@
   html.flow .wcard{scroll-snap-align:center}
   html.flow .wcard:hover{transform:none}
   html.flow .themes3d .stick{padding:10vh 0 4vh}
-  html.flow .ring{animation:ringspin 46s linear infinite}
-  @keyframes ringspin{from{transform:translateZ(calc(var(--cw) * -1.75)) rotateX(-7deg) rotateY(0deg)}
-    to{transform:translateZ(calc(var(--cw) * -1.75)) rotateX(-7deg) rotateY(-360deg)}}
-  @media (prefers-reduced-motion:reduce){ html.flow .ring{animation:none} html.flow .words span{transition:none} }
+  html.flow .ring{transform:translateZ(calc(var(--cw) * -1.75)) rotateX(-7deg) rotateY(var(--rot,0deg))}
+  @media (prefers-reduced-motion:reduce){ html.flow .words span{transition:none} }
+  /* spun too hard: the heading gets dizzy while the wheel picks a theme */
+  html.dizzy #s-themes .shead{animation:dizzy 1.6s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes dizzy{15%{rotate:-6deg;translate:-10px 0}30%{rotate:5deg;translate:9px 0}45%{rotate:-4deg;translate:-6px 0}60%{rotate:3deg;translate:4px 0}75%{rotate:-1.5deg}}
 
   @media (prefers-reduced-motion:reduce){
     .rv,.tile,.step,.v{transition:none}
@@ -998,7 +1001,7 @@ const L = {
     drawLabel:'לצייר ולשלוח ציור', doodleHint:'ציירו משהו כאן 👇 הציור נשאר רק אצלכם.', doodleSend:'✈️ שליחה', doodleClear:'ניקוי', doodleCancel:'ביטול', doodleAlt:'ציור ששלחתם',
     doodleReplies:['וואו, יצירת אמנות 🎨', 'זה הולך ישר למקרר 😄', 'רגע, זה אני? 😅', 'פיקאסו מי? 🖌️', 'הייתי תולה את זה במשרד 🖼️'],
     badgeNew:'הישג נסתר', badgeLine: (got, n) => `🏅 יש גם הישגים נסתרים, ${got.length}/${n}: ${got.join(' · ') || 'עוד לא מצאתם אף אחד'}. אותם לא פותרים, הם מגיעים ממה שעושים באתר.`,
-    badges:{owl:['🦉','ינשוף לילה'], curious:['🧐','סקרן'], snake:['🐍','נחש זהב'], painter:['🎨','צייר'], bilingual:['🌍','דו־לשוני'], regular:['📅','קבוע'], artist:['✏️','אמן']},
+    badges:{owl:['🦉','ינשוף לילה'], curious:['🧐','סקרן'], snake:['🐍','נחש זהב'], painter:['🎨','צייר'], bilingual:['🌍','דו־לשוני'], regular:['📅','קבוע'], artist:['✏️','אמן'], dizzy:['🌀','סחרחורת']},
     toyLines:['יש נחש במגף שלי! 🐍', 'אל האינסוף ומעבר לו! 🚀', 'ידיים לשמיים! 🤠', 'יי־הא! 🐴', 'מישהו כתב את השם שלו על המגף שלי? 🥾', 'תמשכו שוב, יש לי עוד משפטים 🤠'],
     toyBoot:'יש נחש במגף שלי! 🐍',
     infinity:'אל האינסוף ומעבר לו! 🚀 וחזרנו בשלום.',
@@ -1019,7 +1022,7 @@ const L = {
       {k:'ובינתיים', t:'מדעי המדינה.', d:'סטודנט למדעי המדינה ויחסים בינלאומיים. להבין אנשים, אינטרסים ואיך מגיעים להסכמה.'}],
     funnel:['לידים', 'שיחות', 'פגישות', 'סגירות'],
     workKick:'פרויקטים', workTitle:'מה בניתי.',
-    themesKick:'ערכות נושא', themesTitle: n => `${n} ערכות. תבחרו אחת.`, themesHint:'לחיצה על ערכה צובעת את כל האתר.',
+    themesKick:'ערכות נושא', themesTitle: n => `${n} ערכות. תבחרו אחת.`, themesHint:'גוררים הצידה כדי לסובב, לחיצה על ערכה צובעת את כל האתר.', dizzy: name => `🌀 סובבת חזק מדי! הגלגל בחר בשבילך: ${name}`,
     secretsKick:'מצבים סודיים', secretsTitle: (n, f) => f ? `${n} סודות. מצאתם ${f}.` : `${n} סודות. כמה תמצאו?`,
     secretsSub:'כל אחד הופך את האתר כולו למשהו אחר. פותחים אותם בחידות בצ׳אט.', secretsPlay:'🎮 לחידות', secretsTour:'🎬 סיור של חצי דקה', locked:'נעול',
     endTitle:'בוא נדבר.', endSub:'וואטסאפ, מייל או לינקדאין. אני עונה מהר.', foot:'ליאב בייטמן · 2026',
@@ -1128,7 +1131,7 @@ const L = {
     drawLabel:'Draw and send a doodle', doodleHint:'Draw something here 👇 It stays only with you.', doodleSend:'✈️ Send', doodleClear:'Clear', doodleCancel:'Cancel', doodleAlt:'Your doodle',
     doodleReplies:['Wow, a work of art 🎨', 'This is going straight on the fridge 😄', 'Wait, is that me? 😅', 'Picasso who? 🖌️', "I'd hang this in the office 🖼️"],
     badgeNew:'Hidden achievement', badgeLine: (got, n) => `🏅 There are hidden achievements too, ${got.length}/${n}: ${got.join(' · ') || 'none found yet'}. You don't solve these, they come from what you do on the site.`,
-    badges:{owl:['🦉','Night owl'], curious:['🧐','Curious'], snake:['🐍','Golden snake'], painter:['🎨','Painter'], bilingual:['🌍','Bilingual'], regular:['📅','Regular'], artist:['✏️','Artist']},
+    badges:{owl:['🦉','Night owl'], curious:['🧐','Curious'], snake:['🐍','Golden snake'], painter:['🎨','Painter'], bilingual:['🌍','Bilingual'], regular:['📅','Regular'], artist:['✏️','Artist'], dizzy:['🌀','Dizzy']},
     toyLines:["There's a snake in my boot! 🐍", 'To infinity and beyond! 🚀', 'Reach for the sky! 🤠', 'Yee-haw! 🐴', 'Somebody wrote their name on my boot? 🥾', 'Pull again, I have more lines 🤠'],
     toyBoot:"There's a snake in my boot! 🐍",
     infinity:'To infinity and beyond! 🚀 And back, safe and sound.',
@@ -1149,7 +1152,7 @@ const L = {
       {k:'Meanwhile', t:'Political Science.', d:'A Political Science & International Relations student. Understanding people, interests and how to reach a deal.'}],
     funnel:['Leads', 'Calls', 'Meetings', 'Closed'],
     workKick:'Projects', workTitle:'What I built.',
-    themesKick:'Themes', themesTitle: n => `${n} themes. Pick one.`, themesHint:'Tap a theme to paint the whole site.',
+    themesKick:'Themes', themesTitle: n => `${n} themes. Pick one.`, themesHint:'Drag sideways to turn it, tap a theme to paint the whole site.', dizzy: name => `🌀 Spun too hard! The wheel picked for you: ${name}`,
     secretsKick:'Secret modes', secretsTitle: (n, f) => f ? `${n} secrets. You found ${f}.` : `${n} secrets. How many will you find?`,
     secretsSub:'Each one turns the whole site into something else. Unlock them with riddles in the chat.', secretsPlay:'🎮 To the riddles', secretsTour:'🎬 A half-minute tour', locked:'Locked',
     endTitle:"Let's talk.", endSub:'WhatsApp, email or LinkedIn. I answer fast.', foot:'Liav Bateman · 2026',
@@ -2128,7 +2131,7 @@ function isAnswer(t, i){
       || ans.some(a => a.length >= 5 && whole.includes(a));
 }
 const found = new Set((() => { try { return JSON.parse(store.get('secrets') || '[]'); } catch { return []; } })());
-const BADGES = ['owl', 'curious', 'snake', 'painter', 'bilingual', 'regular', 'artist'];
+const BADGES = ['owl', 'curious', 'snake', 'painter', 'bilingual', 'regular', 'artist', 'dizzy'];
 const badges = new Set((() => { try { return JSON.parse(store.get('badges') || '[]'); } catch { return []; } })());
 const game = {on:false, cur:-1};
 const trophy = document.getElementById('trophy');
@@ -2377,10 +2380,79 @@ function ringBuild(){
 }
 function ringMark(){ document.querySelectorAll('#ring .tcard').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === document.documentElement.dataset.theme)); }
 document.getElementById('ring').addEventListener('click', e => {
-  const b = e.target.closest('.tcard'); if (!b) return;
-  themeWave(b.dataset.theme, ...centerOf(b)); track('section/theme');
+  const b = e.target.closest('.tcard'); if (!b || ringMoved) return;
+  // on a phone the theme switches at once: Safari flattened the 3D ring inside the spreading-circle snapshot
+  if (FINE) themeWave(b.dataset.theme, ...centerOf(b)); else applyTheme(b.dataset.theme, true);
+  track('section/theme');
   setTimeout(ringMark, 60);
 });
+
+// the ring turns when dragged sideways, keeps turning with the flick, then settles on a card.
+// Spun hard enough, it whirls, the heading gets dizzy, and the card it stops on becomes the theme.
+const ringEl = document.getElementById('ring'), stageEl = ringEl.parentNode;
+let ringRot = 0, ringVel = 0, ringDrag = null, ringMoved = false, ringTouched = false, ringSeen = false, ringDizzy = false, ringRaf = 0, ringT = 0;
+const RING_STEP = 360 / Object.keys(THEMES).length, RING_K = .45, RING_FAST = 1.1;    // degrees per pixel; deg/ms that counts as "too fast"
+const ringSet = () => ringEl.style.setProperty('--rot', ringRot.toFixed(2) + 'deg');
+const ringKick = () => { if (!ringRaf){ ringT = 0; ringRaf = requestAnimationFrame(ringLoop); } };
+function ringLoop(now){
+  ringRaf = 0;
+  const dt = ringT ? Math.min(40, now - ringT) : 16; ringT = now;
+  let busy = false;
+  if (!ringDrag){
+    if (Math.abs(ringVel) > .02){ ringRot += ringVel * dt; ringVel *= Math.pow(ringDizzy ? .9984 : .9955, dt); busy = true; }
+    else if (!ringTouched && !FINE && !reduce){ ringRot -= .009 * dt; busy = ringSeen; }   // a slow drift on phones until it's touched
+    else {
+      ringVel = 0;
+      const target = Math.round(ringRot / RING_STEP) * RING_STEP, d = target - ringRot;
+      if (Math.abs(d) > .05){ ringRot += d * Math.min(1, dt * .012); busy = true; }
+      else { ringRot = target; if (ringDizzy){ ringDizzy = false; ringLand(target); } }
+    }
+    ringSet();
+  }
+  if (busy || ringDrag) ringRaf = requestAnimationFrame(ringLoop); else ringT = 0;
+}
+function ringLand(rot){
+  const p = FINE ? parseFloat(document.getElementById('s-themes').style.getPropertyValue('--p')) || 0 : 0;   // on a computer the scroll turns it too
+  const n = Object.keys(THEMES).length, i = ((Math.round(-(rot - p * 320) / RING_STEP) % n) + n) % n;   // the card facing front
+  const id = Object.keys(THEMES)[i];
+  root.classList.remove('dizzy');
+  applyTheme(id, true); setTimeout(ringMark, 60);
+  voice(T.dizzy(T.themes[id]), stageEl);
+  setTimeout(() => earn('dizzy'), 2700); track('ring/dizzy');   // the badge's bubble after the wheel's own line
+}
+stageEl.addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  ringDrag = {x:e.clientX, y:e.clientY, last:e.clientX, t:performance.now(), id:e.pointerId, on:false}; ringMoved = false; ringVel = 0;
+  ringKick();
+});
+stageEl.addEventListener('pointermove', e => {
+  const d = ringDrag; if (!d || e.pointerId !== d.id) return;
+  if (!d.on){
+    if (Math.abs(e.clientX - d.x) < 7) return;
+    if (Math.abs(e.clientY - d.y) > Math.abs(e.clientX - d.x)){ ringDrag = null; return; }   // a vertical swipe scrolls the page
+    d.on = true; ringMoved = ringTouched = true; stageEl.classList.add('grab');
+    try { stageEl.setPointerCapture(e.pointerId); } catch {}
+  }
+  const now = performance.now(), dx = e.clientX - d.last, dt = Math.max(1, now - d.t);
+  ringRot += dx * RING_K; ringVel = ringVel * .6 + (dx * RING_K / dt) * .4;
+  d.last = e.clientX; d.t = now; ringSet();
+});
+const ringUp = e => {
+  const d = ringDrag; if (!d || (e && e.pointerId !== d.id)) return;
+  ringDrag = null; stageEl.classList.remove('grab');
+  if (d.on && performance.now() - d.t > 90) ringVel = 0;                 // held still before letting go: no flick
+  if (Math.abs(ringVel) > RING_FAST && !reduce){
+    ringDizzy = true; ringVel = Math.sign(ringVel) * Math.min(3.2, Math.abs(ringVel) * 1.6);
+    root.classList.remove('dizzy'); void root.offsetWidth; root.classList.add('dizzy');
+    setTimeout(() => root.classList.remove('dizzy'), 1700);
+  }
+  setTimeout(() => { ringMoved = false; }, 0);                           // after the click that follows a drag
+  ringKick();
+};
+stageEl.addEventListener('pointerup', ringUp);
+stageEl.addEventListener('pointercancel', ringUp);
+stageEl.addEventListener('dragstart', e => e.preventDefault());
+new IntersectionObserver(es => { ringSeen = es[0].isIntersecting; if (ringSeen) ringKick(); }).observe(stageEl);
 
 // 5 · the secret modes
 const ART = {
