@@ -419,7 +419,7 @@
   .wing.l > div{transform-origin:right center} .wing.r > div{transform-origin:left center}
   .wing.l svg{transform:scaleX(-1)} .wing svg{display:block;width:100%;height:auto}
   .wing .blink{animation:blink .4s steps(2) infinite}
-  .wing.over{z-index:1000;width:min(46vw,190px);filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}   /* on a phone: out of the chat's back, over it */
+  .wing.over{z-index:59;width:min(31vw,130px)}   /* on a phone: beside the shrunken chat, just behind its edges (the full-screen chat is z 60) */
   @keyframes blink{50%{opacity:.2}}
   @media (max-width:780px){
     html.toy .boot{position:static;width:96px;margin-inline-start:auto;transform:rotate(-10deg)}
@@ -1794,36 +1794,49 @@ function toyLine(){
 })();
 const WING = `<svg viewBox='0 0 130 60' aria-hidden='true'><path d='M2 16L118 5q10-1 7 8L102 40Q60 47 2 46z' fill='#fff' stroke='var(--ink)' stroke-width='3' stroke-linejoin='round'/><path d='M8 27L112 18l-6 9L8 37z' fill='var(--hot)'/><circle cx='112' cy='12' r='4' fill='var(--hl)' class='blink'/></svg>`;
 function wings(ms, over){                               // white wings unfold from behind the chat, then fold back
-  // a phone's chat fills the width, so there is no room beside it: only the takeoff (over) opens them there, from its back
+  // a phone's chat fills the width, so there is no room beside it: only the takeoff (over) opens them there,
+  // beside the chat after it has shrunk to half its size into the sky (LIFT_K)
   const small = narrow.matches || document.documentElement.classList.contains('chatfull');
   if (reduce || (small && !over)) return [];
-  const r = document.getElementById('phone').getBoundingClientRect(), out = [];
+  let r = document.getElementById('phone').getBoundingClientRect(); const out = [];
+  if (small){ const k = LIFT_K, cx = r.left + r.width / 2, cy = r.top + r.height / 2, w = r.width * k, hh = r.height * k;
+    r = {left: cx - w / 2, right: cx + w / 2, top: cy - hh / 2, width: w, height: hh}; }
   for (const side of ['l', 'r']){
     const w = document.createElement('div'); w.className = 'wing ' + side + (small ? ' over' : ''); w.innerHTML = `<div>${WING}</div>`;
     document.body.appendChild(w);
-    const ww = w.offsetWidth, mid = r.left + r.width / 2;
-    w.style.top = (small ? r.top + Math.min(r.height * .3, 230) : r.top + r.height * .38) + 'px';
-    w.style.left = (small ? (side === 'l' ? mid - ww + 6 : mid - 6) : (side === 'l' ? r.left - 130 + 10 : r.right - 10)) + 'px';
+    const ww = w.offsetWidth;
+    w.style.top = (r.top + r.height * .38) + 'px';
+    w.style.left = (side === 'l' ? r.left - ww + 12 : r.right - 12) + 'px';
     out.push(w);
-    w.firstChild.animate([{transform:'scaleX(0)'}, {transform:'scaleX(1.08)', offset:.18}, {transform:'scaleX(1)', offset:.26}, {transform:'scaleX(1)', offset:.8}, {transform:'scaleX(0)'}],
+    w.firstChild.animate(small
+      ? [{transform:'scaleX(0)'}, {transform:'scaleX(0)', offset:.13}, {transform:'scaleX(1.08)', offset:.24}, {transform:'scaleX(1)', offset:.3}, {transform:'scaleX(1)', offset:.8}, {transform:'scaleX(0)', offset:.88}, {transform:'scaleX(0)'}]
+      : [{transform:'scaleX(0)'}, {transform:'scaleX(1.08)', offset:.18}, {transform:'scaleX(1)', offset:.26}, {transform:'scaleX(1)', offset:.8}, {transform:'scaleX(0)'}],
       {duration: ms, easing:'ease-out'}).onfinish = () => w.remove();
   }
   return out;
 }
+const LIFT_K = .5;                                       // how small the phone's full-screen chat gets for the takeoff
 async function liftoff(){                               // /infinity: the chat takes off through the clouds and lands back
   if (reduce) return;
   const h = document.documentElement, ph = document.getElementById('phone');
   // on a phone the keyboard goes down first: iPhone moves the screen under an open keyboard mid-flight
   if (document.activeElement && document.activeElement.blur){ document.activeElement.blur(); if (h.classList.contains('chatfull')) await new Promise(r => setTimeout(r, 450)); }
-  const ws = wings(2900, true);
+  const small = narrow.matches || h.classList.contains('chatfull'), D = small ? 3600 : 2900, ws = wings(D, true);
   // the `translate` property, not transform: the full-screen chat keeps its own keyboard transform underneath
   const fly = [
     {translate:'0 0'}, {translate:'0 14px', offset:.14, easing:'ease-in'},
     {translate:'0 -140vh', offset:.42}, {translate:'0 -140vh', offset:.58, easing:'cubic-bezier(.2,.8,.3,1)'},
     {translate:'0 10px', offset:.86}, {translate:'0 -6px', offset:.93}, {translate:'0 0'}];
-  setTimeout(() => h.classList.add('rush'), 350); setTimeout(() => h.classList.remove('rush'), 1900);
-  ws.forEach(w => w.animate(fly, 2900));
-  return new Promise(res => ph.animate(fly, 2900).onfinish = res);
+  // on a phone the chat fills the screen, so first it shrinks into the sky (a card with round corners), flies with its wings, and grows back
+  const K = String(LIFT_K), shape = {borderRadius:'28px', boxShadow:'0 18px 40px rgba(0,0,0,.3)'}, flat = {borderRadius:'0px', boxShadow:'none'};
+  const flyPh = small ? [
+    {translate:'0 0', scale:'1', ...flat}, {translate:'0 0', scale:K, offset:.13, easing:'ease-in', ...shape}, {translate:'0 14px', scale:K, offset:.24, easing:'ease-in', ...shape},
+    {translate:'0 -140vh', scale:K, offset:.48, ...shape}, {translate:'0 -140vh', scale:K, offset:.6, easing:'cubic-bezier(.2,.8,.3,1)', ...shape},
+    {translate:'0 10px', scale:K, offset:.8, ...shape}, {translate:'0 0', scale:K, offset:.86, easing:'ease-out', ...shape}, {translate:'0 0', scale:'1', ...flat}] : fly;
+  const flyW = small ? flyPh.map(({scale, borderRadius, boxShadow, ...f}) => f) : fly;
+  setTimeout(() => h.classList.add('rush'), small ? 800 : 350); setTimeout(() => h.classList.remove('rush'), small ? 2400 : 1900);
+  ws.forEach(w => w.animate(flyW, D));
+  return new Promise(res => ph.animate(flyPh, D).onfinish = res);
 }
 
 // ---- xray mode: a labeled box over each main part of the page, redrawn a few times a second ----
