@@ -310,6 +310,17 @@
   }
   html.chatfull .who{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px}
   html.chatfull .back{display:grid}
+  .profile{display:none}
+  html.chatfull .profile{
+    display:block;flex:none;background:var(--bg);color:var(--ink);border-radius:22px;padding:20px 18px 18px;margin-bottom:10px;
+    animation:none
+  }
+  .profile .big{font-size:clamp(40px,13vw,64px)}
+  .profile .two{margin-top:12px;font-size:15px}
+  .profile .side-links{margin-top:16px}
+  .profile .themes{margin-top:14px;flex-wrap:wrap}
+  .profile .themes span{flex-basis:100%}            /* the label gets its own row, so the eight colors fit in one */
+  html.nineties .profile{background:var(--t-bg);color:var(--t-ink);border:2px solid;border-color:#fff #404040 #404040 #fff}
   html.chatfull form{padding-bottom:max(10px,env(safe-area-inset-bottom))}
   html.chatfull .replies{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:0;padding-bottom:6px}
   html.chatfull .replies::-webkit-scrollbar{display:none}
@@ -578,7 +589,7 @@ function applyTheme(id, save){
   document.querySelector('link[rel="icon"]').href = 'data:image/svg+xml,' + encodeURIComponent(iconSvg(t, id));
   document.documentElement.dataset.theme = THEMES[id] ? id : 'orange';   // for theme decorations in CSS
   document.documentElement.style.setProperty('--pixicon', `url("data:image/svg+xml,${encodeURIComponent(iconSvg(t, id))}")`);   // pixel mode avatar
-  picker.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
+  document.querySelectorAll('.themes button').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
   if (save) store.set('theme', id);
 }
 for (const [id,t] of Object.entries(THEMES)){
@@ -827,7 +838,7 @@ const queueFit = () => { if (!fitQueued){ fitQueued = true; requestAnimationFram
 function chatFull(on){
   if (on === root.classList.contains('chatfull')) return;
   root.classList.toggle('chatfull', on);
-  if (on){ fitChat(); log.scrollTop = log.scrollHeight; history.pushState({chat:1}, ''); }
+  if (on){ fitChat(); log.scrollTop = log.scrollHeight; history.pushState({chat:1}, ''); nameAnim(log.querySelector('.pname'), 'intro'); }
   else { qIn.blur(); if (history.state && history.state.chat) history.back(); document.getElementById('phone').scrollIntoView({block:'nearest'}); }
 }
 qIn.addEventListener('focus', () => { if (narrow.matches) chatFull(true); });
@@ -1110,7 +1121,7 @@ trophy.onclick = () => {
 
 // ---- the name: letter by letter on load, a wave on tap ----
 const bigName = document.querySelector('.big');
-function nameLetters(){
+function splitLetters(el){
   let i = 0;
   const split = node => {
     for (const n of [...node.childNodes]){
@@ -1124,15 +1135,32 @@ function nameLetters(){
       } else split(n);
     }
   };
-  bigName.setAttribute('aria-label', bigName.innerHTML.replace(/<[^>]+>/g, ' ').replace('.', '').replace(/\s+/g, ' ').trim());
-  split(bigName);
-  nameAnim('intro');
+  el.setAttribute('aria-label', el.innerHTML.replace(/<[^>]+>/g, ' ').replace('.', '').replace(/\s+/g, ' ').trim());
+  split(el);
 }
-function nameAnim(kind){
-  if (reduce) return;
-  bigName.classList.remove('intro', 'wave'); void bigName.offsetWidth; bigName.classList.add(kind);
+function nameLetters(){ splitLetters(bigName); nameAnim(bigName, 'intro'); }
+function nameAnim(el, kind){
+  if (reduce || !el) return;
+  el.classList.remove('intro', 'wave'); void el.offsetWidth; el.classList.add(kind);
 }
-bigName.addEventListener('click', () => nameAnim('wave'));
+document.addEventListener('click', e => { const b = e.target.closest('.big'); if (b) nameAnim(b, 'wave'); });
+
+// ---- the profile card: on a phone the chat fills the screen, so the top of the site comes with it,
+// as a card at the start of the conversation (shown only in the full-screen chat) ----
+function profileCard(){
+  const c = document.createElement('div'); c.className = 'profile';
+  c.innerHTML = `<h2 class="big pname">${T.name}</h2>`
+    + `<div class="two">${document.querySelector('header .two').innerHTML}</div>`
+    + `<nav class="side-links" aria-label="${T.links}">${document.getElementById('links').innerHTML}</nav>`
+    + `<div class="themes" role="radiogroup" aria-label="${T.colors}"><span>${T.color}</span></div>`;
+  const sw = c.querySelector('.themes');
+  for (const b of picker.querySelectorAll('button')){
+    const n = b.cloneNode(true); n.onclick = () => themeWave(n.dataset.theme, ...centerOf(n)); sw.appendChild(n);
+  }
+  splitLetters(c.querySelector('.pname'));
+  return c;
+}
+
 
 // ---- the color wave ----
 // x, y: where the wave starts (the swatch that was clicked, or the chat for /theme)
@@ -1172,7 +1200,7 @@ function setLang(l, save){
 document.getElementById('lang').onclick = () => setLang(lang === 'he' ? 'en' : 'he', true);
 
 async function start(){
-  const id = run; log.innerHTML = ''; replies.innerHTML = ''; busy = true;
+  const id = run; log.innerHTML = ''; log.appendChild(profileCard()); replies.innerHTML = ''; busy = true;
   await sleep(400);
   const lines = [`${T.hello(new Date().getHours())} ${T.me}`];
   if (nightInIsrael()) lines.push(T.nightNote);
