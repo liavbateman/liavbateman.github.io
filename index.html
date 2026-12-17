@@ -15,7 +15,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#ff5a36;--ink:#1a1a1a;--paper:#f4f1ec;--line:#ddd6cc}
+  /* every color lives here; themes override these */
+  :root{
+    --bg:#ff5a36;      /* page */
+    --ink:#1a1a1a;     /* text, frame, dark bubbles */
+    --on-ink:#fff;     /* text on ink */
+    --hl:#fff;         /* second line of the name */
+    --paper:#f4f1ec;   /* inside the phone */
+    --card:#fff;       /* my bubbles, buttons, input */
+    --line:#ddd6cc;
+    --link:#ff5a36;    /* links inside dark bubbles */
+    --hot:#ff5a36;     /* the 'let's talk' button */
+    --on-hot:#1a1a1a;
+  }
+  body,.big span,.phone,.who,.msg,.replies button,input{transition:background-color .35s,color .35s,border-color .35s}
   *{box-sizing:border-box}
   html,body{margin:0}
   body{
@@ -26,60 +39,71 @@
   .wrap{width:min(100%,1060px);display:grid;grid-template-columns:1fr minmax(0,440px);gap:clamp(20px,5vw,64px);align-items:center}
 
   .big{font-weight:900;font-size:clamp(56px,10vw,132px);line-height:.85;letter-spacing:-.03em;margin:0}
-  .big span{display:block;color:#fff}
+  .big span{display:block;color:var(--hl)}
   .two{margin:22px 0 0;display:grid;gap:6px;font-size:clamp(16px,2vw,20px);font-weight:500}
   .two div{display:flex;gap:10px;align-items:baseline}
   .two b{font-weight:900;min-width:5.2em}
-  .two em{font-style:normal;direction:ltr;unicode-bidi:isolate;font-weight:700;background:var(--ink);color:#fff;padding:0 .35em;border-radius:4px}
+  .two em{font-style:normal;direction:ltr;unicode-bidi:isolate;font-weight:700;background:var(--ink);color:var(--on-ink);padding:0 .35em;border-radius:4px}
   .tag{margin:18px 0 0;font-size:clamp(15px,1.7vw,18px);max-width:30ch;opacity:.85}
   .side-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
   .side-links a{
     font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;
     border:2px solid var(--ink);border-radius:999px;padding:6px 14px;
   }
-  .side-links a:hover,.side-links a:focus-visible{background:var(--ink);color:#fff;outline:none}
+  .side-links a:hover,.side-links a:focus-visible{background:var(--ink);color:var(--on-ink);outline:none}
 
   .phone{
     background:var(--paper);border-radius:28px;border:6px solid var(--ink);
     box-shadow:0 30px 60px -20px rgba(0,0,0,.45);
     height:min(80vh,660px);display:flex;flex-direction:column;overflow:hidden;
   }
-  .who{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--ink);color:#fff}
-  .av{width:38px;height:38px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:900;color:var(--ink);direction:ltr;flex:none}
+  .who{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--ink);color:var(--on-ink)}
+  .av{width:40px;height:40px;border-radius:50%;background:var(--hot);display:grid;place-items:center;font-weight:900;color:var(--on-hot);direction:ltr;flex:none}
   .who small{display:block;opacity:.65;font-size:12px}
   .who .dot{width:8px;height:8px;border-radius:50%;background:#3ddc84;display:inline-block;margin-inline-end:5px}
   .log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
   .msg{max-width:84%;padding:10px 14px;border-radius:18px;line-height:1.45;font-size:15px;animation:pop .25s ease-out both;overflow-wrap:anywhere}
-  .them{align-self:flex-start;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
-  .me{align-self:flex-end;background:#fff;border:2px solid var(--ink);border-bottom-left-radius:4px}
-  .msg a{color:var(--bg);font-weight:700}
+  .them{align-self:flex-start;background:var(--ink);color:var(--on-ink);border-bottom-right-radius:4px}
+  .me{align-self:flex-end;background:var(--card);border:2px solid var(--ink);border-bottom-left-radius:4px}
+  .msg a{color:var(--link);font-weight:700}
   .me a{color:var(--ink)}
   .msg .en{direction:ltr;unicode-bidi:isolate}
   .typing{align-self:flex-start;background:var(--ink);border-radius:18px;padding:12px 14px;display:flex;gap:4px}
-  .typing i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.4;animation:dot 1s infinite}
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--on-ink);opacity:.4;animation:dot 1s infinite}
   .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
   @keyframes dot{50%{opacity:1;transform:translateY(-2px)}}
   @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}}
 
   .replies{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 4px;border-top:1px solid var(--line);min-height:48px}
   .replies button{
-    font:500 14px "Rubik",sans-serif;border:2px solid var(--ink);background:#fff;color:var(--ink);
+    font:500 14px "Rubik",sans-serif;border:2px solid var(--ink);background:var(--card);color:var(--ink);
     border-radius:999px;padding:6px 12px;cursor:pointer
   }
-  .replies button.hot{background:var(--bg)}
-  .replies button:hover,.replies button:focus-visible{background:var(--ink);color:#fff;outline:none}
+  .replies button.hot{background:var(--hot);color:var(--on-hot);border-color:var(--hot)}
+  .replies button:hover,.replies button:focus-visible{background:var(--ink);color:var(--on-ink);outline:none}
   form{display:flex;gap:8px;padding:6px 12px 12px}
   input{
     flex:1;min-width:0;font:400 15px "Rubik",sans-serif;padding:10px 14px;border-radius:999px;
-    border:2px solid var(--line);background:#fff;color:var(--ink);
+    border:2px solid var(--line);background:var(--card);color:var(--ink);
   }
   input:focus{outline:none;border-color:var(--ink)}
   form button{
-    flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:#fff;cursor:pointer;
+    flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--on-ink);cursor:pointer;
     display:grid;place-items:center
   }
-  form button:hover,form button:focus-visible{background:var(--bg);color:var(--ink);outline:2px solid var(--ink)}
+  form button:hover,form button:focus-visible{background:var(--hot);color:var(--on-hot);outline:2px solid var(--ink)}
   form svg{width:18px;height:18px;transform:scaleX(-1)}
+  .themes{display:flex;align-items:center;gap:8px;margin-top:18px;font-size:13px;font-weight:500}
+  .themes span{opacity:.75;margin-inline-end:2px}
+  .themes button{
+    width:28px;height:28px;border-radius:50%;padding:0;cursor:pointer;
+    border:2px solid var(--ink);
+    background:linear-gradient(135deg,var(--s1) 50%,var(--s2) 50%);
+    transition:transform .15s;
+  }
+  .themes button:hover{transform:scale(1.12)}
+  .themes button[aria-checked="true"]{outline:2px solid var(--ink);outline-offset:3px}
+  .themes button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
   @media (max-width:780px){
@@ -109,6 +133,7 @@
       <a href="mailto:Liavbateman@gmail.com">מייל</a>
       <a href="liav-bateman.vcf" download>שמירת איש קשר</a>
     </nav>
+    <div class="themes" id="themes" role="radiogroup" aria-label="ערכת צבע"><span>צבע:</span></div>
   </header>
 
   <section class="phone" aria-label="שיחה עם ליאב">
@@ -123,6 +148,35 @@
   </section>
 </div>
 <script>
+// ---- color themes ----
+const THEMES = {
+  orange:  {name:'כתום',   bg:'#ff5a36', ink:'#1a1a1a', 'on-ink':'#ffffff', hl:'#ffffff', paper:'#f4f1ec', card:'#ffffff', line:'#ddd6cc', link:'#ff7a5c', hot:'#ff5a36', 'on-hot':'#1a1a1a'},
+  electric:{name:'חשמלי',  bg:'#2b44ff', ink:'#ffffff', 'on-ink':'#10113a', hl:'#d9ff3f', paper:'#10113a', card:'#1d2063', line:'#2e3280', link:'#2b44ff', hot:'#d9ff3f', 'on-hot':'#10113a'},
+  night:   {name:'לילה',   bg:'#111111', ink:'#f4f1ec', 'on-ink':'#111111', hl:'#ff5a36', paper:'#1a1a1a', card:'#262626', line:'#333333', link:'#c8381a', hot:'#ff5a36', 'on-hot':'#111111'},
+  lime:    {name:'ליים',   bg:'#d9ff3f', ink:'#111111', 'on-ink':'#d9ff3f', hl:'#5a3dff', paper:'#f7fbe6', card:'#ffffff', line:'#dfe8b8', link:'#d9ff3f', hot:'#5a3dff', 'on-hot':'#ffffff'},
+  pink:    {name:'ורוד',   bg:'#ffc2d1', ink:'#4a0e22', 'on-ink':'#ffe8ee', hl:'#c2185b', paper:'#fff6f8', card:'#ffffff', line:'#f3d3dc', link:'#ffc2d1', hot:'#c2185b', 'on-hot':'#ffffff'},
+  sand:    {name:'חול',    bg:'#eadfc8', ink:'#2a2118', 'on-ink':'#f7f1e5', hl:'#b4532a', paper:'#faf6ee', card:'#ffffff', line:'#e3d8c3', link:'#f0a27c', hot:'#b4532a', 'on-hot':'#ffffff'},
+};
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const picker = document.getElementById('themes');
+function applyTheme(id, save){
+  const t = THEMES[id] || THEMES.orange;
+  for (const [k,v] of Object.entries(t)) if (k !== 'name') document.documentElement.style.setProperty('--'+k, v);
+  themeMeta.content = t.bg;
+  picker.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.t === id));
+  if (save) try { localStorage.setItem('theme', id); } catch {}
+}
+for (const [id,t] of Object.entries(THEMES)){
+  const b = document.createElement('button');
+  b.type='button'; b.dataset.t=id; b.setAttribute('role','radio'); b.setAttribute('aria-label', t.name); b.title = t.name;
+  b.style.setProperty('--s1', t.bg); b.style.setProperty('--s2', t.hl === '#ffffff' ? t.ink : t.hl);
+  b.onclick = () => applyTheme(id, true);
+  picker.appendChild(b);
+}
+let startTheme = new URLSearchParams(location.search).get('theme');
+if (!THEMES[startTheme]) { try { startTheme = localStorage.getItem('theme'); } catch {} }
+applyTheme(THEMES[startTheme] ? startTheme : 'orange');
+
 const WA = 'https://wa.me/000000000000';
 const log = document.getElementById('log'), replies = document.getElementById('replies');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
