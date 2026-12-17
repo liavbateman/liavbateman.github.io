@@ -184,6 +184,8 @@
   html.pixel .msg,html.pixel .cardsWrap,html.pixel .cmdmenu{animation-timing-function:steps(3)}
   html.pixel .big,html.pixel .av,html.pixel .who > div > span,html.pixel .two em,html.pixel .ptitle,html.pixel code{font-family:"Press Start 2P","Rubik",monospace;letter-spacing:0}
   html.pixel[lang=en] .big{font-size:clamp(30px,5.6vw,74px);line-height:1.12}
+  /* the pixel font draws "." in the middle of a full-width cell, which left a gap before it (wide in Hebrew): narrow the box around it */
+  html.pixel .big .ch.dot{display:inline-flex;justify-content:center;width:.45em}
   html.pixel .who > div > span{font-size:12px}
   html.pixel .two em,html.pixel .ptitle,html.pixel code{font-size:.72em}
   html.pixel .av{background:var(--pixicon) center/cover;color:transparent;border-radius:0}
