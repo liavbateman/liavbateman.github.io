@@ -389,6 +389,43 @@
   html[data-theme=yellowblack] body{
     background:repeating-linear-gradient(135deg,#0d0d0d 0 26px,#151515 26px 52px)
   }
+  /* toystory extras (html.toy = the toystory theme, outside the modes with their own look): drifting clouds,
+     a sheriff-star avatar, a cow-print band, gingham question buttons, a pull string, a boot with Liav's name, wings on send.
+     All drawn here: no characters, logo or art from the films. */
+  html.toy body{animation:drift 160s linear infinite}
+  html.toy.rush body{animation:rush .5s linear infinite}
+  @keyframes drift{to{background-position:340px 0}}
+  @keyframes rush{to{background-position:0 250px}}
+  html.toy .who{position:relative;z-index:3;padding-bottom:26px;overflow:visible}
+  html.toy .who::after{content:'';position:absolute;inset:auto 0 0 0;height:14px;background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='150'%20height='14'%3E%3Crect%20width='150'%20height='14'%20fill='%23fff'/%3E%3Cg%20fill='%231b1b1b'%3E%3Cpath%20d='M8%20-2c9%200%2015%203%2013%208s-9%209-15%206-7-14%202-14z'/%3E%3Cpath%20d='M38%206c5-3%2013-1%2012%204s-8%206-12%204-4-5%200-8z'/%3E%3Cpath%20d='M62%20-3c11-1%2019%204%2015%209s-14%206-17%201%20-6-9%202-10z'/%3E%3Cpath%20d='M95%207c6-2%2011%201%2010%205s-7%205-11%203-4-6%201-8z'/%3E%3Cpath%20d='M118%20-2c8%200%2013%204%2010%208s-10%205-13%202-5-10%203-10z'/%3E%3Cpath%20d='M140%208c4-1%208%201%207%204s-6%204-8%202-2-5%201-6z'/%3E%3C/g%3E%3C/svg%3E") 0 0/150px 14px}
+  html.toy .who .av{border-radius:0;width:46px;height:46px;margin:-3px 0;background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20104'%3E%3Cg%20fill='%23f4bd3a'%20stroke='%238a5a12'%20stroke-width='3'%20stroke-linejoin='round'%3E%3Cpolygon%20points='50.0,12.0%2062.0,31.2%2084.6,32.0%2074.0,52.0%2084.6,72.0%2062.0,72.8%2050.0,92.0%2038.0,72.8%2015.4,72.0%2026.0,52.0%2015.4,32.0%2038.0,31.2'/%3E%3Ccircle%20cx='50.0'%20cy='9.0'%20r='6.5'/%3E%3Ccircle%20cx='87.2'%20cy='30.5'%20r='6.5'/%3E%3Ccircle%20cx='87.2'%20cy='73.5'%20r='6.5'/%3E%3Ccircle%20cx='50.0'%20cy='95.0'%20r='6.5'/%3E%3Ccircle%20cx='12.8'%20cy='73.5'%20r='6.5'/%3E%3Ccircle%20cx='12.8'%20cy='30.5'%20r='6.5'/%3E%3C/g%3E%3Ccircle%20cx='50'%20cy='52'%20r='19'%20fill='%23ffd970'%20stroke='%238a5a12'%20stroke-width='2.5'/%3E%3C/svg%3E") center/contain no-repeat;color:#5a3412;font-size:12px;padding-top:2px}
+  html.toy .replies button:not(.hot):not(:hover):not(:focus-visible){background-color:#fff;background-image:linear-gradient(90deg,rgba(200,16,46,.12) 50%,transparent 0),linear-gradient(rgba(200,16,46,.12) 50%,transparent 0);background-size:10px 10px}
+  .pull,.boot{display:none}
+  html.toy .pull{display:block;position:absolute;top:100%;inset-inline-end:22px;width:30px;height:calc(30px + var(--pull,0px));
+    padding:0;border:0;background:none;cursor:grab;touch-action:none;transition:height .35s cubic-bezier(.3,1.8,.5,1)}
+  html.toy .pull.held{transition:none;cursor:grabbing}
+  .pull::before{content:'';position:absolute;top:-4px;bottom:16px;left:50%;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px var(--ink)}
+  .pull::after{content:'';position:absolute;bottom:0;left:50%;width:14px;height:14px;margin-left:-10px;border:3px solid var(--hl);border-radius:50%;background:var(--paper)}
+  html.toy .boot{display:block;position:fixed;bottom:18px;inset-inline-start:18px;z-index:2;width:150px;padding:0;border:0;background:none;cursor:pointer;
+    transform:rotate(-14deg);filter:drop-shadow(0 6px 8px rgba(0,0,0,.25));transition:transform .2s}
+  html.toy .boot:hover{transform:rotate(-8deg) scale(1.05)}
+  html.toy .boot.wig{animation:wig .5s}
+  @keyframes wig{25%{transform:rotate(-24deg)}50%{transform:rotate(-4deg)}75%{transform:rotate(-20deg)}}
+  .boot svg{display:block;width:100%;height:auto}
+  .voice{position:fixed;z-index:60;max-width:240px;padding:9px 13px;background:#fff;color:#13294b;border:3px solid #13294b;border-radius:16px;
+    font-weight:900;font-size:15px;line-height:1.3;box-shadow:4px 4px 0 #13294b;pointer-events:none;animation:pop .25s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes pop{from{transform:scale(.4);opacity:0}}
+  .wing{position:fixed;z-index:0;width:130px;pointer-events:none}
+  .wing > div{transform:scaleX(0)}
+  .wing.l > div{transform-origin:right center} .wing.r > div{transform-origin:left center}
+  .wing.l svg{transform:scaleX(-1)} .wing svg{display:block;width:100%;height:auto}
+  .wing .blink{animation:blink .4s steps(2) infinite}
+  @keyframes blink{50%{opacity:.2}}
+  @media (max-width:780px){
+    html.toy .boot{position:static;width:96px;margin-inline-start:auto;transform:rotate(-10deg)}
+    html.toy .boot:hover{transform:rotate(-6deg)}
+  }
+  @media (prefers-reduced-motion:reduce){html.toy body{animation:none} html.toy .boot.wig{animation:none}}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
   @media (max-width:780px){
@@ -453,12 +490,13 @@
       <a href="https://wa.me/000000000000" target="_blank" rel="noopener" class="contact" aria-haspopup="menu" data-t="contact"></a>
       <a href="https://www.linkedin.com/in/liav-bateman-903b6118a/" target="_blank" rel="noopener" data-t="li"></a>
       <a href="https://github.com/liavbateman" target="_blank" rel="noopener" data-t="gh"></a>
+      <button type="button" class="boot" id="boot"><svg viewBox='0 0 200 80' aria-hidden='true'><path d='M60 20C92 8 150 7 181 21c17 8 17 31 0 39-31 13-89 13-121 0-9-5-11-35 0-40z' fill='#c98a4b' stroke='#5a3412' stroke-width='3.5'/><path d='M64 27C94 17 148 16 176 28c10 5 10 20 0 25-28 11-82 11-112 0' fill='none' stroke='#5a3412' stroke-width='1.6' stroke-dasharray='4 4' opacity='.6'/><path d='M40 30h22v20H40z' fill='#a86c33' stroke='#5a3412' stroke-width='3'/><path d='M9 19q-3 21 0 42 18 7 35 0 3-21 0-42-17-7-35 0z' fill='#8c5526' stroke='#5a3412' stroke-width='3.5'/><g fill='#5a3412'><circle cx='16' cy='28' r='2'/><circle cx='37' cy='28' r='2'/><circle cx='16' cy='52' r='2'/><circle cx='37' cy='52' r='2'/></g><g fill='none' stroke='#13294b' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'><path d='M86 27q-1 13 1 26 7 0 13-1'/><path d='M109 28q1 12-1 25'/><path d='M118 53q4-13 10-26 6 12 10 26M121 44q7-1 14 0'/><path d='M146 27q4 13 10 26 5-13 11-26'/></g></svg></button>
     </nav>
     <div class="themes" id="themes" role="radiogroup"><span data-t="color"></span></div>
   </header>
 
   <section class="phone" id="phone">
-    <div class="who"><button type="button" class="back" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="av" aria-hidden="true">LB</div><div><span data-t="liav"></span><small><span class="dot" id="dot"></span><span id="status"></span></small></div></div>
+    <div class="who"><button type="button" class="back" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="av" aria-hidden="true">LB</div><div><span data-t="liav"></span><small><span class="dot" id="dot"></span><span id="status"></span></small></div><button type="button" class="pull" id="pull" data-tl="pullLabel"></button></div>
     <div class="log" id="log" role="log" aria-live="polite"></div>
     <div class="replies" id="replies"></div>
     <form id="ask">
@@ -532,6 +570,10 @@ const L = {
     xrayOff:'חזרנו לפני השטח ✨',
     gravityOn:'🍎 כוח המשיכה הופעל! אפשר לתפוס חלקים ולזרוק אותם. <code>/gravity</code> שוב, או הכפתור למעלה, מחזיר הכל.',
     gravityOff:'הכל חזר למקום ✨', gravBack:'⤴ להחזיר הכל למקום',
+    pullLabel:'משיכה בחוט', bootLabel:'המגף של ליאב',
+    toyLines:['יש נחש במגף שלי! 🐍', 'אל האינסוף ומעבר לו! 🚀', 'ידיים לשמיים! 🤠', 'יי־הא! 🐴', 'מישהו כתב את השם שלו על המגף שלי? 🥾', 'תמשכו שוב, יש לי עוד משפטים 🤠'],
+    toyBoot:'יש נחש במגף שלי! 🐍',
+    infinity:'אל האינסוף ומעבר לו! 🚀 וחזרנו בשלום.',
     konami:`<span class="en">↑↑↓↓←→←→BA</span>… אתם מכירים את הקוד 🕹️ הבונוס: סנייק. ${TOUCH ? 'מחליקים על הלוח כדי לפנות.' : 'החצים במקלדת מזיזים.'}`,
     snake:{score:'ניקוד', best:'שיא', start: TOUCH ? 'החליקו כדי להתחיל' : 'לחצו על חץ כדי להתחיל', over:'נפסלתם!', again:'עוד פעם', newBest:'שיא חדש! 🏆'},
     themes:{orange:'כתום', electric:'חשמלי', night:'לילה', lime:'ליים', pink:'ורוד', sand:'חול', bluewhite:'כחול-לבן', yellowblack:'צהוב-שחור', toystory:'צעצוע של סיפור'},
@@ -626,6 +668,10 @@ const L = {
     xrayOff:'Back to the surface ✨',
     gravityOn:'🍎 Gravity is on! Grab the pieces and throw them around. <code>/gravity</code> again, or the button up top, puts it all back.',
     gravityOff:'Everything is back in place ✨', gravBack:'⤴ Put it all back',
+    pullLabel:'Pull the string', bootLabel:"Liav's boot",
+    toyLines:["There's a snake in my boot! 🐍", 'To infinity and beyond! 🚀', 'Reach for the sky! 🤠', 'Yee-haw! 🐴', 'Somebody wrote their name on my boot? 🥾', 'Pull again, I have more lines 🤠'],
+    toyBoot:"There's a snake in my boot! 🐍",
+    infinity:'To infinity and beyond! 🚀 And back, safe and sound.',
     konami:`<span class="en">↑↑↓↓←→←→BA</span>… you know the code 🕹️ Your bonus: Snake. ${TOUCH ? 'Swipe on the board to turn.' : 'Use the arrow keys.'}`,
     snake:{score:'Score', best:'Best', start: TOUCH ? 'Swipe to start' : 'Press an arrow to start', over:'Game over!', again:'Play again', newBest:'New best! 🏆'},
     themes:{orange:'Orange', electric:'Electric', night:'Night', lime:'Lime', pink:'Pink', sand:'Sand', bluewhite:'Blue & White', yellowblack:'Yellow & Black', toystory:'Toy Story'},
@@ -735,6 +781,7 @@ function applyTheme(id, save){
   // the tab icon follows the theme too (favicon.svg is the orange one, for search results)
   document.querySelector('link[rel="icon"]').href = 'data:image/svg+xml,' + encodeURIComponent(iconSvg(t, id));
   document.documentElement.dataset.theme = THEMES[id] ? id : 'orange';   // for theme decorations in CSS
+  toyUpdate();
   document.documentElement.style.setProperty('--pixicon', `url("data:image/svg+xml,${encodeURIComponent(iconSvg(t, id))}")`);   // pixel mode avatar
   document.querySelectorAll('.themes button').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
   if (save){ store.set('theme', id); track('theme/' + id); }
@@ -802,7 +849,7 @@ function cards(list){
 async function say(lines, id){
   for (const l of lines){
     if (id !== run) return;
-    if (typeof l === 'function'){ l(); continue; }
+    if (typeof l === 'function'){ await l(); continue; }
     if (l.snake){ snakeGame(); continue; }
     if (lastTick){ lastTick.textContent = '✓✓'; lastTick.classList.add('read'); lastTick = null; }   // seen, now "typing"
     const t = document.createElement('div'); t.className = 'typing'; t.setAttribute('aria-hidden','true'); t.innerHTML = '<i></i><i></i><i></i>';
@@ -826,7 +873,7 @@ function offer(){
 }
 async function ask(text, item){
   if (busy) return; busy = true; replies.innerHTML = '';
-  const id = run;
+  const id = run; if (document.documentElement.classList.contains('toy')) wings(1300);
   lastTick = bubble(text.startsWith('/') ? `<span class="cmd">${esc(text)}</span>` : esc(text), 'me');
   await sleep(250); if (lastTick) lastTick.textContent = '✓✓';   // delivered
   await sleep(350);
@@ -963,6 +1010,11 @@ const CMDS = [
   {c:'gameboy', hidden:true, al:['גיימבוי','gb','גיים'], run: t => toggleMode(t, 'gameboy')},
   {c:'xray',    hidden:true, al:['רנטגן','x-ray','blueprint'], run: t => toggleMode(t, 'xray')},
   {c:'gravity', hidden:true, al:['כבידה','גרביטציה','משיכה'], run: t => toggleMode(t, 'gravity')},
+  {c:'infinity', hidden:true, al:['אינסוף','לאינסוף','beyond'], run: t => {
+      if (mode) setMode(null);
+      if (curTheme() !== 'toystory') themeWave('toystory', ...centerOf(document.getElementById('send')));
+      ask(t, {q:t, a:[() => liftoff(), T.infinity]});
+  }},
   {c:'snake',  hidden:true, al:['סנייק','נחש'], run: t => ask(t, {q:t, a:[T.konami, {snake:true}]})},
 ];
 const MODE_WORDS = {pixel:['pixelOn','pixelOff'], matrix:['matrixOn','matrixOff'], nineties:['ninetiesOn','ninetiesOff'], gameboy:['gameboyOn','gameboyOff'], xray:['xrayOn','xrayOff'], gravity:['gravityOn','gravityOff']};
@@ -1077,12 +1129,89 @@ function setMode(m){
   const change = () => {
     document.documentElement.classList.remove('pixel', 'matrix', 'nineties', 'gameboy', 'xray', 'gravity');
     if (m) document.documentElement.classList.add(m);
+    toyUpdate();
     m === 'matrix' ? rainStart() : rainStop();
     m === 'xray' ? xrayStart() : xrayStop();
   };
   if (prev === 'gravity') gravityStop();
   if (m === 'gravity' || prev === 'gravity'){ change(); if (m === 'gravity') gravityStart(); return; }   // gravity is motion, not a new look
   pixelWipe(change);
+}
+
+// ---- toystory extras: html.toy is the toystory theme outside the modes that bring their own look ----
+function toyUpdate(){
+  const h = document.documentElement;
+  h.classList.toggle('toy', h.dataset.theme === 'toystory' && !['matrix', 'nineties', 'gameboy', 'xray'].some(m => h.classList.contains(m)));
+}
+let actx = null;
+function zip(up){                                      // the pull string's sound: a short sweep, made on the spot
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(up ? 220 : 700, t); o.frequency.exponentialRampToValueAtTime(up ? 900 : 260, t + .16);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.15, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .22);
+  } catch {}
+}
+let voiceEl = null, voiceTimer = 0;
+function voice(text, near){                             // a comic speech bubble next to the toy that spoke
+  if (voiceEl) voiceEl.remove(); clearTimeout(voiceTimer);
+  const v = voiceEl = document.createElement('div'); v.className = 'voice'; v.setAttribute('role', 'status'); v.textContent = text;
+  document.body.appendChild(v);
+  const r = near.getBoundingClientRect(), w = v.offsetWidth, h = v.offsetHeight;
+  let x = r.left + r.width / 2 - w / 2, y = r.top - h - 12;
+  if (y < 8) y = r.bottom + 12;
+  v.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + 'px'; v.style.top = Math.min(innerHeight - h - 8, y) + 'px';
+  voiceTimer = setTimeout(() => { v.remove(); if (voiceEl === v) voiceEl = null; }, 2600);
+}
+let lastLine = -1;
+function toyLine(){
+  let i; do i = Math.floor(Math.random() * T.toyLines.length); while (i === lastLine && T.toyLines.length > 1);
+  lastLine = i; return T.toyLines[i];
+}
+(() => {
+  const pull = document.getElementById('pull');
+  let y0 = 0, dy = 0, held = false;
+  const release = () => {
+    if (!held) return; held = false; pull.classList.remove('held');
+    pull.style.setProperty('--pull', '0px'); zip(true);
+    setTimeout(() => voice(toyLine(), pull), 120); track('toy/pull');
+  };
+  pull.addEventListener('pointerdown', e => { held = true; y0 = e.clientY; dy = 0; pull.classList.add('held'); pull.setPointerCapture(e.pointerId); zip(false); });
+  pull.addEventListener('pointermove', e => { if (!held) return; dy = Math.max(0, Math.min(70, e.clientY - y0)); pull.style.setProperty('--pull', dy + 'px'); });
+  pull.addEventListener('pointerup', () => { if (held && dy < 8){ pull.style.setProperty('--pull', '34px'); setTimeout(release, 140); } else release(); });
+  pull.addEventListener('pointercancel', release);
+  pull.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); held = true; pull.style.setProperty('--pull', '34px'); setTimeout(release, 160); } });
+  const boot = document.getElementById('boot');
+  boot.addEventListener('click', () => {
+    boot.classList.remove('wig'); void boot.offsetWidth; boot.classList.add('wig');
+    voice(T.toyBoot, boot); track('toy/boot');
+  });
+})();
+const WING = `<svg viewBox='0 0 130 60' aria-hidden='true'><path d='M2 16L118 5q10-1 7 8L102 40Q60 47 2 46z' fill='#fff' stroke='var(--ink)' stroke-width='3' stroke-linejoin='round'/><path d='M8 27L112 18l-6 9L8 37z' fill='var(--hot)'/><circle cx='112' cy='12' r='4' fill='var(--hl)' class='blink'/></svg>`;
+function wings(ms){                                     // white wings unfold from behind the chat, then fold back
+  if (reduce || document.documentElement.classList.contains('chatfull')) return [];
+  const r = document.getElementById('phone').getBoundingClientRect(), out = [];
+  for (const side of ['l', 'r']){
+    const w = document.createElement('div'); w.className = 'wing ' + side; w.innerHTML = `<div>${WING}</div>`;
+    w.style.top = (r.top + r.height * .38) + 'px';
+    w.style.left = (side === 'l' ? r.left - 130 + 10 : r.right - 10) + 'px';
+    document.body.appendChild(w); out.push(w);
+    w.firstChild.animate([{transform:'scaleX(0)'}, {transform:'scaleX(1.08)', offset:.18}, {transform:'scaleX(1)', offset:.26}, {transform:'scaleX(1)', offset:.8}, {transform:'scaleX(0)'}],
+      {duration: ms, easing:'ease-out'}).onfinish = () => w.remove();
+  }
+  return out;
+}
+function liftoff(){                                     // /infinity: the chat takes off through the clouds and lands back
+  if (reduce) return;
+  const h = document.documentElement, ph = document.getElementById('phone'), ws = wings(2900);
+  const fly = [
+    {transform:'none'}, {transform:'translateY(14px)', offset:.14, easing:'ease-in'},
+    {transform:'translateY(-140vh)', offset:.42}, {transform:'translateY(-140vh)', offset:.58, easing:'cubic-bezier(.2,.8,.3,1)'},
+    {transform:'translateY(10px)', offset:.86}, {transform:'translateY(-6px)', offset:.93}, {transform:'none'}];
+  setTimeout(() => h.classList.add('rush'), 350); setTimeout(() => h.classList.remove('rush'), 1900);
+  ws.forEach(w => w.animate(fly, 2900));
+  return new Promise(res => ph.animate(fly, 2900).onfinish = res);
 }
 
 // ---- xray mode: a labeled box over each main part of the page, redrawn a few times a second ----
@@ -1510,6 +1639,7 @@ function setLang(l, save){
   const html = document.documentElement; html.lang = l; html.dir = T.dir;
   document.title = T.title; document.querySelector('meta[name="description"]').content = T.desc;
   document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = T[el.dataset.t]);
+  document.getElementById('pull').setAttribute('aria-label', T.pullLabel); document.getElementById('boot').setAttribute('aria-label', T.bootLabel);
   nameLetters();
   const lb = document.getElementById('lang'); lb.textContent = T.other; lb.setAttribute('aria-label', T.otherLabel);
   lb.lang = l === 'he' ? 'en' : 'he';
