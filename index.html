@@ -674,12 +674,41 @@ setInterval(() => T && status(), 30000);
 const menu = document.getElementById('mailmenu');
 let menuFrom = null;
 function closeMenu(){ if (!menu.hidden){ menu.hidden = true; if (menuFrom) menuFrom.focus(); menuFrom = null; } }
+// Gmail on a phone opens the Gmail app; if it isn't installed, the phone's default mail app (mailto).
+// A computer has no Gmail app, so there the link opens Gmail on the web.
+const OS = /Android/i.test(navigator.userAgent) ? 'android'
+         : /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'ios' : null;
+function openMail(){ location.href = 'mailto:' + MAIL; }
+function openGmailApp(){
+  if (OS === 'android'){
+    // Chrome opens the Gmail app by package. Without it, Chrome goes to the fallback, which may only be
+    // a web address: this page with #mail, a jump within the page that opens the default mail app.
+    const back = location.href.split('#')[0] + '#mail';
+    location.href = `intent:${MAIL}#Intent;scheme=mailto;package=com.google.android.gm;S.browser_fallback_url=${encodeURIComponent(back)};end`;
+    return;
+  }
+  // iPhone: try the Gmail app's own address. If the page is still showing a moment later, it isn't installed.
+  let left = false;
+  const gone = () => { if (document.hidden) left = true; };
+  document.addEventListener('visibilitychange', gone);
+  addEventListener('pagehide', () => left = true, {once:true});
+  location.href = 'googlegmail:///co?to=' + encodeURIComponent(MAIL);
+  setTimeout(() => { document.removeEventListener('visibilitychange', gone); if (!left && !document.hidden) openMail(); }, 1600);
+}
+function mailFallback(){
+  if (location.hash !== '#mail') return;
+  history.replaceState(null, '', location.pathname + location.search);
+  openMail();
+}
+addEventListener('hashchange', mailFallback);
+mailFallback();
+
 function openMenu(link){
   menuFrom = link;
   const enc = encodeURIComponent(MAIL);
   const withWA = link.classList.contains('contact');
   menu.innerHTML = (withWA ? `<a role="menuitem" href="${WA}" target="_blank" rel="noopener">${T.wa}</a><div class="sep"></div>` : '') + `<div class="addr">${withWA ? T.mailHead + ' · ' : ''}<span>${MAIL}</span></div>
-    <a role="menuitem" href="https://mail.google.com/mail/?view=cm&fs=1&to=${enc}" target="_blank" rel="noopener">Gmail</a>
+    <a role="menuitem" href="https://mail.google.com/mail/?view=cm&fs=1&to=${enc}" target="_blank" rel="noopener" id="gmail">Gmail</a>
     <a role="menuitem" href="https://outlook.live.com/mail/0/deeplink/compose?to=${enc}" target="_blank" rel="noopener">Outlook</a>
     <a role="menuitem" href="mailto:${MAIL}">${T.mailApp}</a>
     <button role="menuitem" type="button" id="mailcopy">${T.mailCopy}</button>`;
@@ -690,6 +719,7 @@ function openMenu(link){
   let y = r.bottom + 6 + scrollY;
   if (r.bottom + h + 12 > innerHeight) y = r.top - h - 6 + scrollY;   // no room below: open upward
   menu.style.left = x + 'px'; menu.style.top = y + 'px';
+  document.getElementById('gmail').onclick = e => { if (OS){ e.preventDefault(); closeMenu(); openGmailApp(); } };
   document.getElementById('mailcopy').onclick = async e => {
     const b = e.currentTarget;
     try { await navigator.clipboard.writeText(MAIL); }
