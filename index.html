@@ -1377,8 +1377,10 @@ function offer(){
     replies.appendChild(b);
   }
 }
+// on a phone the chat's newest messages sit below the screen's edge: anything that happens in the chat opens it full screen first
+const chatFront = () => { if (narrow.matches && !root.classList.contains('chatfull')) chatFull(true); };
 async function ask(text, item){
-  if (busy) return; busy = true; replies.innerHTML = '';
+  if (busy) return; if (!(item && item.tour)) chatFront(); busy = true; replies.innerHTML = '';
   const id = run; if (document.documentElement.classList.contains('toy')) wings(1300); if (mode === 'underwater') bubbleBurst();
   lastTick = bubble(text.startsWith('/') ? `<span class="cmd">${esc(text)}</span>` : esc(text), 'me');
   planeIn(lastTick && lastTick.closest('.msg'));
@@ -1863,6 +1865,7 @@ function xrayStop(){ clearInterval(xrTimer); xrLayer.innerHTML = ''; xrTip.style
 // On a phone, tilting it sideways tips the pile (Android at once; iPhone asks first).
 let grav = null;
 function gravityStart(){
+  if (root.classList.contains('chatfull')) document.getElementById('back').click();   // the pieces fall from the page, which the full-screen chat would hide
   const els = [...document.querySelectorAll('header .big .ch, header .two > div, header .tag, header .side-links a, header .themes > *, #trophy, #lang')]
     .filter(el => { const r = el.getBoundingClientRect(); return r.width && r.height; });
   const bodies = els.map(el => {
@@ -2047,6 +2050,7 @@ addEventListener('touchend', e => {
 // ---- Snake: a 16x16 board in the theme's colors, inside the chat ----
 let snake = null;
 function snakeGame(){
+  chatFront();
   if (snake) snake.stop();
   track('bonus/snake');
   const N = 16, wrap = document.createElement('div'); wrap.className = 'snake';
@@ -2720,7 +2724,7 @@ function planeIn(msg){
 // a doodle pad in the chat: draw, send it as a picture, Liav reacts; it never leaves the visitor's browser
 const drawBtn = document.getElementById('draw');
 function doodleOpen(){
-  if (busy) return;
+  if (busy) return; chatFront();
   if (replies.querySelector('.pad')){ offer(); drawBtn.setAttribute('aria-pressed', 'false'); return; }
   drawBtn.setAttribute('aria-pressed', 'true'); replies.innerHTML = '';
   const pad = document.createElement('div'); pad.className = 'pad';
@@ -2869,7 +2873,8 @@ setLang(first);
   if (reduce || (store.get('introSeen') && !params.has('intro'))){ el.remove(); return; }
   store.set('introSeen', '1');
   el.querySelectorAll('path').forEach(p => p.style.setProperty('--len', Math.ceil(p.getTotalLength()) + 1));
-  const done = () => { if (el.classList.contains('out')) return; el.classList.add('out'); nameAnim(bigName, 'intro'); setTimeout(() => el.remove(), 800); };
+  lockScroll(true); scrollTo(0, 0);                                 // the page holds still under the opening
+  const done = () => { if (el.classList.contains('out')) return; el.classList.add('out'); lockScroll(false); nameAnim(bigName, 'intro'); setTimeout(() => el.remove(), 800); };
   el.addEventListener('click', done);
   setTimeout(done, 2100);
 })();
