@@ -43,6 +43,7 @@
   .two{margin:22px 0 0;display:grid;gap:6px;font-size:clamp(16px,2vw,20px);font-weight:500}
   .two div{display:flex;gap:10px;align-items:baseline}
   .two b{font-weight:900;min-width:5.2em}
+  html[lang=en] .two b{min-width:6.6em}
   .two em{font-style:normal;direction:ltr;unicode-bidi:isolate;font-weight:700;background:var(--ink);color:var(--on-ink);padding:0 .35em;border-radius:4px}
   .tag{margin:18px 0 0;font-size:clamp(15px,1.7vw,18px);max-width:30ch;opacity:.85}
   .side-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
@@ -59,12 +60,24 @@
   }
   .who{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--ink);color:var(--on-ink)}
   .av{width:40px;height:40px;border-radius:50%;background:var(--hot);display:grid;place-items:center;font-weight:900;color:var(--on-hot);direction:ltr;flex:none}
-  .who small{display:block;opacity:.65;font-size:12px}
-  .who .dot{width:8px;height:8px;border-radius:50%;background:#3ddc84;display:inline-block;margin-inline-end:5px}
+  .who small{display:block;opacity:.7;font-size:12px}
+  .who .dot{width:8px;height:8px;border-radius:50%;background:#3ddc84;display:inline-block;margin-inline-end:5px;vertical-align:1px}
+  .who .dot.away{background:#9a9a9a}
   .log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
   .msg{max-width:84%;padding:10px 14px;border-radius:18px;line-height:1.45;font-size:15px;animation:pop .25s ease-out both;overflow-wrap:anywhere}
-  .them{align-self:flex-start;background:var(--ink);color:var(--on-ink);border-bottom-right-radius:4px}
-  .me{align-self:flex-end;background:var(--card);border:2px solid var(--ink);border-bottom-left-radius:4px}
+  .them{align-self:flex-start;background:var(--ink);color:var(--on-ink);border-end-start-radius:4px}
+  .me{align-self:flex-end;background:var(--card);border:2px solid var(--ink);border-end-end-radius:4px}
+  .meta{display:block;font-size:11px;opacity:.6;margin-top:3px;text-align:end;direction:ltr;unicode-bidi:isolate}
+  [dir=rtl] .meta{text-align:start}
+  .tick{margin-inline-start:4px;letter-spacing:-3px;transition:color .3s}
+  .tick.read{color:var(--hot);opacity:1;font-weight:700}
+  .me .meta{opacity:.75}
+  .top{display:flex;justify-content:flex-end;margin-bottom:14px}
+  .lang{
+    font:700 13px "Rubik",sans-serif;color:var(--ink);background:transparent;cursor:pointer;
+    border:2px solid var(--ink);border-radius:999px;padding:4px 12px;
+  }
+  .lang:hover,.lang:focus-visible{background:var(--ink);color:var(--on-ink);outline:none}
   .msg a{color:var(--link);font-weight:700}
   .me a{color:var(--ink)}
   .msg .en{direction:ltr;unicode-bidi:isolate}
@@ -92,7 +105,8 @@
     display:grid;place-items:center
   }
   form button:hover,form button:focus-visible{background:var(--hot);color:var(--on-hot);outline:2px solid var(--ink)}
-  form svg{width:18px;height:18px;transform:scaleX(-1)}
+  form svg{width:18px;height:18px}
+  [dir=rtl] form svg{transform:scaleX(-1)}
   .themes{display:flex;align-items:center;gap:8px;margin-top:18px;font-size:13px;font-weight:500}
   .themes span{opacity:.75;margin-inline-end:2px}
   .themes button{
@@ -120,133 +134,261 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 class="big">ליאב<span>בייטמן.</span></h1>
+    <div class="top"><button type="button" class="lang" id="lang"></button></div>
+    <h1 class="big" data-t="name"></h1>
     <div class="two">
-      <div><b>מצד אחד</b> איש מכירות.</div>
-      <div><b>מצד שני</b> <em>vibe coder</em>.</div>
-      <div><b>ובינתיים</b> סטודנט למדעי המדינה ויחסים בינלאומיים.</div>
+      <div><b data-t="side1"></b> <span data-t="sales"></span></div>
+      <div><b data-t="side2"></b> <em>vibe coder</em>.</div>
+      <div><b data-t="side3"></b> <span data-t="student"></span></div>
     </div>
-    <p class="tag">במקום לקרוא עליי, פשוט תשאלו.</p>
-    <nav class="side-links" aria-label="יצירת קשר">
-      <a href="https://wa.me/000000000000" target="_blank" rel="noopener">וואטסאפ</a>
-      <a href="tel:000000000000">חיוג</a>
-      <a href="mailto:Liavbateman@gmail.com">מייל</a>
-      <a href="liav-bateman.vcf" download>שמירת איש קשר</a>
+    <p class="tag" data-t="tag"></p>
+    <nav class="side-links" id="links">
+      <a href="https://wa.me/000000000000" target="_blank" rel="noopener" data-t="wa"></a>
+      <a href="tel:000000000000" data-t="call"></a>
+      <a href="mailto:Liavbateman@gmail.com" data-t="email"></a>
+      <a href="liav-bateman.vcf" download data-t="save"></a>
     </nav>
-    <div class="themes" id="themes" role="radiogroup" aria-label="ערכת צבע"><span>צבע:</span></div>
+    <div class="themes" id="themes" role="radiogroup"><span data-t="color"></span></div>
   </header>
 
-  <section class="phone" aria-label="שיחה עם ליאב">
-    <div class="who"><div class="av" aria-hidden="true">LB</div><div>ליאב בייטמן<small><span class="dot"></span>נס ציונה · מכירות × vibe coding</small></div></div>
+  <section class="phone" id="phone">
+    <div class="who"><div class="av" aria-hidden="true">LB</div><div><span data-t="liav"></span><small><span class="dot" id="dot"></span><span id="status"></span></small></div></div>
     <div class="log" id="log" role="log" aria-live="polite"></div>
     <div class="replies" id="replies"></div>
     <form id="ask">
-      <label class="sr" for="q">שאלה לליאב</label>
-      <input id="q" autocomplete="off" placeholder="או תכתבו שאלה משלכם…">
-      <button type="submit" aria-label="שליחה"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
+      <label class="sr" for="q" data-t="qlabel"></label>
+      <input id="q" autocomplete="off">
+      <button type="submit" id="send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
     </form>
   </section>
 </div>
 <script>
+const WA = 'https://wa.me/000000000000';
+const CONTACT = (l) => `<a href="${WA}" target="_blank" rel="noopener">${l.wa}</a> · <a href="tel:000000000000">000-000-0000</a> · <a href="mailto:Liavbateman@gmail.com">${l.email}</a>`;
+
+// ---- all the words, in both languages ----
+const L = {
+  he: {
+    dir:'rtl', other:'English', otherLabel:'Switch to English',
+    title:'ליאב בייטמן · פשוט תשאלו',
+    desc:'ליאב בייטמן: איש מכירות מצד אחד, vibe coder מצד שני, וסטודנט למדעי המדינה ויחסים בינלאומיים.',
+    name:'ליאב<span>בייטמן.</span>', liav:'ליאב בייטמן',
+    side1:'מצד אחד', sales:'איש מכירות.', side2:'מצד שני', side3:'ובינתיים', student:'סטודנט למדעי המדינה ויחסים בינלאומיים.',
+    tag:'במקום לקרוא עליי, פשוט תשאלו.',
+    wa:'וואטסאפ', call:'חיוג', email:'מייל', save:'שמירת איש קשר', color:'צבע:', links:'יצירת קשר', colors:'ערכת צבע',
+    chat:'שיחה עם ליאב', qlabel:'שאלה לליאב', ph:'או תכתבו שאלה משלכם…', send:'שליחה',
+    themes:{orange:'כתום', electric:'חשמלי', night:'לילה', lime:'ליים', pink:'ורוד', sand:'חול'},
+    online: t => `נס ציונה · זמין עכשיו · ${t}`,
+    away:   t => `נס ציונה · ${t} · עכשיו לילה בישראל`,
+    hello: h => h < 5 ? 'מה, עוד ערים? 🌙' : h < 12 ? 'בוקר טוב! ☀️' : h < 17 ? 'צהריים טובים!' : h < 22 ? 'ערב טוב!' : 'לילה טוב! 🌙',
+    me:'אני ליאב 👋',
+    nightNote:'עכשיו לילה אצלי, אבל הבועות פה עונות מיד 🙂',
+    intro:'בחרו שאלה למטה, תכתבו משהו משלכם, או תקפצו ישר ל"בוא נדבר".',
+    personal:/כמה|מחיר|עולה|גובה|תשלום|הצע|זמין|מתי/,
+    fallback: link => ['שאלה טובה. על זאת עדיף שאענה בעצמי, לא בבועה מוכנה מראש 🙂',
+                       `<a href="${link}" target="_blank" rel="noopener">שלחו לי אותה בוואטסאפ</a>, היא כבר מוקלדת שם.`],
+    Q: l => [
+      { q:'מה אתה עושה?', k:['עושה','עובד','תפקיד','מקצוע','מי אתה'], a:[
+        'כמה דברים במקביל.',
+        'מצד אחד מכירות: לידים, לקוחות עסקיים ושותפויות. כל הדרך מהשיחה הראשונה ועד הסגירה.',
+        'מצד שני אני <span class="en">vibe coder</span>: בונה מוצרים עם AI. מערכת CRM, פיצ׳רים למשחקים, אפליקציות.',
+        'ובינתיים אני גם סטודנט למדעי המדינה ויחסים בינלאומיים.'] },
+      { q:'מה זה vibe coder?', k:['vibe','וייב','ויב','קוד','מתכנת','פיתוח','בינה'], a:[
+        'אני מתאר מה אני רוצה לבנות, ה‑AI כותב את הקוד, ואני מכוון, בודק ומשפר עד שזה עובד בדיוק כמו שצריך.',
+        'ככה אני הופך רעיון למוצר עובד מהר, בלי לחכות לצוות פיתוח.'] },
+      { q:'מה בנית?', k:['בנית','פרויקטים','דוגמ','אפליקצי','משחק','btmn','אנטנה','שלט','טלוויזי','iptv'], a:[
+        'כמה דוגמאות:',
+        '📺 <a href="https://github.com/liavbateman/retro-antenna" target="_blank" rel="noopener">Retro Antenna</a>: נגן IPTV לטלוויזיית Android שכתבתי מאפס. מדריך שידורים, נגן מלא, ושליטה מהטלפון דרך QR.',
+        '🎛️ <a href="https://github.com/liavbateman/remotefix" target="_blank" rel="noopener">RemoteFix</a>: אפליקציה שמבטלת או ממפה מחדש כפתורים בשלט של הטלוויזיה. כולל את כפתור הנטפליקס, שהמערכת לא נותנת לגעת בו.',
+        '💪 <a href="/btmn/">BTMN</a>: אפליקציית אימונים.',
+        'ובעבודה: מערכת CRM ופיצ׳רים למשחקים. הכול ב‑<a href="https://github.com/liavbateman" target="_blank" rel="noopener">GitHub</a>.'] },
+      { q:'מה אתה לומד?', k:['לומד','סטודנט','תואר','אוניברסיט','מכללה','לימוד','מדעי המדינה','יחסים','בינלאומי','בין לאומי'], a:[
+        'מדעי המדינה ויחסים בינלאומיים.',
+        'זה מתחבר למכירות יותר ממה שנדמה: בשני המקרים צריך להבין אנשים, אינטרסים ואיך מגיעים להסכמה.'] },
+      { q:'איפה עבדת?', k:['עבדת','ניסיון','רקע','קורות','startupkid','חברה'], a:[
+        'היום ב‑Startupkid: מכירות, וגם חלק מצוות הפיתוח.',
+        'לפני זה: מסחר עצמאי במניות ובקריפטו, מכירות בתמי 4, וניהול אירועים ב‑Via Events.'] },
+      { q:'בוא נדבר', hot:true, k:['דבר','קשר','טלפון','מייל','וואטסאפ','פגישה','נדבר'], a:[
+        'בשמחה 🙂', CONTACT(l),
+        'ואם בא לכם לשמור אותי באנשי הקשר: <a href="liav-bateman.vcf" download>liav-bateman.vcf</a>'] },
+    ],
+  },
+  en: {
+    dir:'ltr', other:'עברית', otherLabel:'לעברית',
+    title:'Liav Bateman · Just ask',
+    desc:'Liav Bateman: a salesman on one side, a vibe coder on the other, and a Political Science & International Relations student.',
+    name:'Liav<span>Bateman.</span>', liav:'Liav Bateman',
+    side1:'On one side', sales:'a salesman.', side2:'On the other', side3:'Meanwhile', student:'a Political Science & International Relations student.',
+    tag:'Instead of reading about me, just ask.',
+    wa:'WhatsApp', call:'Call', email:'Email', save:'Save contact', color:'Color:', links:'Contact', colors:'Color theme',
+    chat:'Chat with Liav', qlabel:'A question for Liav', ph:'Or ask your own question…', send:'Send',
+    themes:{orange:'Orange', electric:'Electric', night:'Night', lime:'Lime', pink:'Pink', sand:'Sand'},
+    online: t => `Ness Ziona, Israel · around now · ${t}`,
+    away:   t => `Ness Ziona, Israel · ${t} · it's night here`,
+    hello: h => h < 5 ? 'Still up? 🌙' : h < 12 ? 'Good morning! ☀️' : h < 17 ? 'Good afternoon!' : h < 22 ? 'Good evening!' : 'Hey, night owl 🌙',
+    me:"I'm Liav 👋",
+    nightNote:"It's night in Israel right now, but these bubbles answer instantly 🙂",
+    intro:'Pick a question below, type your own, or jump straight to "Let\'s talk".',
+    personal:/how much|price|cost|rate|charge|quote|budget|available|when/,
+    fallback: link => ["Good question. That one I'd rather answer myself, not with a canned bubble 🙂",
+                       `<a href="${link}" target="_blank" rel="noopener">Send it to me on WhatsApp</a>, it's already typed in.`],
+    Q: l => [
+      { q:'What do you do?', k:['do you do','your job','work as','who are you','role'], a:[
+        'A few things at once.',
+        'On one side, sales: leads, business clients and partnerships, all the way from the first call to the close.',
+        "On the other, I'm a vibe coder: I build products with AI. A CRM, game features, apps.",
+        "And meanwhile I'm studying Political Science and International Relations."] },
+      { q:'What’s a vibe coder?', k:['vibe','code','coding','developer','programm',' ai','a.i'], a:[
+        'I describe what I want to build, the AI writes the code, and I steer, test and refine until it works exactly right.',
+        'That way I turn an idea into a working product fast, without waiting for a dev team.'] },
+      { q:'What have you built?', k:['built','build','project','example','app','game','btmn','portfolio','antenna','remote','iptv',' tv'], a:[
+        'A few examples:',
+        '📺 <a href="https://github.com/liavbateman/retro-antenna" target="_blank" rel="noopener">Retro Antenna</a>: an IPTV player for Android TV, written from scratch. TV guide, a full player, and phone control via a QR code.',
+        '🎛️ <a href="https://github.com/liavbateman/remotefix" target="_blank" rel="noopener">RemoteFix</a>: an app that blocks or remaps TV remote buttons, including the Netflix button the system won\'t let you touch.',
+        '💪 <a href="/btmn/">BTMN</a>: a workout app.',
+        'And at work: a CRM and game features. Everything is on <a href="https://github.com/liavbateman" target="_blank" rel="noopener">GitHub</a>.'] },
+      { q:'What do you study?', k:['study','student','degree','university','college','political','international'], a:[
+        'Political Science and International Relations.',
+        "It connects to sales more than you'd think: both are about understanding people, interests and how to reach agreement."] },
+      { q:'Where have you worked?', k:['worked','experience','background','resume','cv','startupkid','company'], a:[
+        'Today at Startupkid: sales, and part of the dev team.',
+        'Before that: independent stock and crypto trading, sales at Tami 4, and event management at Via Events.'] },
+      { q:'Let’s talk', hot:true, k:['talk','contact','phone','email','whatsapp','meet','call'], a:[
+        'Gladly 🙂', CONTACT(l),
+        'And to save me to your contacts: <a href="liav-bateman.vcf" download>liav-bateman.vcf</a>'] },
+    ],
+  },
+};
+
 // ---- color themes ----
 const THEMES = {
-  orange:  {name:'כתום',   bg:'#ff5a36', ink:'#1a1a1a', 'on-ink':'#ffffff', hl:'#ffffff', paper:'#f4f1ec', card:'#ffffff', line:'#ddd6cc', link:'#ff7a5c', hot:'#ff5a36', 'on-hot':'#1a1a1a'},
-  electric:{name:'חשמלי',  bg:'#2b44ff', ink:'#ffffff', 'on-ink':'#10113a', hl:'#d9ff3f', paper:'#10113a', card:'#1d2063', line:'#2e3280', link:'#2b44ff', hot:'#d9ff3f', 'on-hot':'#10113a'},
-  night:   {name:'לילה',   bg:'#111111', ink:'#f4f1ec', 'on-ink':'#111111', hl:'#ff5a36', paper:'#1a1a1a', card:'#262626', line:'#333333', link:'#c8381a', hot:'#ff5a36', 'on-hot':'#111111'},
-  lime:    {name:'ליים',   bg:'#d9ff3f', ink:'#111111', 'on-ink':'#d9ff3f', hl:'#5a3dff', paper:'#f7fbe6', card:'#ffffff', line:'#dfe8b8', link:'#d9ff3f', hot:'#5a3dff', 'on-hot':'#ffffff'},
-  pink:    {name:'ורוד',   bg:'#ffc2d1', ink:'#4a0e22', 'on-ink':'#ffe8ee', hl:'#c2185b', paper:'#fff6f8', card:'#ffffff', line:'#f3d3dc', link:'#ffc2d1', hot:'#c2185b', 'on-hot':'#ffffff'},
-  sand:    {name:'חול',    bg:'#eadfc8', ink:'#2a2118', 'on-ink':'#f7f1e5', hl:'#b4532a', paper:'#faf6ee', card:'#ffffff', line:'#e3d8c3', link:'#f0a27c', hot:'#b4532a', 'on-hot':'#ffffff'},
+  orange:  {bg:'#ff5a36', ink:'#1a1a1a', 'on-ink':'#ffffff', hl:'#ffffff', paper:'#f4f1ec', card:'#ffffff', line:'#ddd6cc', link:'#ff7a5c', hot:'#ff5a36', 'on-hot':'#1a1a1a'},
+  electric:{bg:'#2b44ff', ink:'#ffffff', 'on-ink':'#10113a', hl:'#d9ff3f', paper:'#10113a', card:'#1d2063', line:'#2e3280', link:'#2b44ff', hot:'#d9ff3f', 'on-hot':'#10113a'},
+  night:   {bg:'#111111', ink:'#f4f1ec', 'on-ink':'#111111', hl:'#ff5a36', paper:'#1a1a1a', card:'#262626', line:'#333333', link:'#c8381a', hot:'#ff5a36', 'on-hot':'#111111'},
+  lime:    {bg:'#d9ff3f', ink:'#111111', 'on-ink':'#d9ff3f', hl:'#5a3dff', paper:'#f7fbe6', card:'#ffffff', line:'#dfe8b8', link:'#d9ff3f', hot:'#5a3dff', 'on-hot':'#ffffff'},
+  pink:    {bg:'#ffc2d1', ink:'#4a0e22', 'on-ink':'#ffe8ee', hl:'#c2185b', paper:'#fff6f8', card:'#ffffff', line:'#f3d3dc', link:'#ffc2d1', hot:'#c2185b', 'on-hot':'#ffffff'},
+  sand:    {bg:'#eadfc8', ink:'#2a2118', 'on-ink':'#f7f1e5', hl:'#b4532a', paper:'#faf6ee', card:'#ffffff', line:'#e3d8c3', link:'#f0a27c', hot:'#b4532a', 'on-hot':'#ffffff'},
 };
-const themeMeta = document.querySelector('meta[name="theme-color"]');
+const store = { get:k => { try { return localStorage.getItem(k); } catch { return null; } },
+                set:(k,v) => { try { localStorage.setItem(k,v); } catch {} } };
+const params = new URLSearchParams(location.search);
 const picker = document.getElementById('themes');
 function applyTheme(id, save){
   const t = THEMES[id] || THEMES.orange;
-  for (const [k,v] of Object.entries(t)) if (k !== 'name') document.documentElement.style.setProperty('--'+k, v);
-  themeMeta.content = t.bg;
-  picker.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.t === id));
-  if (save) try { localStorage.setItem('theme', id); } catch {}
+  for (const [k,v] of Object.entries(t)) document.documentElement.style.setProperty('--'+k, v);
+  document.querySelector('meta[name="theme-color"]').content = t.bg;
+  picker.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
+  if (save) store.set('theme', id);
 }
 for (const [id,t] of Object.entries(THEMES)){
   const b = document.createElement('button');
-  b.type='button'; b.dataset.t=id; b.setAttribute('role','radio'); b.setAttribute('aria-label', t.name); b.title = t.name;
+  b.type='button'; b.dataset.theme=id; b.setAttribute('role','radio');
   b.style.setProperty('--s1', t.bg); b.style.setProperty('--s2', t.hl === '#ffffff' ? t.ink : t.hl);
   b.onclick = () => applyTheme(id, true);
   picker.appendChild(b);
 }
-let startTheme = new URLSearchParams(location.search).get('theme');
-if (!THEMES[startTheme]) { try { startTheme = localStorage.getItem('theme'); } catch {} }
-applyTheme(THEMES[startTheme] ? startTheme : 'orange');
+let theme = params.get('theme'); if (!THEMES[theme]) theme = store.get('theme');
+applyTheme(THEMES[theme] ? theme : 'orange');
 
-const WA = 'https://wa.me/000000000000';
+// ---- chat ----
 const log = document.getElementById('log'), replies = document.getElementById('replies');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let busy = false;
+const clock = (opts={}) => new Intl.DateTimeFormat('en-GB', {hour:'2-digit', minute:'2-digit', hour12:false, ...opts}).format(new Date());
+const israelHour = () => +new Intl.DateTimeFormat('en-GB', {hour:'2-digit', hour12:false, timeZone:'Asia/Jerusalem'}).format(new Date()) % 24;
+const nightInIsrael = () => { const h = israelHour(); return h >= 23 || h < 8; };
+let lang, T, Q, asked, busy = false, run = 0, lastTick = null;
 
-function bubble(html, who){ const d=document.createElement('div'); d.className='msg '+who; d.innerHTML=html; log.appendChild(d); log.scrollTop=log.scrollHeight; }
-async function say(lines){
+function bubble(html, who){
+  const d = document.createElement('div'); d.className = 'msg ' + who;
+  d.innerHTML = html + `<span class="meta">${clock()}${who === 'me' ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</span>`;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+  return d.querySelector('.tick');
+}
+async function say(lines, id){
   for (const l of lines){
-    const t=document.createElement('div'); t.className='typing'; t.setAttribute('aria-hidden','true'); t.innerHTML='<i></i><i></i><i></i>';
-    log.appendChild(t); log.scrollTop=log.scrollHeight;
-    await sleep(450 + Math.min(l.replace(/<[^>]+>/g,'').length*14, 1000)); t.remove(); bubble(l,'them');
+    if (id !== run) return;
+    if (lastTick){ lastTick.textContent = '✓✓'; lastTick.classList.add('read'); lastTick = null; }   // seen, now "typing"
+    const t = document.createElement('div'); t.className = 'typing'; t.setAttribute('aria-hidden','true'); t.innerHTML = '<i></i><i></i><i></i>';
+    log.appendChild(t); log.scrollTop = log.scrollHeight;
+    await sleep(450 + Math.min(l.replace(/<[^>]+>/g,'').length * 14, 1000)); t.remove();
+    if (id !== run) return;
+    bubble(l, 'them');
   }
 }
-
-const Q = [
-  { q:'מה אתה עושה?', k:['עושה','עובד','תפקיד','מקצוע','מי אתה'], a:[
-    'כמה דברים במקביל.',
-    'מצד אחד מכירות: לידים, לקוחות עסקיים ושותפויות. כל הדרך מהשיחה הראשונה ועד הסגירה.',
-    'מצד שני אני <span class="en">vibe coder</span>: בונה מוצרים עם AI. מערכת CRM, פיצ׳רים למשחקים, אפליקציות.',
-    'ובינתיים אני גם סטודנט למדעי המדינה ויחסים בינלאומיים.'] },
-  { q:'מה זה vibe coder?', k:['vibe','וייב','ויב','קוד','מתכנת','פיתוח','בינה'], a:[
-    'אני מתאר מה אני רוצה לבנות, ה‑AI כותב את הקוד, ואני מכוון, בודק ומשפר עד שזה עובד בדיוק כמו שצריך.',
-    'ככה אני הופך רעיון למוצר עובד מהר, בלי לחכות לצוות פיתוח.'] },
-  { q:'מה בנית?', k:['בנית','פרויקטים','דוגמ','אפליקצי','משחק','btmn'], a:[
-    'למשל <a href="/btmn/">BTMN</a>, אפליקציית אימונים שבניתי.',
-    'ובעבודה: מערכת CRM ופיצ׳רים למשחקים. עוד דברים יש ב‑<a href="https://github.com/liavbateman" target="_blank" rel="noopener">GitHub</a>.'] },
-  { q:'מה אתה לומד?', k:['לומד','סטודנט','תואר','אוניברסיט','מכללה','לימוד','מדעי המדינה','יחסים','בינלאומי','בין לאומי'], a:[
-    'מדעי המדינה ויחסים בינלאומיים.',
-    'זה מתחבר למכירות יותר ממה שנדמה: בשני המקרים צריך להבין אנשים, אינטרסים ואיך מגיעים להסכמה.'] },
-  { q:'איפה עבדת?', k:['עבדת','ניסיון','רקע','קורות','startupkid','חברה'], a:[
-    'היום ב‑Startupkid: מכירות, וגם חלק מצוות הפיתוח.',
-    'לפני זה: מסחר עצמאי במניות ובקריפטו, מכירות בתמי 4, וניהול אירועים ב‑Via Events.'] },
-  { q:'בוא נדבר', hot:true, k:['דבר','קשר','טלפון','מייל','וואטסאפ','פגישה','נדבר'], a:[
-    'בשמחה 🙂',
-    `<a href="${WA}" target="_blank" rel="noopener">וואטסאפ</a> · <a href="tel:000000000000">000-000-0000</a> · <a href="mailto:Liavbateman@gmail.com">מייל</a>`,
-    'ואם בא לכם לשמור אותי באנשי הקשר: <a href="liav-bateman.vcf" download>liav-bateman.vcf</a>'] },
-];
-const asked = new Set();
-
 function offer(){
-  replies.innerHTML='';
+  replies.innerHTML = '';
   for (const item of Q) if (!asked.has(item.q) || item.hot){
-    const b=document.createElement('button'); b.type='button'; b.textContent=item.q; if (item.hot) b.className='hot';
-    b.onclick=()=>ask(item.q, item);
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = item.q; if (item.hot) b.className = 'hot';
+    b.onclick = () => ask(item.q, item);
     replies.appendChild(b);
   }
 }
 async function ask(text, item){
-  if (busy) return; busy = true; replies.innerHTML='';
-  bubble(esc(text),'me'); await sleep(300);
-  if (item){ asked.add(item.q); await say(item.a); }
-  else {
-    const link = `${WA}?text=${encodeURIComponent(text)}`;
-    await say(['שאלה טובה. על זאת עדיף שאענה בעצמי, לא בבועה מוכנה מראש 🙂',
-               `<a href="${link}" target="_blank" rel="noopener">שלחו לי אותה בוואטסאפ</a>, היא כבר מוקלדת שם.`]);
-  }
-  busy = false; offer();
+  if (busy) return; busy = true; replies.innerHTML = '';
+  const id = run;
+  lastTick = bubble(esc(text), 'me');
+  await sleep(250); if (lastTick) lastTick.textContent = '✓✓';   // delivered
+  await sleep(350);
+  if (item){ asked.add(item.q); await say(item.a, id); }
+  else await say(T.fallback(`${WA}?text=${encodeURIComponent(text)}`), id);
+  if (id === run){ busy = false; offer(); }
 }
 document.getElementById('ask').addEventListener('submit', e => {
   e.preventDefault();
   const inp = document.getElementById('q'), text = inp.value.trim();
-  if (!text || busy) return; inp.value='';
+  if (!text || busy) return; inp.value = '';
   const low = text.toLowerCase();
   // price, availability and anything specific: better answered by Liav himself
-  const personal = /כמה|מחיר|עולה|גובה|תשלום|הצע|זמין|מתי/.test(low);
-  ask(text, personal ? null : Q.find(i => i.k.some(k => low.includes(k))));
+  ask(text, T.personal.test(low) ? null : Q.find(i => i.k.some(k => low.includes(k))));
 });
-(async()=>{ busy = true; await sleep(400); await say(['היי! אני ליאב 👋','בחרו שאלה למטה, תכתבו משהו משלכם, או תקפצו ישר ל"בוא נדבר".']); busy = false; offer(); })();
+
+function status(){
+  const night = nightInIsrael(), t = clock({timeZone:'Asia/Jerusalem'});
+  document.getElementById('status').textContent = night ? T.away(t) : T.online(t);
+  document.getElementById('dot').classList.toggle('away', night);
+}
+setInterval(() => T && status(), 30000);
+
+// ---- language ----
+function setLang(l, save){
+  lang = l; T = L[l]; Q = T.Q(T); asked = new Set(); run++; busy = false; lastTick = null;
+  const html = document.documentElement; html.lang = l; html.dir = T.dir;
+  document.title = T.title; document.querySelector('meta[name="description"]').content = T.desc;
+  document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = T[el.dataset.t]);
+  const lb = document.getElementById('lang'); lb.textContent = T.other; lb.setAttribute('aria-label', T.otherLabel);
+  lb.lang = l === 'he' ? 'en' : 'he';
+  document.getElementById('links').setAttribute('aria-label', T.links);
+  picker.setAttribute('aria-label', T.colors);
+  picker.querySelectorAll('button').forEach(b => { b.title = T.themes[b.dataset.theme]; b.setAttribute('aria-label', T.themes[b.dataset.theme]); });
+  document.getElementById('phone').setAttribute('aria-label', T.chat);
+  document.getElementById('q').placeholder = T.ph;
+  document.getElementById('send').setAttribute('aria-label', T.send);
+  status();
+  if (save) store.set('lang', l);
+  start();
+}
+document.getElementById('lang').onclick = () => setLang(lang === 'he' ? 'en' : 'he', true);
+
+async function start(){
+  const id = run; log.innerHTML = ''; replies.innerHTML = ''; busy = true;
+  await sleep(400);
+  const lines = [`${T.hello(new Date().getHours())} ${T.me}`];
+  if (nightInIsrael()) lines.push(T.nightNote);
+  lines.push(T.intro);
+  await say(lines, id);
+  if (id === run){ busy = false; offer(); }
+}
+
+let first = params.get('lang');
+if (!L[first]) first = store.get('lang');
+// Hebrew for anyone in Israel or with Hebrew in their browser; English for everyone else
+if (!L[first]) {
+  const inIsrael = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Jerusalem';
+  first = inIsrael || (navigator.languages || [navigator.language]).some(x => /^(he|iw)/i.test(x)) ? 'he' : 'en';
+}
+setLang(first);
 </script>
 </body>
 </html>
