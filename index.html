@@ -543,6 +543,40 @@
   .tourbar button{border:0;border-radius:999px;padding:5px 11px;background:#fff;color:#111;font:inherit;cursor:pointer}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+  /* ---- each section has its own colors, from the theme; the backdrop behind them fades from one to the next.
+     sectionColors() sets --ink/--on-ink/--hl on every section and --mbg on .more ---- */
+  .more > section{color:var(--ink)}
+  .more.tinted{background-color:var(--mbg,transparent);transition:background-color .9s cubic-bezier(.4,0,.2,1)}
+  .snav{transition:transform .55s cubic-bezier(.2,.8,.2,1),background-color .9s,color .9s}
+
+  /* ---- the opening: LB. draws itself, once per visitor ---- */
+  #intro{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;transition:opacity .7s ease,visibility .7s}
+  #intro svg{width:min(46vw,230px);overflow:visible;transition:transform .8s cubic-bezier(.6,0,.2,1)}
+  #intro path{fill:none;stroke:var(--ink);stroke-width:13;stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:var(--len,400);stroke-dashoffset:var(--len,400);animation:idraw .85s cubic-bezier(.6,0,.2,1) .15s forwards}
+  #intro path + path{animation-delay:.45s;animation-duration:1s}
+  #intro circle{fill:var(--hl);stroke:var(--ink);stroke-width:4;transform-box:fill-box;transform-origin:center;transform:scale(0);animation:ipop .5s cubic-bezier(.3,1.6,.5,1) 1.3s forwards}
+  #intro.out{opacity:0;visibility:hidden}
+  #intro.out svg{transform:scale(.55) translateY(-30px)}
+  @keyframes idraw{to{stroke-dashoffset:0}}
+  @keyframes ipop{60%{transform:scale(1.5)}to{transform:scale(1)}}
+
+  /* ---- on a computer: a round cursor that grows over what you can click (inverted, so it shows on any color) ---- */
+  html.cur,html.cur *{cursor:none !important}
+  html.cur :is(input,textarea){cursor:text !important}
+  html.cur .pad canvas{cursor:crosshair !important}
+  html.cur .gbody{cursor:grab !important}
+  #cdot,#cring{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;border-radius:50%;opacity:0;mix-blend-mode:difference;will-change:transform}
+  html.cur-on #cdot,html.cur-on #cring{opacity:1}
+  #cdot{width:8px;height:8px;margin:-4px 0 0 -4px;background:#fff;transition:opacity .3s,scale .25s}
+  #cring{width:38px;height:38px;margin:-19px 0 0 -19px;border:1.5px solid #fff;
+    transition:opacity .3s,width .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1),margin .3s cubic-bezier(.2,.8,.2,1),background-color .3s,border-color .3s}
+  #cring.hot{width:62px;height:62px;margin:-31px 0 0 -31px;background:#fff;border-color:transparent}
+  #cring.hot + #cdot,#cdot.hot{scale:0}
+  #cring.down{width:28px;height:28px;margin:-14px 0 0 -14px}
+  html.cur-text #cdot,html.cur-text #cring,html.chatfull #cdot,html.chatfull #cring{opacity:0}
+  html.cur .gbody:hover ~ #cring{opacity:0}
+
   /* ---- scrollbars in the theme's colors: the chat's thumb is the theme's accent (--hot), the page's is its ink.
      Chrome, Edge and Safari draw ::-webkit-scrollbar; Firefox only takes scrollbar-color (at the end). ---- */
   .log::-webkit-scrollbar,.cmdmenu::-webkit-scrollbar{width:12px}
@@ -792,6 +826,7 @@
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><svg viewBox="0 0 150 100"><path d="M14 10V90H54"/><path d="M74 90V10H96a19 19 0 0 1 0 38H74H99a21 21 0 0 1 0 42H74"/><circle cx="138" cy="84" r="9"/></svg></div>
 <nav class="snav" id="snav">
   <a href="#top" class="lb" data-t="navTop"></a>
   <a href="#s-what" class="n1" data-t="navWhat"></a><a href="#s-work" class="n2" data-t="navWork"></a><a href="#s-themes" class="n3" data-t="navThemes"></a><a href="#s-secrets" class="n4" data-t="navSecrets"></a>
@@ -1215,6 +1250,7 @@ function applyTheme(id, save){
   document.documentElement.style.setProperty('--pixicon', `url("data:image/svg+xml,${encodeURIComponent(iconSvg(t, id))}")`);   // pixel mode avatar
   document.querySelectorAll('.themes button').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
   document.querySelectorAll('#ring .tcard').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
+  if (sectionsReady) sectionColors();
   if (save){
     store.set('theme', id); track('theme/' + id);
     const seen = new Set((() => { try { return JSON.parse(store.get('seenThemes') || '[]'); } catch { return []; } })());
@@ -1584,7 +1620,7 @@ function setMode(m){
     m === 'ascii' ? asciiStart() : asciiStop();
     m === 'origami' ? origamiStart() : origamiStop();
     m === 'underwater' ? seaStart() : seaStop();
-    bentoMark();
+    bentoMark(); sectionColors();
   };
   if (prev === 'gravity') gravityStop();
   if (m === 'gravity' || prev === 'gravity'){ change(); if (m === 'gravity') gravityStart(); return; }   // gravity is motion, not a new look
@@ -2230,7 +2266,7 @@ let globeOn = false, globeSpin = 0;
 function globeRun(on){ if (on && !globeOn){ globeOn = true; requestAnimationFrame(globeDraw); } globeOn = on; }
 function globeDraw(now){
   if (!globeOn) return;
-  const W = globe.width, R = W * .42, cx = W / 2, cy = W / 2, cs = getComputedStyle(document.documentElement);
+  const W = globe.width, R = W * .42, cx = W / 2, cy = W / 2, cs = getComputedStyle(globe);
   const ink = cs.getPropertyValue('--ink').trim() || '#1a1a1a', hl = cs.getPropertyValue('--hl').trim() || '#fff';
   const a = (reduce ? 0 : now / 9000) + globeSpin * .35, ca = Math.cos(a), sa = Math.sin(a), tilt = -.35, ct = Math.cos(tilt), st = Math.sin(tilt);
   const proj = ([x, y, z]) => { const x1 = x * ca + z * sa, z1 = -x * sa + z * ca; const y1 = y * ct - z1 * st, z2 = y * st + z1 * ct; return [cx + x1 * R, cy - y1 * R, z2]; };
@@ -2326,7 +2362,94 @@ document.getElementById('bento').addEventListener('click', e => {
 document.getElementById('playBtn').onclick = () => { track('section/riddles'); chatAsk(x => x.game); };
 document.getElementById('tourBtn').onclick = () => { track('section/tour'); chatAsk(x => x.tour); };
 
-function sectionsBuild(){ wordsBuild(); whatBuild(); workBuild(); ringBuild(); bentoBuild(); scrollSoon(); }
+function sectionsBuild(){ wordsBuild(); whatBuild(); workBuild(); ringBuild(); bentoBuild(); sectionColors(); scrollSoon(); }
+
+// ---- each section in its own colors, taken from the theme, with enough contrast ----
+var sectionsReady = true;
+const rgbOf = c => { c = c.trim(); if (c.startsWith('rgb')) return c.match(/[\d.]+/g).slice(0, 3).map(Number);
+  c = c.replace('#', ''); if (c.length === 3) c = [...c].map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
+const lumOf = c => { const [r, g, b] = rgbOf(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const contrastOf = (a, b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+// the color from the list that stands out most on bg (and isn't the text color itself)
+const accentOn = (bg, list, not) => list.filter(c => c && c.toLowerCase() !== (not || '').toLowerCase()).sort((a, b) => contrastOf(b, bg) - contrastOf(a, bg))[0];
+let secPal = {};
+function sectionColors(){
+  const more = document.getElementById('more'); if (!more) return;
+  const secs = [...more.children];
+  if (mode){                                                       // the secret modes paint the whole page their own way
+    more.classList.remove('tinted'); secPal = {};
+    secs.forEach(s => ['--ink', '--on-ink', '--hl', '--line'].forEach(k => s.style.removeProperty(k)));
+    snav.style.removeProperty('--bg'); snav.style.removeProperty('--ink'); snav.style.removeProperty('--on-ink');
+    return;
+  }
+  const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue('--' + k).trim();
+  const t = {bg:v('bg'), ink:v('ink'), on:v('on-ink'), hl:v('hl'), paper:v('paper'), hot:v('hot'), onhot:v('on-hot'), link:v('link')};
+  secPal = {
+    's-stmt':    [t.ink,   t.on,    accentOn(t.ink, [t.hot, t.hl, t.bg, t.link], t.on)],
+    's-what':    [t.paper, t.ink,   accentOn(t.paper, [t.hl, t.hot, t.bg], t.ink)],
+    's-work':    [t.bg,    t.ink,   accentOn(t.bg, [t.hl, t.hot, t.link], t.ink)],
+    's-themes':  [t.ink,   t.on,    accentOn(t.ink, [t.hot, t.hl, t.bg], t.on)],
+    's-secrets': [t.paper, t.ink,   accentOn(t.paper, [t.hl, t.hot, t.bg], t.ink)],
+    's-end':     [t.hot,   t.onhot, t.onhot],
+  };
+  for (const s of secs){
+    const p = secPal[s.id]; if (!p) continue;
+    s.style.setProperty('--ink', p[1]); s.style.setProperty('--on-ink', p[0]); s.style.setProperty('--hl', p[2]);
+    s.style.setProperty('--line', `color-mix(in srgb, ${p[1]} 25%, transparent)`);
+  }
+  more.classList.add('tinted'); secCur = null; scrollSoon();
+}
+// which section fills the middle of the screen: the backdrop and the top bar take its colors
+let secCur = null;
+function sectionTint(){
+  if (!secPal['s-stmt']) return;
+  const mid = innerHeight / 2; let cur = null;
+  for (const s of document.getElementById('more').children){ const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid){ cur = s.id; break; } }
+  if (cur === secCur) return; secCur = cur;
+  const more = document.getElementById('more'), p = secPal[cur];
+  if (p){ more.style.setProperty('--mbg', p[0]); snav.style.setProperty('--bg', p[0]); snav.style.setProperty('--ink', p[1]); snav.style.setProperty('--on-ink', p[0]); }
+  else { more.style.setProperty('--mbg', 'transparent'); snav.style.removeProperty('--bg'); snav.style.removeProperty('--ink'); snav.style.removeProperty('--on-ink'); }
+}
+addEventListener('scroll', () => requestAnimationFrame(sectionTint), {passive:true});
+
+// ---- on a computer: buttons lean toward the pointer, and a round cursor that grows over what you can click ----
+if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce){
+  const MAG = '.pill, .side-links a, .snav a, #send, #draw, .lang, .replies button, .themes button, .cnav button';
+  const HOT = 'a, button, [role=button], label, summary, select, .big, .gbody';
+  const ring = document.createElement('div'), dot = document.createElement('div');
+  ring.id = 'cring'; dot.id = 'cdot'; ring.setAttribute('aria-hidden', 'true'); dot.setAttribute('aria-hidden', 'true');
+  document.body.append(ring, dot);
+  root.classList.add('cur');
+  let mx = -100, my = -100, rx = -100, ry = -100, magEl = null;
+  const pulled = new Map();                                          // element → its current offset, eased back when the pointer leaves
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    mx = e.clientX; my = e.clientY;
+    if (!root.classList.contains('cur-on')){ rx = mx; ry = my; root.classList.add('cur-on'); }
+    const t = e.target instanceof Element ? e.target : null;
+    magEl = t && t.closest(MAG);
+    if (magEl && !pulled.has(magEl)) pulled.set(magEl, {x:0, y:0});
+    const text = t && t.closest('input, textarea, [contenteditable=true]');
+    ring.classList.toggle('hot', !!(t && t.closest(HOT)) && !text); dot.classList.toggle('hot', ring.classList.contains('hot'));
+    root.classList.toggle('cur-text', !!text);
+  }, {passive:true});
+  document.documentElement.addEventListener('mouseleave', () => { root.classList.remove('cur-on'); magEl = null; });
+  addEventListener('pointerdown', () => ring.classList.add('down'));
+  addEventListener('pointerup', () => ring.classList.remove('down'));
+  (function loop(){
+    rx += (mx - rx) * .18; ry += (my - ry) * .18;
+    dot.style.transform = `translate3d(${mx}px,${my}px,0)`; ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+    for (const [el, o] of pulled){
+      let tx = 0, ty = 0;
+      if (el === magEl && el.isConnected){ const r = el.getBoundingClientRect(); tx = (mx - r.left - r.width / 2) * .28; ty = (my - r.top - r.height / 2) * .35; }
+      o.x += (tx - o.x) * .2; o.y += (ty - o.y) * .2;
+      if (el !== magEl && Math.abs(o.x) < .2 && Math.abs(o.y) < .2){ el.style.translate = ''; pulled.delete(el); }
+      else el.style.translate = `${o.x.toFixed(2)}px ${o.y.toFixed(2)}px`;
+    }
+    requestAnimationFrame(loop);
+  })();
+}
+
 
 // ---- small touches ----
 // hidden achievements: earned by what a visitor does, shown with the riddles and on the trophy
@@ -2528,6 +2651,16 @@ if (!L[first]) {
   first = inIsrael || (navigator.languages || [navigator.language]).some(x => /^(he|iw)/i.test(x)) ? 'he' : 'en';
 }
 setLang(first);
+// ---- the opening: LB. draws itself, once per visitor (?intro shows it again) ----
+(() => {
+  const el = document.getElementById('intro');
+  if (reduce || (store.get('introSeen') && !params.has('intro'))){ el.remove(); return; }
+  store.set('introSeen', '1');
+  el.querySelectorAll('path').forEach(p => p.style.setProperty('--len', Math.ceil(p.getTotalLength()) + 1));
+  const done = () => { if (el.classList.contains('out')) return; el.classList.add('out'); nameAnim(bigName, 'intro'); setTimeout(() => el.remove(), 800); };
+  el.addEventListener('click', done);
+  setTimeout(done, 2100);
+})();
 </script>
 </body>
 </html>
