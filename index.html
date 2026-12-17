@@ -294,6 +294,25 @@
     .tag{display:none}
     .phone{height:72dvh;min-height:460px}
   }
+  /* On a phone, typing opens the chat full screen, like a messaging app: the header at the top and the
+     input right above the keyboard. --vvh/--vvt follow the visible part of the screen (visualViewport). */
+  .back{display:none;flex:none;width:34px;height:34px;margin-inline-start:-8px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;place-items:center;padding:0}
+  .back svg{width:24px;height:24px}
+  [dir=rtl] .back svg{transform:scaleX(-1)}
+  .back:focus-visible{outline:2px solid currentColor}
+  html.chatfull,html.chatfull body{overflow:hidden;overscroll-behavior:none}
+  html.chatfull .phone{
+    position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);min-height:0;width:auto;margin:0;z-index:60;
+    border:0;border-radius:0;box-shadow:none;padding:0;animation:none
+  }
+  html.chatfull .who{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px}
+  html.chatfull .back{display:grid}
+  html.chatfull form{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  html.chatfull .replies{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:0;padding-bottom:6px}
+  html.chatfull .replies::-webkit-scrollbar{display:none}
+  html.chatfull .replies button{flex:none}
+  html.nineties.chatfull .who::after{display:none}
+  @media (max-width:780px){ input{font-size:16px} }   /* 16px stops iPhone from zooming in on the input */
   @media (prefers-reduced-motion:reduce){.msg,.typing i{animation:none}.log{scroll-behavior:auto}}
 </style>
 </head>
@@ -317,7 +336,7 @@
   </header>
 
   <section class="phone" id="phone">
-    <div class="who"><div class="av" aria-hidden="true">LB</div><div><span data-t="liav"></span><small><span class="dot" id="dot"></span><span id="status"></span></small></div></div>
+    <div class="who"><button type="button" class="back" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="av" aria-hidden="true">LB</div><div><span data-t="liav"></span><small><span class="dot" id="dot"></span><span id="status"></span></small></div></div>
     <div class="log" id="log" role="log" aria-live="polite"></div>
     <div class="replies" id="replies"></div>
     <form id="ask">
@@ -343,10 +362,10 @@ const L = {
     dir:'rtl', other:'English', otherLabel:'Switch to English',
     title:'ליאב בייטמן · פשוט תשאלו',
     desc:'ליאב בייטמן: איש מכירות מצד אחד, vibe coder מצד שני, וסטודנט למדעי המדינה ויחסים בינלאומיים.',
-    name:'ליאב<span>בייטמן.</span>', liav:'ליאב בייטמן',
+    name:'ליאב<span>בייטמן.</span>', liav:'ליאב בייטמן', back:'חזרה לאתר',
     side1:'מצד אחד', sales:'איש מכירות.', side2:'מצד שני', side3:'ובינתיים', student:'סטודנט למדעי המדינה ויחסים בינלאומיים.',
     tag:'במקום לקרוא עליי, פשוט תשאלו.',
-    wa:'וואטסאפ', email:'מייל', contact:'יצירת קשר', mailHead:'מייל', gh:'GitHub', li:'LinkedIn', projectsLabel:'פרויקטים', prev:'הקודם', next:'הבא', mailApp:'אפליקציית המייל', mailCopy:'העתקת הכתובת', copied:'הועתק ✓', save:'שמירת איש קשר', color:'צבע:', links:'יצירת קשר', colors:'ערכת צבע',
+    wa:'וואטסאפ', email:'מייל', contact:'יצירת קשר', mailHead:'מייל', gh:'GitHub', li:'LinkedIn', projectsLabel:'פרויקטים', prev:'הקודם', next:'הבא', mailApp:'אפליקציית המייל', mailCopy:'העתקת הכתובת', copied:'הועתק ✓', save:'שמירת איש קשר', color:'ערכת נושא:', links:'יצירת קשר', colors:'ערכת צבע',
     chat:'שיחה עם ליאב', qlabel:'שאלה לליאב', ph:'או תכתבו שאלה משלכם… (/ לפקודות)', send:'שליחה',
     cmdHint:'פקודות · ↑↓ לבחירה · Enter להרצה',
     cmd:{projects:'מה בניתי', cv:'איפה עבדתי', contact:'איך משיגים אותי', theme:'ערכת הצבע הבאה, או <code>/theme pink</code>', lang:'Switch to English', clear:'מתחילים את השיחה מחדש', help:'כל הפקודות'},
@@ -428,10 +447,10 @@ const L = {
     dir:'ltr', other:'עברית', otherLabel:'לעברית',
     title:'Liav Bateman · Just ask',
     desc:'Liav Bateman: a salesman on one side, a vibe coder on the other, and a Political Science & International Relations student.',
-    name:'Liav<span>Bateman.</span>', liav:'Liav Bateman',
+    name:'Liav<span>Bateman.</span>', liav:'Liav Bateman', back:'Back to the site',
     side1:'On one side', sales:'a salesman.', side2:'On the other', side3:'Meanwhile', student:'a Political Science & International Relations student.',
     tag:'Instead of reading about me, just ask.',
-    wa:'WhatsApp', email:'Email', contact:'Contact', mailHead:'Email', gh:'GitHub', li:'LinkedIn', projectsLabel:'Projects', prev:'Previous', next:'Next', mailApp:'Mail app', mailCopy:'Copy address', copied:'Copied ✓', save:'Save contact', color:'Color:', links:'Contact', colors:'Color theme',
+    wa:'WhatsApp', email:'Email', contact:'Contact', mailHead:'Email', gh:'GitHub', li:'LinkedIn', projectsLabel:'Projects', prev:'Previous', next:'Next', mailApp:'Mail app', mailCopy:'Copy address', copied:'Copied ✓', save:'Save contact', color:'Theme:', links:'Contact', colors:'Color theme',
     chat:'Chat with Liav', qlabel:'A question for Liav', ph:'Or ask your own question… (/ for commands)', send:'Send',
     cmdHint:'Commands · ↑↓ to choose · Enter to run',
     cmd:{projects:'What I built', cv:'Where I worked', contact:'How to reach me', theme:'Next color theme, or <code>/theme pink</code>', lang:'לעברית', clear:'Start the chat over', help:'All commands'},
@@ -782,6 +801,28 @@ function runCommand(text){
 }
 
 const qIn = document.getElementById('q'), cmdBox = document.getElementById('cmdmenu');
+
+// ---- full-screen chat on phones ----
+const narrow = matchMedia('(max-width:780px)'), root = document.documentElement;
+function fitChat(){
+  const v = window.visualViewport;
+  root.style.setProperty('--vvh', (v ? v.height : innerHeight) + 'px');
+  root.style.setProperty('--vvt', (v ? v.offsetTop : 0) + 'px');
+}
+function chatFull(on){
+  if (on === root.classList.contains('chatfull')) return;
+  root.classList.toggle('chatfull', on);
+  if (on){ fitChat(); requestAnimationFrame(() => log.scrollTop = log.scrollHeight); history.pushState({chat:1}, ''); }
+  else { qIn.blur(); if (history.state && history.state.chat) history.back(); document.getElementById('phone').scrollIntoView({block:'nearest'}); }
+}
+qIn.addEventListener('focus', () => { if (narrow.matches) chatFull(true); });
+document.getElementById('back').onclick = () => chatFull(false);
+addEventListener('popstate', () => { if (root.classList.contains('chatfull')){ root.classList.remove('chatfull'); qIn.blur(); } });   // the phone's back gesture
+narrow.addEventListener('change', e => { if (!e.matches) chatFull(false); });
+if (window.visualViewport){
+  const onVV = () => { if (!root.classList.contains('chatfull')) return; fitChat(); log.scrollTop = log.scrollHeight; };
+  visualViewport.addEventListener('resize', onVV); visualViewport.addEventListener('scroll', onVV);
+}
 let cmdList = [], cmdSel = 0;
 function closeCmds(){ cmdBox.hidden = true; qIn.setAttribute('aria-expanded', 'false'); qIn.removeAttribute('aria-activedescendant'); }
 function showCmds(){
@@ -1067,7 +1108,7 @@ function setLang(l, save){
   document.getElementById('phone').setAttribute('aria-label', T.chat);
   document.getElementById('q').placeholder = T.ph;
   document.getElementById('send').setAttribute('aria-label', T.send);
-  status(); updateTrophy();
+  status(); updateTrophy(); document.getElementById('back').setAttribute('aria-label', T.back);
   if (save) store.set('lang', l);
   start();
 }
