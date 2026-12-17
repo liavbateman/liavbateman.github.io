@@ -205,18 +205,6 @@
     background:repeating-linear-gradient(to bottom,rgba(0,0,0,.07) 0 1px,transparent 1px 3px)
   }
   .wipe{position:fixed;inset:0;z-index:70;pointer-events:none}
-  /* the guestbook wall: notes visitors left, pinned at slight angles */
-  .wall{flex:none;align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;max-height:330px;overflow:auto;
-    padding:8px 6px 12px;animation:pop .25s ease-out both;overscroll-behavior:contain}
-  .note{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:4px 14px 14px 14px;padding:9px 10px 8px;
-    transform:rotate(var(--r,0deg));box-shadow:3px 3px 0 var(--ink);font-size:13.5px;line-height:1.35;overflow-wrap:anywhere;align-self:start}
-  .note:nth-child(3n+2){background:var(--hot);color:var(--on-hot)}
-  .note .st{font-size:22px;display:block;line-height:1.1;margin-bottom:3px}
-  .note small{display:block;opacity:.7;font-size:11px;margin-top:6px}
-  .note.new{animation:pin .7s cubic-bezier(.3,1.6,.5,1) both}
-  @keyframes pin{from{transform:scale(.3) rotate(-20deg);opacity:0}}
-  .replies button.stk{font-size:18px;padding:3px 8px;line-height:1.2}
-  .replies button.stk[aria-pressed=true]{background:var(--ink);color:var(--on-ink);transform:scale(1.12)}
   /* the Konami bonus: Snake inside the chat */
   .snake{align-self:flex-start;width:min(100%,272px);background:var(--ink);color:var(--on-ink);border-radius:18px;border-end-start-radius:4px;padding:10px;animation:pop .25s ease-out both}
   .snake .sbar{display:flex;justify-content:space-between;font:700 12px ui-monospace,Consolas,monospace;margin:0 2px 8px;direction:ltr}
@@ -503,20 +491,11 @@ const L = {
     wa:'וואטסאפ', email:'מייל', contact:'יצירת קשר', mailHead:'מייל', gh:'GitHub', li:'LinkedIn', projectsLabel:'פרויקטים', prev:'הקודם', next:'הבא', mailApp:'אפליקציית המייל', mailCopy:'העתקת הכתובת', copied:'הועתק ✓', save:'שמירת איש קשר', color:'ערכת נושא:', links:'יצירת קשר', colors:'ערכת צבע',
     chat:'שיחה עם ליאב', qlabel:'שאלה לליאב', ph:'או תכתבו שאלה משלכם… (/ לפקודות)', send:'שליחה',
     cmdHint:'פקודות · ↑↓ לבחירה · Enter להרצה',
-    cmd:{projects:'מה בניתי', cv:'איפה עבדתי', contact:'איך משיגים אותי', theme:'ערכת הצבע הבאה, או <code>/theme pink</code>', lang:'Switch to English', clear:'מתחילים את השיחה מחדש', help:'כל הפקודות', guestbook:'ספר האורחים: הקיר של האתר'},
+    cmd:{projects:'מה בניתי', cv:'איפה עבדתי', contact:'איך משיגים אותי', theme:'ערכת הצבע הבאה, או <code>/theme pink</code>', lang:'Switch to English', clear:'מתחילים את השיחה מחדש', help:'כל הפקודות'},
     cmdTheme: n => `עברתי לערכה <b>${n}</b>. עוד פעם <code>/theme</code> לבאה.`,
     cmdContact: () => `הכי מהר: ${CONTACT(L.he)}.`,
     cmdHelp: list => `הפקודות שלי:<br>${list}<br>ויש גם שישה סודות. תשאלו "🎮 יש פה סודות?"`,
     gameQ:'🎮 יש פה סודות?',
-    gbQ:'📝 ספר האורחים',
-    gbIntro:'זה הקיר של האתר: מה שאנשים השאירו פה 👇',
-    gbEmpty:'הקיר עוד ריק. תהיו הראשונים! ✨',
-    gbAsk:'רוצים להשאיר משהו? בחרו מדבקה וכתבו הודעה קצרה בצ׳אט (עד 80 תווים). היא תופיע לכל מי שנכנס לאתר.',
-    gbName:'ואיך לחתום? כתבו שם, או בחרו "בלי שם".',
-    gbNoName:'בלי שם', gbCancel:'ביטול', gbBye:'אין בעיה. הקיר פה מתי שתרצו 📝', gbAnon:'אורח/ת',
-    gbDone:'נתלה על הקיר! תודה 🙏',
-    gbErr:{slow:'רגע, אפשר הודעה אחת בדקה 🙂', day:'זהו להיום: עד חמש הודעות ביום 🙂', link:'בלי קישורים על הקיר 🙂 נסו שוב:', number:'בלי מספרי טלפון על הקיר. נסו שוב:',
-           words:'בואו נשמור על הקיר נקי 🙂 נסו שוב:', long:'קצת ארוך: עד 80 תווים. נסו שוב:', empty:'נסו שוב:', net:'לא הצלחתי להגיע לקיר כרגע. נסו שוב עוד מעט.'},
     gameIntro: n => n ? `יש פה שישה סודות, וכבר מצאתם ${n}. כל סוד הופך את כל האתר: פותרים חידה, כותבים את התשובה בצ׳אט, והאתר משתנה.`
                       : 'יש פה שישה סודות 🤫 כל אחד הופך את כל האתר: פותרים חידה, כותבים את התשובה בצ׳אט, והאתר משתנה.',
     riddles:[
@@ -590,7 +569,6 @@ const L = {
       { q:'איפה עבדת?', k:['עבדת','ניסיון','רקע','קורות','startupkid','חברה'], a:[
         'היום ב‑Startupkid: מכירות, וגם חלק מצוות הפיתוח.',
         'לפני זה: מסחר עצמאי במניות ובקריפטו, מכירות בתמי 4, וניהול אירועים ב‑Via Events.'] },
-      { q:l.gbQ, guest:true, k:['ספר האורחים','ספר אורחים','קיר','להשאיר הודעה','guestbook'], a:[] },
       { q:l.gameQ, game:true, k:['סוד','משחק','חיד','איסטר','easter'], a:[] },
       { q:'בוא נדבר', hot:true, k:['דבר','קשר','טלפון','מייל','וואטסאפ','פגישה','נדבר'], a:[
         'בשמחה 🙂', CONTACT(l),
@@ -607,20 +585,11 @@ const L = {
     wa:'WhatsApp', email:'Email', contact:'Contact', mailHead:'Email', gh:'GitHub', li:'LinkedIn', projectsLabel:'Projects', prev:'Previous', next:'Next', mailApp:'Mail app', mailCopy:'Copy address', copied:'Copied ✓', save:'Save contact', color:'Theme:', links:'Contact', colors:'Color theme',
     chat:'Chat with Liav', qlabel:'A question for Liav', ph:'Or ask your own question… (/ for commands)', send:'Send',
     cmdHint:'Commands · ↑↓ to choose · Enter to run',
-    cmd:{projects:'What I built', cv:'Where I worked', contact:'How to reach me', theme:'Next color theme, or <code>/theme pink</code>', lang:'לעברית', clear:'Start the chat over', help:'All commands', guestbook:'The guestbook: the site’s wall'},
+    cmd:{projects:'What I built', cv:'Where I worked', contact:'How to reach me', theme:'Next color theme, or <code>/theme pink</code>', lang:'לעברית', clear:'Start the chat over', help:'All commands'},
     cmdTheme: n => `Switched to <b>${n}</b>. <code>/theme</code> again for the next one.`,
     cmdContact: () => `Fastest: ${CONTACT(L.en)}.`,
     cmdHelp: list => `My commands:<br>${list}<br>There are six secrets too. Ask "🎮 Any secrets here?"`,
     gameQ:'🎮 Any secrets here?',
-    gbQ:'📝 Guestbook',
-    gbIntro:'This is the wall: what people left here 👇',
-    gbEmpty:'The wall is still empty. Be the first! ✨',
-    gbAsk:'Want to leave something? Pick a sticker and type a short note in the chat (up to 80 characters). Everyone who visits will see it.',
-    gbName:'And how do you sign it? Type a name, or pick "No name".',
-    gbNoName:'No name', gbCancel:'Cancel', gbBye:'No problem. The wall is here whenever you want 📝', gbAnon:'Guest',
-    gbDone:"It's on the wall! Thanks 🙏",
-    gbErr:{slow:'One note a minute 🙂', day:"That's it for today: up to five notes a day 🙂", link:'No links on the wall 🙂 Try again:', number:'No phone numbers on the wall. Try again:',
-           words:"Let's keep the wall clean 🙂 Try again:", long:'A bit long: up to 80 characters. Try again:', empty:'Try again:', net:"I couldn't reach the wall right now. Try again in a bit."},
     gameIntro: n => n ? `There are six secrets here, and you've found ${n}. Each one transforms the whole site: solve a riddle, type the answer in the chat, and watch.`
                       : 'There are six secrets here 🤫 Each one transforms the whole site: solve a riddle, type the answer in the chat, and watch.',
     riddles:[
@@ -694,7 +663,6 @@ const L = {
       { q:'Where have you worked?', k:['worked','experience','background','resume','cv','startupkid','company'], a:[
         'Today at Startupkid: sales, and part of the dev team.',
         'Before that: independent stock and crypto trading, sales at Tami 4, and event management at Via Events.'] },
-      { q:l.gbQ, guest:true, k:['guestbook','guest book','the wall','leave a note'], a:[] },
       { q:l.gameQ, game:true, k:['secret','game','riddle','easter'], a:[] },
       { q:'Let’s talk', hot:true, k:['talk','contact','phone','email','whatsapp','meet','call'], a:[
         'Gladly 🙂', CONTACT(l),
@@ -795,56 +763,6 @@ function bubble(html, who){
 }
 const GH = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
 // A row of project cards, swiped on a phone or moved with the arrow buttons.
-// ---- the guestbook: a wall of short notes, kept by a small Cloudflare Worker (guestbook/ in this folder).
-// A note is public on purpose, so its text goes to that server, and only there (GoatCounter counts only that one was posted).
-const GB_API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://api.liavbateman.com';
-const STICKERS = ['👋','🔥','🚀','❤️','😂','🤝','👑','🎮','☕','✨','💾','🐍'];
-const guest = {step:0, sticker:'👋', text:''};                         // step 1: waiting for the note, 2: for the name
-async function gbFetch(path, opts){
-  try { const r = await fetch(GB_API + path, opts); return await r.json(); } catch { return {error:'net'}; }
-}
-async function guestOpen(){
-  track('guestbook/open');
-  const res = await gbFetch('/notes');
-  if (res.error) return [T.gbErr.net];
-  guest.step = 1; guest.text = '';
-  return res.notes.length ? [T.gbIntro, {wall:res.notes}, T.gbAsk] : [T.gbEmpty, T.gbAsk];
-}
-function wallBubble(notes, mark){
-  const w = document.createElement('div'); w.className = 'wall'; w.setAttribute('role', 'list');
-  const when = t => new Date(t).toLocaleDateString(lang === 'he' ? 'he-IL' : 'en-GB', {day:'numeric', month:'short'});
-  for (const n of notes){
-    const d = document.createElement('div'); d.className = 'note' + (n.id === mark ? ' new' : ''); d.setAttribute('role', 'listitem');
-    d.style.setProperty('--r', ((n.id * 37) % 7 - 3) * .8 + 'deg');      // a steady tilt per note
-    const st = document.createElement('span'); st.className = 'st'; st.textContent = n.sticker; st.setAttribute('aria-hidden', 'true');
-    const p = document.createElement('div'); p.textContent = n.text;
-    const by = document.createElement('small'); by.textContent = `${n.name || T.gbAnon} · ${when(n.created)}`;
-    d.append(st, p, by); w.appendChild(d);
-  }
-  log.appendChild(w); log.scrollTop = log.scrollHeight;
-}
-async function guestInput(text, noName){
-  if (busy) return;
-  if (guest.step === 1){
-    if ([...text].length > 80) return ask(text, {q:text, a:[T.gbErr.long]});
-    guest.text = text; guest.step = 2;
-    return ask(text, {q:text, a:[T.gbName]});
-  }
-  busy = true; replies.innerHTML = ''; const id = run;
-  lastTick = bubble(esc(text), 'me'); await sleep(250); if (lastTick) lastTick.textContent = '✓✓';
-  const res = await gbFetch('/notes', {method:'POST', headers:{'content-type':'application/json'},
-    body: JSON.stringify({name: noName ? '' : text.slice(0, 20), text: guest.text, sticker: guest.sticker})});
-  let lines;
-  if (res.note){
-    guest.step = 0; track('guestbook/post');
-    const wall = await gbFetch('/notes');
-    lines = [T.gbDone, {wall: wall.notes || [res.note], mark: res.note.id}];
-  } else if (['link','number','words','long','empty'].includes(res.error)){ guest.step = 1; lines = [T.gbErr[res.error]]; }
-  else { guest.step = 0; lines = [T.gbErr[res.error] || T.gbErr.net]; }
-  await say(lines, id);
-  if (id === run){ busy = false; offer(); }
-}
-
 function cards(list){
   const wrap = document.createElement('div'); wrap.className = 'cardsWrap';
   const row = document.createElement('div'); row.className = 'cards'; row.tabIndex = 0;
@@ -880,7 +798,6 @@ async function say(lines, id){
   for (const l of lines){
     if (id !== run) return;
     if (typeof l === 'function'){ l(); continue; }
-    if (l.wall){ await sleep(500); if (id === run) wallBubble(l.wall, l.mark); continue; }
     if (l.snake){ snakeGame(); continue; }
     if (lastTick){ lastTick.textContent = '✓✓'; lastTick.classList.add('read'); lastTick = null; }   // seen, now "typing"
     const t = document.createElement('div'); t.className = 'typing'; t.setAttribute('aria-hidden','true'); t.innerHTML = '<i></i><i></i><i></i>';
@@ -892,18 +809,6 @@ async function say(lines, id){
 }
 function offer(){
   replies.innerHTML = '';
-  if (guest.step){                                                     // leaving a note: stickers, or "no name"
-    if (guest.step === 1) for (const st of STICKERS){
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'stk'; b.textContent = st; b.setAttribute('aria-pressed', st === guest.sticker);
-      b.onclick = () => { guest.sticker = st; offer(); };
-      replies.appendChild(b);
-    }
-    if (guest.step === 2){ const b = document.createElement('button'); b.type = 'button'; b.className = 'hot'; b.textContent = T.gbNoName; b.onclick = () => guestInput(T.gbNoName, true); replies.appendChild(b); }
-    const c = document.createElement('button'); c.type = 'button'; c.textContent = T.gbCancel;
-    c.onclick = () => { guest.step = 0; ask(T.gbCancel, {q:T.gbCancel, a:[T.gbBye]}); };
-    replies.appendChild(c);
-    return;
-  }
   if (game.on) for (const [label, fn] of [[T.hintBtn, gameHint], [T.skipBtn, gameSkip], [T.exitBtn, gameExit]]){
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = fn;
     replies.appendChild(b);
@@ -921,7 +826,6 @@ async function ask(text, item){
   await sleep(250); if (lastTick) lastTick.textContent = '✓✓';   // delivered
   await sleep(350);
   if (item && item.game) await say(gameStart(), id);
-  else if (item && item.guest) await say(await guestOpen(), id);
   else if (item){ asked.add(item.q); await say(item.a, id); }
   else await say(T.fallback(`${WA}?text=${encodeURIComponent(text)}`), id);
   if (id === run){ busy = false; offer(); }
@@ -930,7 +834,6 @@ document.getElementById('ask').addEventListener('submit', e => {
   e.preventDefault();
   const inp = document.getElementById('q'), text = inp.value.trim();
   if (!text || busy) return; inp.value = ''; closeCmds();
-  if (guest.step && !text.startsWith('/')) return guestInput(text);
   if (game.on && (!text.startsWith('/') || isAnswer(text, game.cur))) return gameAnswer(text);
   if (text.startsWith('/')) return runCommand(text);
   const low = text.toLowerCase();
@@ -1055,7 +958,6 @@ const CMDS = [
   {c:'gameboy', hidden:true, al:['גיימבוי','gb','גיים'], run: t => toggleMode(t, 'gameboy')},
   {c:'xray',    hidden:true, al:['רנטגן','x-ray','blueprint'], run: t => toggleMode(t, 'xray')},
   {c:'gravity', hidden:true, al:['כבידה','גרביטציה','משיכה'], run: t => toggleMode(t, 'gravity')},
-  {c:'guestbook', al:['ספר','אורחים','קיר','wall'], run: t => ask(t, Q.find(i => i.guest))},
   {c:'snake',  hidden:true, al:['סנייק','נחש'], run: t => ask(t, {q:t, a:[T.konami, {snake:true}]})},
 ];
 const MODE_WORDS = {pixel:['pixelOn','pixelOff'], matrix:['matrixOn','matrixOff'], nineties:['ninetiesOn','ninetiesOff'], gameboy:['gameboyOn','gameboyOff'], xray:['xrayOn','xrayOff'], gravity:['gravityOn','gravityOff']};
@@ -1619,7 +1521,7 @@ function setLang(l, save){
 document.getElementById('lang').onclick = () => setLang(lang === 'he' ? 'en' : 'he', true);
 
 async function start(){
-  const id = run; log.innerHTML = ''; log.appendChild(profileCard()); replies.innerHTML = ''; busy = true; guest.step = 0;
+  const id = run; log.innerHTML = ''; log.appendChild(profileCard()); replies.innerHTML = ''; busy = true;
   await sleep(400);
   const lines = [`${T.hello(new Date().getHours())} ${T.me}`];
   if (nightInIsrael()) lines.push(T.nightNote);
