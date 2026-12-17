@@ -586,6 +586,8 @@ function track(name){
   const ev = {path: name, title: name, event: true};
   if (window.goatcounter && goatcounter.count) goatcounter.count(ev); else gcQueue.push(ev);
 }
+// count every visit as the one page it is: ?lang=, ?theme= and the like don't make separate pages
+window.goatcounter = {path: p => p.split('?')[0] || '/'};
 (() => {
   const sc = document.createElement('script'); sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
   sc.dataset.goatcounter = `https://${GC_CODE}.goatcounter.com/count`;
