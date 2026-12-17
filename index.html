@@ -41,10 +41,10 @@
   *{box-sizing:border-box}
   html,body{margin:0}
   body{
-    min-height:100dvh;background:var(--bg);color:var(--ink);font-family:"Rubik",system-ui,sans-serif;
+    min-height:100vh;min-height:100svh;background:var(--bg);color:var(--ink);font-family:"Rubik",system-ui,sans-serif;
     -webkit-font-smoothing:antialiased;
   }
-  .hero{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:clamp(14px,3vw,36px)}
+  .hero{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:clamp(14px,3vw,36px)}
   .wrap{width:min(100%,1060px);display:grid;grid-template-columns:1fr minmax(0,440px);gap:clamp(20px,5vw,64px);align-items:center}
 
   .big{font-weight:900;font-size:clamp(56px,10vw,132px);line-height:.85;letter-spacing:-.03em;margin:0}
@@ -613,7 +613,7 @@
   html.tilt .hero .wrap{perspective:1500px}
   html.tilt .hero .phone{transform-origin:50% 100%}
   .sc{position:relative}
-  .stick{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+  .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}   /* svh, not dvh: dvh changes as the iPhone toolbar moves, and the page jumped */
   .kick{display:block;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
   .shead{padding:0 clamp(20px,6vw,90px);max-width:1240px;margin:0 auto;width:100%}
   .shead h2{font-size:clamp(40px,6.6vw,92px);font-weight:900;letter-spacing:-.035em;margin:.08em 0 0;line-height:.95}
@@ -636,7 +636,8 @@
   .snav a.on{background:color-mix(in srgb,var(--ink) 11%,transparent)}
   .snav a.cta{background:var(--ink);color:var(--on-ink);margin-inline-start:4px}
   .snav .lb{width:34px;height:34px;padding:0;background:var(--pixicon) center/22px no-repeat}
-  html.chatfull .snav,html.gravity .snav{display:none}   /* in gravity the "put it all back" button takes its place */
+  html.chatfull .snav,html.gravity .snav{display:none}
+  html.chatfull .more{visibility:hidden}   /* in gravity the "put it all back" button takes its place */
 
   /* 1 · a statement whose words light up as you scroll */
   .stmt{height:230vh}
@@ -676,7 +677,7 @@
 
   /* 3 · projects slide sideways while you scroll down */
   .work .stick{display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,4vh,40px);padding-top:50px}
-  .wcard{max-width:calc((100dvh - 260px) * 1.05)}
+  .wcard{max-width:calc((100svh - 260px) * 1.05)}
   .track{display:flex;gap:clamp(16px,2vw,26px);padding:0 clamp(20px,6vw,90px);width:max-content;transform:translate3d(var(--tx,0px),0,0);will-change:transform}
   .wcard{width:min(78vw,500px);flex:none;border-radius:28px;overflow:hidden;background:var(--card);color:var(--ink);text-decoration:none;
     display:flex;flex-direction:column;box-shadow:0 30px 60px -32px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
@@ -2176,6 +2177,7 @@ const SC = [...document.querySelectorAll('.sc')], snav = document.getElementById
 let scrollQueued = false;
 function scrollTick(){
   scrollQueued = false;
+  if (root.classList.contains('chatfull')) return;   // the page is behind the chat: the keyboard's scrolling must not move anything
   heroAt();
   const vh = innerHeight;
   for (const sec of SC){
@@ -2208,7 +2210,8 @@ function heroAt(){
 }
 const scrollSoon = () => { if (!scrollQueued){ scrollQueued = true; requestAnimationFrame(scrollTick); } };
 addEventListener('scroll', scrollSoon, {passive:true});
-addEventListener('resize', () => { workSize(); scrollSoon(); });
+let lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastW || FINE){ lastW = innerWidth; workSize(); } scrollSoon(); });
 snav.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return;
   e.preventDefault();
@@ -2305,7 +2308,7 @@ let workDist = 0;
 function workSize(){
   const sec = document.getElementById('s-work'), tr = document.getElementById('track');
   workDist = Math.max(0, tr.scrollWidth - innerWidth);
-  sec.style.height = Math.round(innerHeight * 1.35 + workDist * 1.1) + 'px';
+  sec.style.height = Math.round(document.documentElement.clientHeight * 1.35 + workDist * 1.1) + 'px';
   scrollSoon();
 }
 function workAt(p){
@@ -2406,9 +2409,10 @@ function sectionColors(){
 }
 // which section fills the middle of the screen: the backdrop and the top bar take its colors
 let secCur = null;
-function sbRepaint(){ root.style.overflowY = 'hidden'; void root.offsetWidth; root.style.overflowY = ''; }
+const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+function sbRepaint(){ if (!FINE || root.classList.contains('chatfull')) return; root.style.overflowY = 'hidden'; void root.offsetWidth; root.style.overflowY = ''; }
 function sectionTint(){
-  if (!secPal['s-stmt']) return;
+  if (!secPal['s-stmt'] || root.classList.contains('chatfull')) return;
   const mid = innerHeight / 2; let cur = null;
   for (const s of document.getElementById('more').children){ const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid){ cur = s.id; break; } }
   if (cur === secCur) return; secCur = cur;
