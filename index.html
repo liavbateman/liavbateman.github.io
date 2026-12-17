@@ -124,7 +124,11 @@
   }
   .cnav button:hover,.cnav button:focus-visible{background:var(--ink);color:var(--on-ink);outline:none}
   .cnav button:disabled{opacity:.3;cursor:default;background:var(--card);color:var(--ink)}
-  .top{display:flex;justify-content:flex-end;margin-bottom:14px}
+  .top{display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px}
+  .trophy b{font-weight:700;direction:ltr;unicode-bidi:isolate}
+  .trophy.all{background:var(--ink);color:var(--on-ink)}
+  .trophy.won{animation:won .6s ease-out}
+  @keyframes won{30%{transform:scale(1.25) rotate(-6deg)}}
   .lang{
     font:700 13px "Rubik",sans-serif;color:var(--ink);background:transparent;cursor:pointer;
     border:2px solid var(--ink);border-radius:999px;padding:4px 12px;
@@ -179,6 +183,13 @@
     background:repeating-linear-gradient(to bottom,rgba(0,0,0,.07) 0 1px,transparent 1px 3px)
   }
   .wipe{position:fixed;inset:0;z-index:70;pointer-events:none}
+  /* the Konami bonus: Snake inside the chat */
+  .snake{align-self:flex-start;width:min(100%,272px);background:var(--ink);color:var(--on-ink);border-radius:18px;border-end-start-radius:4px;padding:10px;animation:pop .25s ease-out both}
+  .snake .sbar{display:flex;justify-content:space-between;font:700 12px ui-monospace,Consolas,monospace;margin:0 2px 8px;direction:ltr}
+  .snake canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;touch-action:none;border-radius:6px;outline:none}
+  .snake canvas:focus-visible{box-shadow:0 0 0 2px var(--on-ink)}
+  .snake button{margin-top:8px;font:700 13px "Rubik",sans-serif;background:var(--hot);color:var(--on-hot);border:0;border-radius:99px;padding:6px 14px;cursor:pointer}
+  .snake button[hidden]{display:none}
 
   /* matrix mode: green phosphor and code rain (the !important beats the theme's inline colors) */
   #rain{position:fixed;inset:0;z-index:0;pointer-events:none;display:none}
@@ -285,7 +296,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="top"><button type="button" class="lang" id="lang"></button></div>
+    <div class="top"><button type="button" class="lang trophy" id="trophy">🏆 <b>0/3</b></button><button type="button" class="lang" id="lang"></button></div>
     <h1 class="big" data-t="name"></h1>
     <div class="two">
       <div><b data-t="side1"></b> <span data-t="sales"></span></div>
@@ -318,6 +329,7 @@
 <canvas id="rain" aria-hidden="true"></canvas>
 <script>
 const WA = 'https://wa.me/000000000000';
+const TOUCH = matchMedia('(pointer: coarse)').matches;   // a phone or tablet: no arrow keys
 const MAIL = 'Liavbateman@gmail.com';
 const CONTACT = (l) => `<a href="${WA}" target="_blank" rel="noopener">${l.wa}</a> · <a href="mailto:${MAIL}" class="mail">${l.email}</a>`;
 
@@ -336,7 +348,24 @@ const L = {
     cmd:{projects:'מה בניתי', cv:'איפה עבדתי', contact:'איך משיגים אותי', theme:'ערכת הצבע הבאה, או <code>/theme pink</code>', lang:'Switch to English', clear:'מתחילים את השיחה מחדש', help:'כל הפקודות'},
     cmdTheme: n => `עברתי לערכה <b>${n}</b>. עוד פעם <code>/theme</code> לבאה.`,
     cmdContact: () => `הכי מהר: ${CONTACT(L.he)}.`,
-    cmdHelp: list => `הפקודות שלי:<br>${list}<br>ויש גם שלוש סודיות. רמזים: 🕹️ 🐇 💾`,
+    cmdHelp: list => `הפקודות שלי:<br>${list}<br>ויש גם שלושה סודות. תשאלו "🎮 יש פה סודות?"`,
+    gameQ:'🎮 יש פה סודות?',
+    gameIntro: n => n ? `יש פה שלושה סודות, וכבר מצאתם ${n}. כל סוד הופך את כל האתר: פותרים חידה, כותבים את התשובה בצ׳אט, והאתר משתנה.`
+                      : 'יש פה שלושה סודות 🤫 כל אחד הופך את כל האתר: פותרים חידה, כותבים את התשובה בצ׳אט, והאתר משתנה.',
+    riddles:[
+      {q:'🕹️ חידה: אני הנקודה הכי קטנה על המסך, ומאלפים כמוני בנויה כל תמונה. מי אני?', hint:'רמז: האייקון של האתר בנוי ממני. מתחיל ב‑פ׳.'},
+      {q:'🐇 חידה: גלולה אדומה או כחולה? איך קוראים לסרט?', hint:'רמז: ניאו, טריניטי, מורפיוס.'},
+      {q:'💾 חידה: באיזה עשור שמעו מודם חורק, החליפו דיסקטים וחיכו דקה שתיטען תמונה?', hint:'רמז: שנות ה‑__. תכתבו את המספר.'}],
+    modeName:{pixel:'מצב פיקסל', matrix:'מצב מטריקס', nineties:'מצב שנות ה‑90'},
+    gameRight: (name, cmd) => `✓ נכון! פתחתם את <b>${name}</b>. להדליק או לכבות: <code>/${cmd}</code>`,
+    gameNext: n => `🏆 ${n}/3. הבאה:`,
+    gameWrong: hint => `לא בדיוק 🙂 ${hint}`,
+    gameDone:`🏆 מצאתם את כל שלושת הסודות! ויש עוד בונוס אחד למי שהגיע עד לפה: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
+    gameAllDone:`כבר מצאתם את כל השלושה 🏆 להפעלה: <code>/pixel</code> <code>/matrix</code> <code>/90s</code>. והבונוס: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
+    gameLast:'זו החידה האחרונה שנשארה 🙂',
+    gameBye:'אין בעיה. החידות מחכות פה מתי שתרצו 🎮',
+    hintBtn:'💡 רמז', skipBtn:'⏭️ חידה אחרת', exitBtn:'יציאה מהמשחק',
+    trophyLabel: n => `סודות שנמצאו: ${n} מתוך 3`,
     cmdUnknown: c => `לא מכיר את <code>/${esc(c)}</code>. נסו <code>/help</code>.`,
     pixelOn:'🕹️ מצב פיקסל הופעל. <code>/pixel</code> שוב כדי לחזור.',
     pixelOff:'חזרנו לרזולוציה מלאה ✨',
@@ -344,7 +373,8 @@ const L = {
     matrixOff:'חזרתם למציאות 💊',
     ninetiesOn:'💾 ברוכים הבאים ל‑1995. המודם מתחבר… <code>/90s</code> שוב כדי לחזור.',
     ninetiesOff:'חזרנו להווה ✨',
-    konami:'↑↑↓↓←→←→BA… אתם מכירים את הקוד 🕹️ מצב פיקסל הופעל.',
+    konami:`<span class="en">↑↑↓↓←→←→BA</span>… אתם מכירים את הקוד 🕹️ הבונוס: סנייק. ${TOUCH ? 'מחליקים על הלוח כדי לפנות.' : 'החצים במקלדת מזיזים.'}`,
+    snake:{score:'ניקוד', best:'שיא', start: TOUCH ? 'החליקו כדי להתחיל' : 'לחצו על חץ כדי להתחיל', over:'נפסלתם!', again:'עוד פעם', newBest:'שיא חדש! 🏆'},
     themes:{orange:'כתום', electric:'חשמלי', night:'לילה', lime:'ליים', pink:'ורוד', sand:'חול', israel:'כחול-לבן', yellowblack:'צהוב-שחור'},
     online: t => `זמין עכשיו · ${t} אצלי`,
     away:   t => `${t} אצלי · עכשיו לילה`,
@@ -384,6 +414,7 @@ const L = {
       { q:'איפה עבדת?', k:['עבדת','ניסיון','רקע','קורות','startupkid','חברה'], a:[
         'היום ב‑Startupkid: מכירות, וגם חלק מצוות הפיתוח.',
         'לפני זה: מסחר עצמאי במניות ובקריפטו, מכירות בתמי 4, וניהול אירועים ב‑Via Events.'] },
+      { q:l.gameQ, game:true, k:['סוד','משחק','חיד','איסטר','easter'], a:[] },
       { q:'בוא נדבר', hot:true, k:['דבר','קשר','טלפון','מייל','וואטסאפ','פגישה','נדבר'], a:[
         'בשמחה 🙂', CONTACT(l),
         'ואם בא לכם לשמור אותי באנשי הקשר: <a href="liav-bateman.vcf" download>liav-bateman.vcf</a>'] },
@@ -402,7 +433,24 @@ const L = {
     cmd:{projects:'What I built', cv:'Where I worked', contact:'How to reach me', theme:'Next color theme, or <code>/theme pink</code>', lang:'לעברית', clear:'Start the chat over', help:'All commands'},
     cmdTheme: n => `Switched to <b>${n}</b>. <code>/theme</code> again for the next one.`,
     cmdContact: () => `Fastest: ${CONTACT(L.en)}.`,
-    cmdHelp: list => `My commands:<br>${list}<br>There are three secret ones too. Hints: 🕹️ 🐇 💾`,
+    cmdHelp: list => `My commands:<br>${list}<br>There are three secrets too. Ask "🎮 Any secrets here?"`,
+    gameQ:'🎮 Any secrets here?',
+    gameIntro: n => n ? `There are three secrets here, and you've found ${n}. Each one transforms the whole site: solve a riddle, type the answer in the chat, and watch.`
+                      : 'There are three secrets here 🤫 Each one transforms the whole site: solve a riddle, type the answer in the chat, and watch.',
+    riddles:[
+      {q:"🕹️ Riddle: I'm the smallest dot on a screen, and every picture is made of thousands of me. What am I?", hint:"Hint: this site's icon is made of me. Starts with p."},
+      {q:'🐇 Riddle: Red pill or blue pill? Name the movie.', hint:'Hint: Neo, Trinity, Morpheus.'},
+      {q:'💾 Riddle: Which decade had screeching dial-up modems, floppy disks, and a minute of waiting for one picture?', hint:'Hint: the __s. Type the number.'}],
+    modeName:{pixel:'pixel mode', matrix:'matrix mode', nineties:'90s mode'},
+    gameRight: (name, cmd) => `✓ Correct! You unlocked <b>${name}</b>. Turn it on or off: <code>/${cmd}</code>`,
+    gameNext: n => `🏆 ${n}/3. Next one:`,
+    gameWrong: hint => `Not quite 🙂 ${hint}`,
+    gameDone:`🏆 You found all three secrets! There's one more bonus for making it this far: ${TOUCH ? 'swipe <span class="en">↑↑↓↓←→←→</span> on the screen, then tap twice' : '<span class="en">↑↑↓↓←→←→BA</span> on your keyboard'} 🕹️`,
+    gameAllDone:`You already found all three 🏆 Turn them on with <code>/pixel</code> <code>/matrix</code> <code>/90s</code>. And the bonus: ${TOUCH ? 'swipe <span class="en">↑↑↓↓←→←→</span> on the screen, then tap twice' : '<span class="en">↑↑↓↓←→←→BA</span> on your keyboard'} 🕹️`,
+    gameLast:"That's the last one left 🙂",
+    gameBye:'No problem. The riddles will be here whenever you want 🎮',
+    hintBtn:'💡 Hint', skipBtn:'⏭️ Another riddle', exitBtn:'Quit the game',
+    trophyLabel: n => `Secrets found: ${n} of 3`,
     cmdUnknown: c => `I don't know <code>/${esc(c)}</code>. Try <code>/help</code>.`,
     pixelOn:'🕹️ Pixel mode on. <code>/pixel</code> again to go back.',
     pixelOff:'Back to full resolution ✨',
@@ -410,7 +458,8 @@ const L = {
     matrixOff:'Back to reality 💊',
     ninetiesOn:'💾 Welcome to 1995. Dialing up… <code>/90s</code> again to come back.',
     ninetiesOff:'Back to the present ✨',
-    konami:'↑↑↓↓←→←→BA… you know the code 🕹️ Pixel mode on.',
+    konami:`<span class="en">↑↑↓↓←→←→BA</span>… you know the code 🕹️ Your bonus: Snake. ${TOUCH ? 'Swipe on the board to turn.' : 'Use the arrow keys.'}`,
+    snake:{score:'Score', best:'Best', start: TOUCH ? 'Swipe to start' : 'Press an arrow to start', over:'Game over!', again:'Play again', newBest:'New best! 🏆'},
     themes:{orange:'Orange', electric:'Electric', night:'Night', lime:'Lime', pink:'Pink', sand:'Sand', israel:'Blue & White', yellowblack:'Yellow & Black'},
     online: t => `around now · ${t} in Israel`,
     away:   t => `${t} in Israel · it's night here`,
@@ -450,6 +499,7 @@ const L = {
       { q:'Where have you worked?', k:['worked','experience','background','resume','cv','startupkid','company'], a:[
         'Today at Startupkid: sales, and part of the dev team.',
         'Before that: independent stock and crypto trading, sales at Tami 4, and event management at Via Events.'] },
+      { q:l.gameQ, game:true, k:['secret','game','riddle','easter'], a:[] },
       { q:'Let’s talk', hot:true, k:['talk','contact','phone','email','whatsapp','meet','call'], a:[
         'Gladly 🙂', CONTACT(l),
         'And to save me to your contacts: <a href="liav-bateman.vcf" download>liav-bateman.vcf</a>'] },
@@ -564,6 +614,8 @@ function cards(list){
 async function say(lines, id){
   for (const l of lines){
     if (id !== run) return;
+    if (typeof l === 'function'){ l(); continue; }
+    if (l.snake){ snakeGame(); continue; }
     if (lastTick){ lastTick.textContent = '✓✓'; lastTick.classList.add('read'); lastTick = null; }   // seen, now "typing"
     const t = document.createElement('div'); t.className = 'typing'; t.setAttribute('aria-hidden','true'); t.innerHTML = '<i></i><i></i><i></i>';
     log.appendChild(t); log.scrollTop = log.scrollHeight;
@@ -574,7 +626,11 @@ async function say(lines, id){
 }
 function offer(){
   replies.innerHTML = '';
-  for (const item of Q) if (!asked.has(item.q) || item.hot){
+  if (game.on) for (const [label, fn] of [[T.hintBtn, gameHint], [T.skipBtn, gameSkip], [T.exitBtn, gameExit]]){
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = fn;
+    replies.appendChild(b);
+  }
+  for (const item of Q) if (game.on ? item.hot : (item.game ? found.size < 3 : !asked.has(item.q) || item.hot)){
     const b = document.createElement('button'); b.type = 'button'; b.textContent = item.q; if (item.hot) b.className = 'hot';
     b.onclick = () => ask(item.q, item);
     replies.appendChild(b);
@@ -586,7 +642,8 @@ async function ask(text, item){
   lastTick = bubble(text.startsWith('/') ? `<span class="cmd">${esc(text)}</span>` : esc(text), 'me');
   await sleep(250); if (lastTick) lastTick.textContent = '✓✓';   // delivered
   await sleep(350);
-  if (item){ asked.add(item.q); await say(item.a, id); }
+  if (item && item.game) await say(gameStart(), id);
+  else if (item){ asked.add(item.q); await say(item.a, id); }
   else await say(T.fallback(`${WA}?text=${encodeURIComponent(text)}`), id);
   if (id === run){ busy = false; offer(); }
 }
@@ -594,6 +651,7 @@ document.getElementById('ask').addEventListener('submit', e => {
   e.preventDefault();
   const inp = document.getElementById('q'), text = inp.value.trim();
   if (!text || busy) return; inp.value = ''; closeCmds();
+  if (game.on && (!text.startsWith('/') || isAnswer(text, game.cur))) return gameAnswer(text);
   if (text.startsWith('/')) return runCommand(text);
   const low = text.toLowerCase();
   // price, availability and anything specific: better answered by Liav himself
@@ -672,11 +730,13 @@ const CMDS = [
   {c:'pixel',  hidden:true, al:['פיקסל','8bit'], run: t => toggleMode(t, 'pixel')},
   {c:'matrix', hidden:true, al:['מטריקס','neo'], run: t => toggleMode(t, 'matrix')},
   {c:'90s',    hidden:true, al:['ניינטיז','95','win95','retro','רטרו'], run: t => toggleMode(t, 'nineties')},
+  {c:'snake',  hidden:true, al:['סנייק','נחש'], run: t => ask(t, {q:t, a:[T.konami, {snake:true}]})},
 ];
 const MODE_WORDS = {pixel:['pixelOn','pixelOff'], matrix:['matrixOn','matrixOff'], nineties:['ninetiesOn','ninetiesOff']};
 function toggleMode(t, m){
   const on = mode !== m;
   setMode(on ? m : null);
+  if (on) markFound(m);
   ask(t, {q:t, a:[T[MODE_WORDS[m][on ? 0 : 1]]]});
 }
 function runCommand(text){
@@ -786,22 +846,181 @@ function rainStart(){
 function rainStop(){ rainOn = false; rainG.clearRect(0, 0, rainC.width, rainC.height); }
 addEventListener('resize', () => { if (mode === 'matrix'){ rainSize(); if (reduce) rainStart(); } });
 // the Konami code anywhere on the page (not while typing in the chat)
-const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+// Konami code: ↑↑↓↓←→←→BA opens the bonus Snake game. Keys are matched by the physical key (e.code),
+// so B and A work on a Hebrew keyboard too (there they type נ and ש). Also works in the empty chat box.
+// On a phone: swipe up, up, down, down, left, right, left, right, then tap twice.
+const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];
 let kPos = 0;
-addEventListener('keydown', e => {
-  if (e.target === qIn) return;
-  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+function konamiStep(key){
   kPos = key === KONAMI[kPos] ? kPos + 1 : (key === KONAMI[0] ? 1 : 0);
-  if (kPos === KONAMI.length){
-    kPos = 0;
-    if (mode !== 'pixel'){ setMode('pixel'); if (!busy){ busy = true; const id = run; say([T.konami], id).then(() => { if (id === run){ busy = false; offer(); } }); } }
-    else setMode(null);
-  }
+  if (kPos < KONAMI.length) return false;
+  kPos = 0;
+  if (busy){ snakeGame(); return true; }
+  busy = true; replies.innerHTML = ''; const id = run;
+  say([T.konami, {snake:true}], id).then(() => { if (id === run){ busy = false; offer(); } });
+  return true;
+}
+addEventListener('keydown', e => {
+  if (snake && snake.alive && /^Arrow/.test(e.key)) return;          // the game is using the arrows
+  if (e.target === qIn && qIn.value.trim() && kPos < 8){ kPos = 0; return; }    // someone typing a message
+  const key = /^Arrow/.test(e.key) ? e.key : e.code;
+  const done = konamiStep(key);
+  if ((kPos > 8 || done) && e.target === qIn) e.preventDefault();      // don't type the B and A into the chat box
 });
+let touch0 = null;
+addEventListener('touchstart', e => { if (e.touches.length === 1 && !e.target.closest('.snake')) touch0 = {x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()}; }, {passive:true});
+addEventListener('touchend', e => {
+  if (!touch0) return;
+  const t = e.changedTouches[0], dx = t.clientX - touch0.x, dy = t.clientY - touch0.y, quick = Date.now() - touch0.t < 350;
+  touch0 = null;
+  if (Math.hypot(dx, dy) < 12 && quick) return konamiStep(kPos === 8 ? 'KeyB' : kPos === 9 ? 'KeyA' : 'tap');
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return;
+  konamiStep(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : (dy > 0 ? 'ArrowDown' : 'ArrowUp'));
+}, {passive:true});
+
+// ---- Snake: a 16x16 board in the theme's colors, inside the chat ----
+let snake = null;
+function snakeGame(){
+  if (snake) snake.stop();
+  const N = 16, wrap = document.createElement('div'); wrap.className = 'snake';
+  wrap.innerHTML = `<div class="sbar"><span></span><span></span></div><canvas width="256" height="256" tabindex="0" role="img"></canvas><button type="button" hidden></button>`;
+  log.appendChild(wrap); log.scrollTop = log.scrollHeight;
+  const [scoreEl, bestEl] = wrap.querySelectorAll('.sbar span'), cv = wrap.querySelector('canvas'), g = cv.getContext('2d'), again = wrap.querySelector('button');
+  cv.setAttribute('aria-label', 'Snake');
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  let body, dir, queue, food, score, timer, started;
+  const best = () => +(store.get('snakeBest') || 0);
+  const bar = () => { scoreEl.textContent = `${T.snake.score} ${score}`; bestEl.textContent = `${T.snake.best} ${best()}`; };
+  const place = () => { do food = [Math.floor(Math.random()*N), Math.floor(Math.random()*N)]; while (body.some(c => c[0] === food[0] && c[1] === food[1])); };
+  function draw(msg){
+    const s = 256 / N, ink = css('--on-ink');
+    g.fillStyle = css('--ink'); g.fillRect(0, 0, 256, 256);
+    g.fillStyle = 'rgba(127,127,127,.12)';                                   // a faint grid
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) if ((x + y) % 2) g.fillRect(x*s, y*s, s, s);
+    g.fillStyle = css('--hot'); g.fillRect(food[0]*s + 2, food[1]*s + 2, s - 4, s - 4);
+    body.forEach((c, i) => { g.fillStyle = ink; g.globalAlpha = i ? .85 : 1; g.fillRect(c[0]*s + 1, c[1]*s + 1, s - 2, s - 2); });
+    g.globalAlpha = 1;
+    if (msg){
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 96, 256, 64);
+      g.fillStyle = '#fff'; g.font = '700 16px Rubik,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(msg, 128, 128);
+    }
+  }
+  function reset(){
+    body = [[7,8],[6,8],[5,8]]; dir = [1,0]; queue = []; score = 0; started = false; place(); bar(); again.hidden = true;
+    snake.alive = true; draw(T.snake.start);
+  }
+  function tick(){
+    if (!wrap.isConnected) return snake.stop();
+    if (queue.length) dir = queue.shift();                              // one queued turn per step
+    const h = [body[0][0] + dir[0], body[0][1] + dir[1]];
+    if (h[0] < 0 || h[1] < 0 || h[0] >= N || h[1] >= N || body.some(c => c[0] === h[0] && c[1] === h[1])) return over();
+    body.unshift(h);
+    if (h[0] === food[0] && h[1] === food[1]){ score++; bar(); place(); } else body.pop();
+    draw();
+    timer = setTimeout(tick, Math.max(65, 135 - score * 4));
+  }
+  function over(){
+    snake.alive = false;
+    const nb = score > best(); if (nb) store.set('snakeBest', score);
+    bar(); draw(nb ? T.snake.newBest : `${T.snake.over} ${score}`);
+    again.textContent = T.snake.again; again.hidden = false;
+  }
+  // Quick turns (up then left within one step) are queued, so none is lost and each lands on its own step.
+  function turn(d){
+    if (!snake.alive) return;
+    const last = queue.length ? queue[queue.length - 1] : dir;
+    if (d[0] === last[0] && d[1] === last[1]) return;                       // already heading there
+    if (d[0] === -last[0] && d[1] === -last[1] && started) return;          // no turning back into yourself
+    if (queue.length < 3) queue.push(d);
+    if (!started){ started = true; tick(); }
+  }
+  const DIRS = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0]};
+  const onKey = e => {
+    if (!snake.alive || !DIRS[e.key] || (e.target === qIn && qIn.value)) return;
+    e.preventDefault(); if (!e.repeat) turn(DIRS[e.key]);
+  };
+  addEventListener('keydown', onKey);
+  let p0 = null;
+  cv.addEventListener('touchstart', e => { p0 = [e.touches[0].clientX, e.touches[0].clientY]; }, {passive:true});
+  cv.addEventListener('touchmove', e => {
+    if (!p0) return;
+    const dx = e.touches[0].clientX - p0[0], dy = e.touches[0].clientY - p0[1];
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 14) return;
+    turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? DIRS.ArrowRight : DIRS.ArrowLeft) : (dy > 0 ? DIRS.ArrowDown : DIRS.ArrowUp));
+    p0 = [e.touches[0].clientX, e.touches[0].clientY];
+  }, {passive:true});
+  again.onclick = () => { reset(); cv.focus(); };
+  snake = {alive:true, stop(){ clearTimeout(timer); removeEventListener('keydown', onKey); snake = null; }};
+  reset(); cv.focus({preventScroll:true});
+}
+
+// ---- the secrets game: a riddle for each site mode, so visitors can find them ----
+const SECRETS = [
+  {m:'pixel',    cmd:'pixel',  ans:['pixel','pixels','פיקסל','פיקסלים']},
+  {m:'matrix',   cmd:'matrix', ans:['matrix','thematrix','מטריקס','המטריקס']},
+  {m:'nineties', cmd:'90s',    ans:['90','90s','nineties','1990','1990s','ניינטיז','שנותה90','שנותהתשעים','תשעים','התשעים']},
+];
+const norm = t => t.toLowerCase().replace(/^\//, '').replace(/[\s'"`׳״’.\-!?־]/g, '');
+// lenient: "a pixel", "the matrix", "I think it's pixel", "שנות ה-90" all count
+function isAnswer(t, i){
+  if (i < 0) return false;
+  const ans = SECRETS[i].ans, whole = norm(t);
+  const words = t.toLowerCase().replace(/^\//, '').split(/[\s,.!?:;'"`׳״’\-־()]+/).filter(Boolean);
+  return ans.includes(whole)
+      || words.some(w => ans.includes(w) || ans.includes(w.replace(/^[הבלו]/, '')))   // a Hebrew prefix like ה, ב, ל, ו
+      || ans.some(a => a.length >= 5 && whole.includes(a));
+}
+const found = new Set((() => { try { return JSON.parse(store.get('secrets') || '[]'); } catch { return []; } })());
+const game = {on:false, cur:-1};
+const trophy = document.getElementById('trophy');
+function updateTrophy(pop){
+  trophy.querySelector('b').textContent = `${found.size}/3`;
+  trophy.classList.toggle('all', found.size === 3);
+  trophy.setAttribute('aria-label', T.trophyLabel(found.size)); trophy.title = T.trophyLabel(found.size);
+  if (pop){ trophy.classList.remove('won'); void trophy.offsetWidth; trophy.classList.add('won'); }
+}
+function markFound(m){
+  if (found.has(m)) return;
+  found.add(m); store.set('secrets', JSON.stringify([...found])); updateTrophy(true);
+}
+// the next riddle not yet solved, after riddle i (going round)
+function nextRiddle(i){
+  for (let k = 1; k <= SECRETS.length; k++){ const j = (i + k + SECRETS.length) % SECRETS.length; if (!found.has(SECRETS[j].m)) return j; }
+  return -1;
+}
+function gameStart(){
+  const i = nextRiddle(-1);
+  if (i < 0){ game.on = false; return [T.gameAllDone]; }
+  game.on = true; game.cur = i;
+  return [T.gameIntro(found.size), T.riddles[i].q];
+}
+function gameAnswer(text){
+  const i = game.cur;
+  if (!isAnswer(text, i)) return ask(text, {q:text, a:[T.gameWrong(T.riddles[i].hint)]});
+  const s = SECRETS[i], lines = [T.gameRight(T.modeName[s.m], s.cmd), () => { setMode(s.m); markFound(s.m); }];
+  const next = nextRiddle(i);
+  if (next < 0 || (next === i)) { game.on = false; lines.push(T.gameDone); }
+  else { game.cur = next; lines.push(T.gameNext(found.size + (found.has(s.m) ? 0 : 1)), T.riddles[next].q); }
+  ask(text, {q:text, a:lines});
+}
+function gameHint(){ if (!busy) ask(T.hintBtn, {q:T.hintBtn, a:[T.riddles[game.cur].hint]}); }
+function gameSkip(){
+  if (busy) return;
+  const next = nextRiddle(game.cur);
+  if (next === game.cur) return ask(T.skipBtn, {q:T.skipBtn, a:[T.gameLast, T.riddles[game.cur].q]});
+  game.cur = next; ask(T.skipBtn, {q:T.skipBtn, a:[T.riddles[next].q]});
+}
+function gameExit(){ if (busy) return; game.on = false; ask(T.exitBtn, {q:T.exitBtn, a:[T.gameBye]}); }
+trophy.onclick = () => {
+  document.getElementById('phone').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'nearest'});
+  if (!busy && !game.on) ask(T.gameQ, Q.find(i => i.game));
+  else qIn.focus();
+};
 
 // ---- language ----
 function setLang(l, save){
-  lang = l; T = L[l]; Q = T.Q(T); asked = new Set(); run++; busy = false; lastTick = null;
+  lang = l; T = L[l]; Q = T.Q(T); asked = new Set(); run++; busy = false; lastTick = null; game.on = false;
   const html = document.documentElement; html.lang = l; html.dir = T.dir;
   document.title = T.title; document.querySelector('meta[name="description"]').content = T.desc;
   document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = T[el.dataset.t]);
@@ -813,7 +1032,7 @@ function setLang(l, save){
   document.getElementById('phone').setAttribute('aria-label', T.chat);
   document.getElementById('q').placeholder = T.ph;
   document.getElementById('send').setAttribute('aria-label', T.send);
-  status();
+  status(); updateTrophy();
   if (save) store.set('lang', l);
   start();
 }
