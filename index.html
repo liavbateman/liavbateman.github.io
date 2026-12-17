@@ -693,7 +693,7 @@
   .wb h3{margin:0;font-size:26px;font-weight:900;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
   .wb h3 img{width:34px;height:34px;border-radius:9px}
   .wb h3 span{min-width:0;overflow-wrap:anywhere}
-  @media (max-width:780px){ .wb h3{font-size:22px} }   /* a long name like liavbateman.com stays inside the card */
+  @media (max-width:780px){ .wb h3{font-size:clamp(17px,5.6vw,22px);gap:8px} .wb h3 img{width:30px;height:30px} }   /* a long name like liavbateman.com stays inside the card */
   .wb p{margin:0;font-size:16px;line-height:1.5;opacity:.85}
   .wtags{display:flex;flex-wrap:wrap;gap:6px}
   .wtags span{font-size:12px;font-weight:700;border:1.5px solid var(--line);border-radius:99px;padding:3px 10px}
