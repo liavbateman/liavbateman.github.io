@@ -28,7 +28,7 @@
     --hot:#ff5a36;     /* the 'let's talk' button */
     --on-hot:#1a1a1a;
   }
-  body,.big span,.phone,.who,.msg,.replies button,input{transition:background-color .35s,color .35s,border-color .35s}
+  body,.big > span:not(.ch),.phone,.who,.msg,.replies button,input{transition:background-color .35s,color .35s,border-color .35s}
   *{box-sizing:border-box}
   html,body{margin:0}
   body{
@@ -39,7 +39,16 @@
   .wrap{width:min(100%,1060px);display:grid;grid-template-columns:1fr minmax(0,440px);gap:clamp(20px,5vw,64px);align-items:center}
 
   .big{font-weight:900;font-size:clamp(56px,10vw,132px);line-height:.85;letter-spacing:-.03em;margin:0}
-  .big span{display:block;color:var(--hl)}
+  .big > span:not(.ch){display:block;color:var(--hl)}
+  /* the name comes in letter by letter, and a tap makes it wave */
+  .big .ch{display:inline-block;white-space:pre}
+  .big.intro .ch{animation:rise .7s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:calc(var(--i) * 55ms + 120ms)}
+  .big.intro .ch.dot{animation:dotpop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 55ms + 380ms)}
+  .big.wave .ch{animation:wave .55s ease-in-out both;animation-delay:calc(var(--i) * 40ms)}
+  .big{cursor:default;-webkit-tap-highlight-color:transparent}
+  @keyframes rise{from{opacity:0;transform:translateY(.45em) rotate(-4deg);filter:blur(6px)}}
+  @keyframes dotpop{from{opacity:0;transform:scale(0)}60%{transform:scale(1.8)}}
+  @keyframes wave{35%{transform:translateY(-.14em)}70%{transform:translateY(.03em)}}
   .two{margin:22px 0 0;display:grid;gap:6px;font-size:clamp(16px,2vw,20px);font-weight:500}
   .two div{display:flex;gap:10px;align-items:baseline}
   .two b{font-weight:900;min-width:5.2em}
@@ -217,7 +226,7 @@
   html.nineties .themes button[aria-checked="true"],html.nineties .themes button:focus-visible{outline-color:var(--t-ink)}
   html.nineties *{font-family:Tahoma,"MS Sans Serif",Verdana,Arial,sans-serif !important;border-radius:0 !important}
   html.nineties .big{color:var(--t-ink);text-shadow:3px 3px 0 color-mix(in srgb,var(--t-ink) 25%,transparent)}
-  html.nineties .big span{color:var(--t-hl)}
+  html.nineties .big > span:not(.ch){color:var(--t-hl)}
   html.nineties .two em{background:var(--t-hot);color:var(--t-on-hot)}
   html.nineties .side-links a,html.nineties .replies button,html.nineties .lang,html.nineties form button,
   html.nineties .cnav button,html.nineties .pbtn,html.nineties .msg.me{
@@ -258,7 +267,7 @@
   form svg{width:18px;height:18px}
   [dir=rtl] form svg{transform:scaleX(-1)}
   .themes{display:flex;align-items:center;gap:8px;margin-top:18px;font-size:13px;font-weight:500}
-  .themes span{opacity:.75;margin-inline-end:2px}
+  .themes span{opacity:.75;margin-inline-end:2px;white-space:nowrap}
   .themes button{
     width:28px;height:28px;border-radius:50%;padding:0;cursor:pointer;
     border:2px solid var(--ink);
@@ -313,7 +322,10 @@
   html.chatfull .replies button{flex:none}
   html.nineties.chatfull .who::after{display:none}
   @media (max-width:780px){ input{font-size:16px} }   /* 16px stops iPhone from zooming in on the input */
-  @media (prefers-reduced-motion:reduce){.msg,.typing i{animation:none}.log{scroll-behavior:auto}}
+  /* the color wave: a new theme spreads as a circle from where it was picked (View Transitions) */
+  ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+  html.waving *,html.waving *::before,html.waving *::after{transition:none !important}
+  @media (prefers-reduced-motion:reduce){.msg,.typing i,.big .ch{animation:none !important}.log{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -580,7 +592,7 @@ for (const [id,t] of Object.entries(THEMES)){
   const b = document.createElement('button');
   b.type='button'; b.dataset.theme=id; b.setAttribute('role','radio');
   b.style.setProperty('--s1', t.bg); b.style.setProperty('--s2', t.hl === '#ffffff' ? t.ink : t.hl);
-  b.onclick = () => applyTheme(id, true);
+  b.onclick = () => themeWave(id, ...centerOf(b));
   picker.appendChild(b);
 }
 let theme = params.get('theme'); if (!THEMES[theme]) theme = store.get('theme');
@@ -774,7 +786,7 @@ const CMDS = [
       const ids = Object.keys(THEMES);
       let id = ids.find(k => k === arg || T.themes[k] === arg || L.en.themes[k].toLowerCase() === arg);
       if (!id) id = ids[(ids.indexOf(curTheme()) + 1) % ids.length];
-      applyTheme(id, true);
+      themeWave(id, ...centerOf(document.getElementById('send')));
       ask(t, {q:t, a:[T.cmdTheme(T.themes[id])]});
   }},
   {c:'lang',     al:['שפה','english','עברית'], run: () => setLang(lang === 'he' ? 'en' : 'he', true)},
@@ -1094,12 +1106,55 @@ trophy.onclick = () => {
   else qIn.focus();
 };
 
+// ---- the name: letter by letter on load, a wave on tap ----
+const bigName = document.querySelector('.big');
+function nameLetters(){
+  let i = 0;
+  const split = node => {
+    for (const n of [...node.childNodes]){
+      if (n.nodeType === 3){
+        const f = document.createDocumentFragment();
+        for (const c of n.data){
+          const s = document.createElement('span'); s.className = 'ch' + (c === '.' ? ' dot' : ''); s.textContent = c;
+          s.style.setProperty('--i', i++); s.setAttribute('aria-hidden', 'true'); f.appendChild(s);
+        }
+        n.replaceWith(f);
+      } else split(n);
+    }
+  };
+  bigName.setAttribute('aria-label', bigName.innerHTML.replace(/<[^>]+>/g, ' ').replace('.', '').replace(/\s+/g, ' ').trim());
+  split(bigName);
+  nameAnim('intro');
+}
+function nameAnim(kind){
+  if (reduce) return;
+  bigName.classList.remove('intro', 'wave'); void bigName.offsetWidth; bigName.classList.add(kind);
+}
+bigName.addEventListener('click', () => nameAnim('wave'));
+
+// ---- the color wave ----
+// x, y: where the wave starts (the swatch that was clicked, or the chat for /theme)
+function themeWave(id, x, y){
+  if (reduce || !document.startViewTransition || id === document.documentElement.dataset.theme) return applyTheme(id, true);
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const root = document.documentElement;
+  root.classList.add('waving');
+  const vt = document.startViewTransition(() => applyTheme(id, true));
+  vt.ready.then(() => root.animate(
+    {clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`]},
+    {duration: 700, easing: 'cubic-bezier(.45,0,.2,1)', pseudoElement: '::view-transition-new(root)'}
+  )).catch(() => {});
+  vt.finished.finally(() => root.classList.remove('waving'));
+}
+const centerOf = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+
 // ---- language ----
 function setLang(l, save){
   lang = l; T = L[l]; Q = T.Q(T); asked = new Set(); run++; busy = false; lastTick = null; game.on = false;
   const html = document.documentElement; html.lang = l; html.dir = T.dir;
   document.title = T.title; document.querySelector('meta[name="description"]').content = T.desc;
   document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = T[el.dataset.t]);
+  nameLetters();
   const lb = document.getElementById('lang'); lb.textContent = T.other; lb.setAttribute('aria-label', T.otherLabel);
   lb.lang = l === 'he' ? 'en' : 'he';
   document.getElementById('links').setAttribute('aria-label', T.links);
