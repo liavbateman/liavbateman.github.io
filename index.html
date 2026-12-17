@@ -571,7 +571,7 @@
   .snav a.on{background:color-mix(in srgb,var(--ink) 11%,transparent)}
   .snav a.cta{background:var(--ink);color:var(--on-ink);margin-inline-start:4px}
   .snav .lb{width:34px;height:34px;padding:0;background:var(--pixicon) center/22px no-repeat}
-  html.chatfull .snav{display:none}
+  html.chatfull .snav,html.gravity .snav{display:none}   /* in gravity the "put it all back" button takes its place */
 
   /* 1 · a statement whose words light up as you scroll */
   .stmt{height:230vh}
@@ -1757,16 +1757,16 @@ function gravityStart(){
     c.classList.add('gbody'); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1;
     Object.assign(c.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', boxSizing: 'border-box'});
     el.after(c); el.classList.add('gone');
-    const b = {el, c, x0: r.left, y0: r.top, x: r.left, y: r.top, w: r.width, h: r.height, vx: (Math.random() - .5) * 520, vy: -220 - Math.random() * 480, a: 0, va: (Math.random() - .5) * 420, held: null};
+    const b = {el, c, x0: r.left, y0: r.top, x: r.left, y: r.top + scrollY, w: r.width, h: r.height, vx: (Math.random() - .5) * 520, vy: -220 - Math.random() * 480, a: 0, va: (Math.random() - .5) * 420, held: null};
     c.addEventListener('pointerdown', e => {
       e.preventDefault(); c.setPointerCapture(e.pointerId); c.classList.add('held');
-      b.held = {dx: e.clientX - b.x, dy: e.clientY - b.y, px: e.clientX, py: e.clientY, t: performance.now(), moved: 0};
+      b.held = {dx: e.clientX - b.x, dy: e.clientY + scrollY - b.y, px: e.clientX, py: e.clientY, t: performance.now(), moved: 0};
     });
     c.addEventListener('pointermove', e => {
       const h = b.held; if (!h) return;
       const now = performance.now(), dt = Math.max(8, now - h.t) / 1000;
       b.vx = (e.clientX - h.px) / dt; b.vy = (e.clientY - h.py) / dt; h.moved += Math.abs(e.clientX - h.px) + Math.abs(e.clientY - h.py);
-      h.px = e.clientX; h.py = e.clientY; h.t = now; b.x = e.clientX - h.dx; b.y = e.clientY - h.dy;
+      h.px = e.clientX; h.py = e.clientY; h.t = now; b.x = e.clientX - h.dx; b.y = e.clientY + scrollY - h.dy;
     });
     const drop = () => {
       const h = b.held; if (!h) return; b.held = null; c.classList.remove('held');
@@ -1786,11 +1786,13 @@ function gravityStart(){
   try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(() => {}); } catch {}
   addEventListener('deviceorientation', tilt);
   grav = {bodies, back, tilt, raf: 0, last: performance.now(), acc: 0};
+  if (scrollY > innerHeight * .5) scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'});
   const G = 2200, STEP = 1 / 120;
+  // everything is in page coordinates: the floor is the bottom of the first screen, so the pile scrolls away with it
   function solid(){                                                    // the chat is a box things land on (not when it's full screen)
     if (document.documentElement.classList.contains('chatfull')) return null;
-    const r = document.getElementById('phone').getBoundingClientRect();
-    return r.bottom > 0 && r.top < innerHeight ? r : null;
+    const r = document.getElementById('phone').getBoundingClientRect(), y = scrollY;
+    return {left: r.left, right: r.right, top: r.top + y, bottom: r.bottom + y};
   }
   function push(b, L, T_, R, B){                                       // move b out of the box L,T,R,B by the shortest way
     const px = Math.min(b.x + b.w - L, R - b.x), py = Math.min(b.y + b.h - T_, B - b.y);
@@ -1799,7 +1801,7 @@ function gravityStart(){
     b.y += (b.y + b.h / 2 < (T_ + B) / 2) ? -py : py; return 'y';
   }
   function step(dt){
-    const W = innerWidth, H = innerHeight, box = solid();
+    const W = document.documentElement.clientWidth, H = document.getElementById('top').getBoundingClientRect().bottom + scrollY, box = solid();
     for (const b of bodies){
       if (b.held) continue;
       b.vx += g.x * G * dt; b.vy += g.y * G * dt;
@@ -1829,7 +1831,7 @@ function gravityStart(){
     if (!grav) return;
     grav.acc += Math.min(.05, (now - grav.last) / 1000); grav.last = now;
     while (grav.acc >= STEP){ step(STEP); grav.acc -= STEP; }
-    for (const b of bodies) b.c.style.transform = `translate(${b.x - b.x0}px,${b.y - b.y0}px) rotate(${b.a}deg)`;
+    for (const b of bodies) b.c.style.transform = `translate(${b.x - b.x0}px,${b.y - scrollY - b.y0}px) rotate(${b.a}deg)`;
     grav.raf = requestAnimationFrame(frame);
   }
   grav.raf = requestAnimationFrame(frame);
@@ -1838,7 +1840,7 @@ function gravityStop(){
   if (!grav) return;
   const {bodies, back, tilt, raf} = grav; grav = null;
   cancelAnimationFrame(raf); removeEventListener('deviceorientation', tilt); back.remove();
-  for (const b of bodies){ b.c.classList.add('home'); b.c.style.transform = 'none'; b.c.style.pointerEvents = 'none'; }   // fly back home
+  for (const b of bodies){ const r = b.el.getBoundingClientRect(); b.c.classList.add('home'); b.c.style.transform = `translate(${r.left - b.x0}px,${r.top - b.y0}px)`; b.c.style.pointerEvents = 'none'; }   // fly back home, wherever the page has scrolled to
   setTimeout(() => { for (const b of bodies){ b.c.remove(); b.el.classList.remove('gone'); } }, reduce ? 0 : 680);
 }
 
