@@ -413,8 +413,8 @@
   @keyframes wig{25%{transform:rotate(-24deg)}50%{transform:rotate(-4deg)}75%{transform:rotate(-20deg)}}
   .boot svg{display:block;width:100%;height:auto}
   .voice{position:fixed;z-index:60;max-width:240px;padding:9px 13px;background:#fff;color:#13294b;border:3px solid #13294b;border-radius:16px;
-    font-weight:900;font-size:15px;line-height:1.3;box-shadow:4px 4px 0 #13294b;pointer-events:none;animation:pop .25s cubic-bezier(.3,1.6,.5,1)}
-  @keyframes pop{from{transform:scale(.4);opacity:0}}
+    font-weight:900;font-size:15px;line-height:1.3;box-shadow:4px 4px 0 #13294b;pointer-events:none;animation:vpop .25s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes vpop{from{transform:scale(.4);opacity:0}}
   .wing{position:fixed;z-index:0;width:130px;pointer-events:none}
   .wing > div{transform:scaleX(0)}
   .wing.l > div{transform-origin:right center} .wing.r > div{transform-origin:left center}
@@ -426,6 +426,101 @@
     html.toy .boot:hover{transform:rotate(-6deg)}
   }
   @media (prefers-reduced-motion:reduce){html.toy body{animation:none} html.toy .boot.wig{animation:none}}
+  /* ---- /ascii: printed on continuous-form paper; the name is redrawn in keyboard characters ---- */
+  html.ascii{--bg:#fbfbf4 !important;--ink:#1a1a1a !important;--on-ink:#fbfbf4 !important;--hl:#1a1a1a !important;--paper:#fbfbf4 !important;
+    --card:#fbfbf4 !important;--line:#1a1a1a !important;--link:#1a1a1a !important;--hot:#1a1a1a !important;--on-hot:#fbfbf4 !important}
+  html.ascii body{background:
+    radial-gradient(circle,#d8d4c4 0 5px,transparent 6px) 6px 0/24px 24px repeat-y,
+    radial-gradient(circle,#d8d4c4 0 5px,transparent 6px) right 6px top 0/24px 24px repeat-y,
+    repeating-linear-gradient(#1a1a1a55 0 4px,transparent 4px 9px) 38px 0/1px 100% no-repeat,
+    repeating-linear-gradient(#1a1a1a55 0 4px,transparent 4px 9px) right 38px top 0/1px 100% no-repeat,
+    repeating-linear-gradient(#e2efdc 0 48px,transparent 48px 96px),#fbfbf4 !important;background-attachment:local !important}
+  html.ascii body::before,html.ascii body::after{display:none}
+  html.ascii body :not(header .big,header .big *){font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace !important}
+  html.ascii header .big{position:relative}
+  html.ascii header .big,html.ascii header .big *{color:transparent !important;-webkit-text-fill-color:transparent !important;text-shadow:none !important}
+  html.ascii header .big .ch.dot{background:transparent !important}
+  html.ascii header .big pre.asciiname{color:#1a1a1a !important;-webkit-text-fill-color:#1a1a1a !important}
+  pre.asciiname{position:absolute;left:0;top:0;margin:0;font:7px/7px ui-monospace,Consolas,"Courier New",monospace !important;letter-spacing:0;
+    white-space:pre;pointer-events:none;direction:ltr;text-align:left;overflow:hidden;animation:none !important}
+  html.ascii .phone{border:2px dashed #1a1a1a;border-radius:0;box-shadow:none;background:#fbfbf4}
+  html.ascii .who{background:transparent;color:#1a1a1a;border-bottom:2px dashed #1a1a1a}
+  html.ascii .av{border-radius:0;background:transparent;color:#1a1a1a;border:2px solid #1a1a1a}
+  html.ascii .msg{border-radius:0;border:1.5px dashed #1a1a1a;background:transparent !important;color:#1a1a1a !important}
+  html.ascii .msg.me{border-style:solid}
+  html.ascii .typing{border-radius:0;background:transparent;border:1.5px dashed #1a1a1a}
+  html.ascii .replies button,html.ascii .side-links a,html.ascii #trophy,html.ascii #lang{border:0 !important;border-radius:0 !important;background:transparent !important;color:#1a1a1a !important;padding-inline:2px}
+  html.ascii .replies button::before,html.ascii .side-links a::before,html.ascii #trophy::before,html.ascii #lang::before{content:'['}
+  html.ascii .replies button::after,html.ascii .side-links a::after,html.ascii #trophy::after,html.ascii #lang::after{content:']'}
+  html.ascii .replies button:hover,html.ascii .side-links a:hover{background:#1a1a1a !important;color:#fbfbf4 !important}
+  html.ascii .themes button{border-radius:0;filter:grayscale(1) contrast(1.3)}
+  html.ascii #ask input,html.ascii #q{border-radius:0;border:1.5px dashed #1a1a1a;background:transparent}
+  html.ascii #send{border-radius:0}
+  html.ascii .two b{background:transparent !important;color:#1a1a1a !important}
+  html.ascii .two em{background:#1a1a1a !important;color:#fbfbf4 !important;border-radius:0 !important}
+
+  /* ---- /origami: the theme's colors as folded paper; parts unfold on the way in and fold when tapped ---- */
+  html.origami body{background:
+    linear-gradient(45deg,rgba(0,0,0,.05) 50%,rgba(255,255,255,.06) 50%) 0 0/180px 180px,
+    linear-gradient(-45deg,rgba(0,0,0,.035) 50%,transparent 50%) 0 0/180px 180px,var(--bg) !important}
+  html.origami body::before,html.origami body::after{display:none}
+  html.origami header .big .ch{background:linear-gradient(135deg,currentColor 52%,color-mix(in srgb,currentColor 70%,#000) 52%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  html.origami header .big .ch.dot{-webkit-text-fill-color:transparent}
+  html.origami .phone{border:0;border-radius:3px;box-shadow:6px 8px 0 rgba(0,0,0,.18),0 30px 50px -25px rgba(0,0,0,.5);
+    background-image:linear-gradient(90deg,transparent 49.6%,rgba(0,0,0,.07) 50%,rgba(255,255,255,.12) 50.4%,transparent 51%)}
+  html.origami .who{border-radius:0;background-image:linear-gradient(135deg,rgba(255,255,255,.14) 50%,rgba(0,0,0,.12) 50%)}
+  html.origami .av{border-radius:2px;transform:rotate(45deg)} html.origami .av > *{transform:rotate(-45deg)}
+  html.origami .msg,html.origami .typing{border-radius:2px;box-shadow:3px 4px 0 rgba(0,0,0,.14);
+    background-image:linear-gradient(135deg,rgba(255,255,255,.16) 50%,rgba(0,0,0,.07) 50%);transform-origin:top;animation:paper .5s cubic-bezier(.2,.9,.3,1.2) both}
+  @keyframes paper{from{transform:perspective(500px) rotateX(-85deg);opacity:0}}
+  html.origami .replies button,html.origami .side-links a,html.origami #trophy,html.origami #lang,html.origami #send{border-radius:2px;
+    box-shadow:2px 3px 0 rgba(0,0,0,.16);background-image:linear-gradient(135deg,rgba(255,255,255,.18) 50%,rgba(0,0,0,.08) 50%)}
+  html.origami .two b,html.origami .two em{border-radius:2px}
+  html.origami.unfold header > *,html.origami.unfold .phone{transform-origin:top;animation:unfold .75s cubic-bezier(.2,.9,.3,1.15) both}
+  html.origami.unfold header > :nth-child(2){animation-delay:.08s} html.origami.unfold header > :nth-child(3){animation-delay:.16s}
+  html.origami.unfold header > :nth-child(4){animation-delay:.24s} html.origami.unfold header > :nth-child(5){animation-delay:.32s}
+  html.origami.unfold header > :nth-child(6){animation-delay:.4s} html.origami.unfold .phone{animation-delay:.2s;transform-origin:left}
+  @keyframes unfold{from{transform:perspective(900px) rotateX(-92deg);opacity:0}}
+  html.origami.unfold .phone{animation-name:unfoldside}
+  @keyframes unfoldside{from{transform:perspective(1400px) rotateY(80deg);opacity:0}}
+  html.origami header .big .ch.ofold{animation:chfold .6s ease-in-out !important;display:inline-block}
+  @keyframes chfold{50%{transform:perspective(300px) rotateY(90deg)}}
+  html.origami header .ofold:not(.ch){animation:accordion .7s ease-in-out;transform-origin:center}
+  @keyframes accordion{35%{transform:perspective(600px) rotateX(80deg) scaleY(.6)}70%{transform:perspective(600px) rotateX(-10deg)}}
+
+  /* ---- /underwater: deep water, light from above, rising bubbles, fish, swaying everything ---- */
+  html.underwater{--bg:#053a5e !important;--ink:#e8f8ff !important;--on-ink:#053a5e !important;--hl:#7fe3ff !important;--paper:rgba(3,36,60,.78) !important;
+    --card:rgba(255,255,255,.08) !important;--line:rgba(232,248,255,.25) !important;--link:#7fe3ff !important;--hot:#ffcf5a !important;--on-hot:#053a5e !important}
+  html.underwater body{background:linear-gradient(#0b6fa3,#05426b 45%,#021c31) fixed !important}
+  html.underwater body::before,html.underwater body::after{display:none}
+  #sea{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  #sea .rays{position:absolute;inset:-20% -40%;background:repeating-linear-gradient(105deg,rgba(255,255,255,.07) 0 40px,transparent 40px 130px,rgba(255,255,255,.04) 130px 150px,transparent 150px 260px);
+    -webkit-mask:linear-gradient(#000,transparent 70%);mask:linear-gradient(#000,transparent 70%);animation:rays 18s ease-in-out infinite alternate}
+  @keyframes rays{to{transform:translateX(8%) skewX(-4deg)}}
+  #sea .floor{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(transparent,#c9a96b55 40%,#a8894f88)}
+  #sea .weed{position:absolute;bottom:0;width:90px;transform-origin:bottom;animation:weed 5s ease-in-out infinite alternate}
+  #sea .weed.r{right:4%;animation-delay:-2s} #sea .weed.l{left:3%}
+  @keyframes weed{from{transform:skewX(-6deg)}to{transform:skewX(7deg)}}
+  #sea .bub{position:absolute;bottom:-30px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);
+    background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.7) 0 18%,rgba(255,255,255,.08) 22%);animation:bubble linear forwards}
+  @keyframes bubble{25%{margin-left:14px}50%{margin-left:-10px}75%{margin-left:12px}to{transform:translateY(-115vh);margin-left:0}}
+  #sea .fish{position:absolute;width:46px;animation:swim linear forwards}
+  #sea .fish.back{transform:scaleX(-1)}
+  @keyframes swim{to{translate:var(--dx) 0}}
+  html.underwater header > *{animation:sway 7s ease-in-out infinite alternate}
+  html.underwater header > :nth-child(2n){animation-delay:-3s} html.underwater header > :nth-child(3n){animation-delay:-5s}
+  @keyframes sway{from{transform:translate(-3px,2px) rotate(-.6deg)}to{transform:translate(4px,-3px) rotate(.7deg)}}
+  html.underwater header .big .ch{display:inline-block;animation:bob 3.2s ease-in-out infinite alternate !important;animation-delay:calc(var(--i) * -.28s) !important}
+  @keyframes bob{from{transform:translateY(-3px)}to{transform:translateY(4px)}}
+  html.underwater:not(.chatfull) .phone{animation:float 8s ease-in-out infinite alternate}
+  @keyframes float{from{transform:translateY(-5px) rotate(-.5deg)}to{transform:translateY(6px) rotate(.5deg)}}
+  html.underwater .phone{box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 0 0 1px rgba(127,227,255,.25);backdrop-filter:blur(4px)}
+  html.underwater .msg.them{background:#e8f8ff;color:#053a5e}
+  @media (prefers-reduced-motion:reduce){
+    html.underwater header > *,html.underwater header .big .ch,html.underwater .phone,#sea .rays,#sea .weed{animation:none !important}
+    html.origami.unfold header > *,html.origami.unfold .phone,html.origami .msg{animation:none !important}
+  }
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
   @media (max-width:780px){
@@ -536,23 +631,26 @@ const L = {
     cmd:{projects:'מה בניתי', cv:'איפה עבדתי', contact:'איך משיגים אותי', theme:'ערכת הצבע הבאה, או <code>/צבע ורוד</code>', lang:'Switch to English', clear:'מתחילים את השיחה מחדש', help:'כל הפקודות'},
     cmdTheme: n => `עברתי לערכה <b>${n}</b>. עוד פעם <code>/צבע</code> לבאה.`,
     cmdContact: () => `הכי מהר: ${CONTACT(L.he)}.`,
-    cmdHelp: list => `הפקודות שלי:<br>${list}<br>ויש גם שישה סודות. תשאלו "🎮 יש פה סודות?"`,
+    cmdHelp: list => `הפקודות שלי:<br>${list}<br>ויש גם תשעה סודות. תשאלו "🎮 יש פה סודות?"`,
     gameQ:'🎮 יש פה סודות?',
-    gameIntro: n => n ? `יש פה שישה סודות, וכבר מצאתם ${n}. כל סוד הופך את כל האתר: פותרים חידה, כותבים את התשובה בצ׳אט, והאתר משתנה.`
-                      : 'יש פה שישה סודות 🤫 כל אחד הופך את כל האתר: פותרים חידה, כותבים את התשובה בצ׳אט, והאתר משתנה.',
+    gameIntro: n => n ? `יש פה תשעה סודות, וכבר מצאתם ${n}. כל סוד הופך את כל האתר: פותרים חידה, כותבים את התשובה בצ׳אט, והאתר משתנה.`
+                      : 'יש פה תשעה סודות 🤫 כל אחד הופך את כל האתר: פותרים חידה, כותבים את התשובה בצ׳אט, והאתר משתנה.',
     riddles:[
       {q:'🕹️ חידה: כל תמונה על מסך בנויה מאלפי נקודות קטנטנות בצבעים שונים. איך קוראים לכל נקודה כזאת?', hint:'רמז: האייקון של האתר בנוי מהן. מתחיל ב‑פ׳.'},
       {q:'🐇 חידה: באיזה סרט הגיבור צריך לבחור בין גלולה אדומה לגלולה כחולה?', hint:'רמז: הגיבורים שם הם ניאו, טריניטי ומורפיוס.'},
       {q:'💾 חידה: באיזה עשור התחברו לאינטרנט דרך קו הטלפון, עם צפצופים ורעשים, ושמרו קבצים על דיסקטים?', hint:'רמז: שנות ה‑__. כתבו את המספר.'},
       {q:'🎮 חידה: איך קוראים לקונסולת המשחקים הקטנה והאפורה של נינטנדו מ‑1989, עם המסך הירוק?', hint:'רמז: השם באנגלית: <span class="en">Game ___</span>.'},
       {q:'🩻 חידה: איך קוראים לצילום שעושים בבית חולים כדי לראות אם עצם שבורה?', hint:'רמז: צילום ___. באנגלית <span class="en">X‑___</span>.'},
-      {q:'🍎 חידה: בגלל איזה כוח כל מה שזורקים למעלה נופל בחזרה לאדמה?', hint:'רמז: ניוטון הבין אותו כשתפוח נפל לו על הראש. כוח ה‑מ___.'}],
-    modeName:{pixel:'מצב פיקסל', matrix:'מצב מטריקס', nineties:'מצב שנות ה‑90', gameboy:'מצב גיימבוי', xray:'מצב רנטגן', gravity:'מצב כוח משיכה'},
+      {q:'🍎 חידה: בגלל איזה כוח כל מה שזורקים למעלה נופל בחזרה לאדמה?', hint:'רמז: ניוטון הבין אותו כשתפוח נפל לו על הראש. כוח ה‑מ___.'},
+      {q:'💻 חידה: איך קוראים לציורים שעשויים רק מאותיות וסימנים של המקלדת, כמו # ו‑*?', hint:'רמז: באנגלית, חמש אותיות: <span class="en">A____ art</span>.'},
+      {q:'🦢 חידה: איך קוראים לאמנות היפנית של קיפול נייר לצורות, כמו ברבור?', hint:'רמז: מתחיל ב‑או׳.'},
+      {q:'🐠 חידה: איפה חיים דגים, אלמוגים ותמנונים?', hint:'רמז: מתחת ל___.'}],
+    modeName:{pixel:'מצב פיקסל', matrix:'מצב מטריקס', nineties:'מצב שנות ה‑90', gameboy:'מצב גיימבוי', xray:'מצב רנטגן', gravity:'מצב כוח משיכה', ascii:'מצב אסקי', origami:'מצב אוריגמי', underwater:'מצב מתחת למים'},
     gameRight: (name, cmd) => `✓ נכון! פתחתם את <b>${name}</b>. להדליק או לכבות: <code>/${cmd}</code>`,
     gameNext: n => `🏆 ${n}/${SECRETS.length}. הבאה:`,
     gameWrong: hint => `לא בדיוק 🙂 ${hint}`,
-    gameDone:`🏆 מצאתם את כל ששת הסודות! ויש עוד בונוס אחד למי שהגיע עד לפה: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
-    gameAllDone:`כבר מצאתם את כל השישה 🏆 להפעלה: <code>/פיקסל</code> <code>/מטריקס</code> <code>/ניינטיז</code> <code>/גיימבוי</code> <code>/רנטגן</code> <code>/כבידה</code>. והבונוס: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
+    gameDone:`🏆 מצאתם את כל תשעת הסודות! ויש עוד בונוס אחד למי שהגיע עד לפה: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
+    gameAllDone:`כבר מצאתם את כל התשעה 🏆 להפעלה: <code>/פיקסל</code> <code>/מטריקס</code> <code>/ניינטיז</code> <code>/גיימבוי</code> <code>/רנטגן</code> <code>/כבידה</code> <code>/אסקי</code> <code>/אוריגמי</code> <code>/מתחתלמים</code>. והבונוס: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
     gameLast:'זו החידה האחרונה שנשארה 🙂',
     gameBye:'אין בעיה. החידות מחכות פה מתי שתרצו 🎮',
     hintBtn:'💡 רמז', skipBtn:'⏭️ חידה אחרת', exitBtn:'יציאה מהמשחק',
@@ -570,6 +668,12 @@ const L = {
     xrayOff:'חזרנו לפני השטח ✨',
     gravityOn:'🍎 כוח המשיכה הופעל! אפשר לתפוס חלקים ולזרוק אותם. <code>/כבידה</code> שוב, או הכפתור למעלה, מחזיר הכל.',
     gravityOff:'הכל חזר למקום ✨', gravBack:'⤴ להחזיר הכל למקום',
+    asciiOn:'💻 מצב אסקי: הדפסנו את האתר. השם שלי מצויר עכשיו רק מסימנים של המקלדת. <code>/אסקי</code> שוב כדי לחזור.',
+    asciiOff:'חזרנו מהמדפסת ✨',
+    origamiOn:'🦢 מצב אוריגמי: הכל מקופל מנייר. תלחצו על אות בשם או על שורה, והיא תתקפל ותיפתח. <code>/אוריגמי</code> שוב כדי לחזור.',
+    origamiOff:'פתחנו את כל הקיפולים ✨',
+    underwaterOn:'🐠 צללנו! בועות, דגים, והכל צף. כל שאלה ששולחים עולה בבועות. <code>/מתחתלמים</code> שוב כדי לעלות.',
+    underwaterOff:'עלינו לאוויר 🌬️',
     pullLabel:'משיכה בחוט', bootLabel:'המגף של ליאב',
     toyLines:['יש נחש במגף שלי! 🐍', 'אל האינסוף ומעבר לו! 🚀', 'ידיים לשמיים! 🤠', 'יי־הא! 🐴', 'מישהו כתב את השם שלו על המגף שלי? 🥾', 'תמשכו שוב, יש לי עוד משפטים 🤠'],
     toyBoot:'יש נחש במגף שלי! 🐍',
@@ -634,23 +738,26 @@ const L = {
     cmd:{projects:'What I built', cv:'Where I worked', contact:'How to reach me', theme:'Next color theme, or <code>/theme pink</code>', lang:'לעברית', clear:'Start the chat over', help:'All commands'},
     cmdTheme: n => `Switched to <b>${n}</b>. <code>/theme</code> again for the next one.`,
     cmdContact: () => `Fastest: ${CONTACT(L.en)}.`,
-    cmdHelp: list => `My commands:<br>${list}<br>There are six secrets too. Ask "🎮 Any secrets here?"`,
+    cmdHelp: list => `My commands:<br>${list}<br>There are nine secrets too. Ask "🎮 Any secrets here?"`,
     gameQ:'🎮 Any secrets here?',
-    gameIntro: n => n ? `There are six secrets here, and you've found ${n}. Each one transforms the whole site: solve a riddle, type the answer in the chat, and watch.`
-                      : 'There are six secrets here 🤫 Each one transforms the whole site: solve a riddle, type the answer in the chat, and watch.',
+    gameIntro: n => n ? `There are nine secrets here, and you've found ${n}. Each one transforms the whole site: solve a riddle, type the answer in the chat, and watch.`
+                      : 'There are nine secrets here 🤫 Each one transforms the whole site: solve a riddle, type the answer in the chat, and watch.',
     riddles:[
       {q:'🕹️ Riddle: Every picture on a screen is made of thousands of tiny colored dots. What is each dot called?', hint:"Hint: this site's icon is made of them. It starts with p."},
       {q:'🐇 Riddle: In which movie does the hero have to choose between a red pill and a blue pill?', hint:'Hint: its heroes are Neo, Trinity and Morpheus.'},
       {q:'💾 Riddle: In which decade did people go online through the phone line, with beeps and screeches, and save files on floppy disks?', hint:'Hint: the __s. Type the number.'},
       {q:"🎮 Riddle: What's the name of Nintendo's small grey handheld console from 1989, the one with the green screen?", hint:'Hint: Game ___.'},
       {q:'🩻 Riddle: What kind of picture does a hospital take to see if a bone is broken?', hint:'Hint: an X-___.'},
-      {q:'🍎 Riddle: Which force makes everything you throw up come back down?', hint:"Hint: Newton figured it out when an apple fell on his head. It starts with g."}],
-    modeName:{pixel:'pixel mode', matrix:'matrix mode', nineties:'90s mode', gameboy:'Game Boy mode', xray:'X-ray mode', gravity:'gravity mode'},
+      {q:'🍎 Riddle: Which force makes everything you throw up come back down?', hint:"Hint: Newton figured it out when an apple fell on his head. It starts with g."},
+      {q:'💻 Riddle: What do you call pictures made only of keyboard letters and symbols, like # and *?', hint:'Hint: ___ art. Five letters, starts with A.'},
+      {q:"🦢 Riddle: What's the Japanese art of folding paper into shapes, like a swan?", hint:'Hint: it starts with O.'},
+      {q:'🐠 Riddle: Where do fish, corals and octopuses live?', hint:'Hint: under the ___.'}],
+    modeName:{pixel:'pixel mode', matrix:'matrix mode', nineties:'90s mode', gameboy:'Game Boy mode', xray:'X-ray mode', gravity:'gravity mode', ascii:'ASCII mode', origami:'origami mode', underwater:'underwater mode'},
     gameRight: (name, cmd) => `✓ Correct! You unlocked <b>${name}</b>. Turn it on or off: <code>/${cmd}</code>`,
     gameNext: n => `🏆 ${n}/${SECRETS.length}. Next one:`,
     gameWrong: hint => `Not quite 🙂 ${hint}`,
-    gameDone:`🏆 You found all six secrets! There's one more bonus for making it this far: ${TOUCH ? 'swipe <span class="en">↑↑↓↓←→←→</span> on the screen, then tap twice' : '<span class="en">↑↑↓↓←→←→BA</span> on your keyboard'} 🕹️`,
-    gameAllDone:`You already found all six 🏆 Turn them on with <code>/pixel</code> <code>/matrix</code> <code>/90s</code> <code>/gameboy</code> <code>/xray</code> <code>/gravity</code>. And the bonus: ${TOUCH ? 'swipe <span class="en">↑↑↓↓←→←→</span> on the screen, then tap twice' : '<span class="en">↑↑↓↓←→←→BA</span> on your keyboard'} 🕹️`,
+    gameDone:`🏆 You found all nine secrets! There's one more bonus for making it this far: ${TOUCH ? 'swipe <span class="en">↑↑↓↓←→←→</span> on the screen, then tap twice' : '<span class="en">↑↑↓↓←→←→BA</span> on your keyboard'} 🕹️`,
+    gameAllDone:`You already found all nine 🏆 Turn them on with <code>/pixel</code> <code>/matrix</code> <code>/90s</code> <code>/gameboy</code> <code>/xray</code> <code>/gravity</code> <code>/ascii</code> <code>/origami</code> <code>/underwater</code>. And the bonus: ${TOUCH ? 'swipe <span class="en">↑↑↓↓←→←→</span> on the screen, then tap twice' : '<span class="en">↑↑↓↓←→←→BA</span> on your keyboard'} 🕹️`,
     gameLast:"That's the last one left 🙂",
     gameBye:'No problem. The riddles will be here whenever you want 🎮',
     hintBtn:'💡 Hint', skipBtn:'⏭️ Another riddle', exitBtn:'Quit the game',
@@ -668,6 +775,12 @@ const L = {
     xrayOff:'Back to the surface ✨',
     gravityOn:'🍎 Gravity is on! Grab the pieces and throw them around. <code>/gravity</code> again, or the button up top, puts it all back.',
     gravityOff:'Everything is back in place ✨', gravBack:'⤴ Put it all back',
+    asciiOn:"💻 ASCII mode: the site got printed. My name is now drawn only with keyboard characters. <code>/ascii</code> again to go back.",
+    asciiOff:'Back from the printer ✨',
+    origamiOn:'🦢 Origami mode: everything is folded paper. Tap a letter of my name or a line, and it folds and opens. <code>/origami</code> again to go back.',
+    origamiOff:'All unfolded ✨',
+    underwaterOn:'🐠 We dived! Bubbles, fish, and everything floats. Every question you send rises in bubbles. <code>/underwater</code> again to come up.',
+    underwaterOff:'Back up for air 🌬️',
     pullLabel:'Pull the string', bootLabel:"Liav's boot",
     toyLines:["There's a snake in my boot! 🐍", 'To infinity and beyond! 🚀', 'Reach for the sky! 🤠', 'Yee-haw! 🐴', 'Somebody wrote their name on my boot? 🥾', 'Pull again, I have more lines 🤠'],
     toyBoot:"There's a snake in my boot! 🐍",
@@ -774,7 +887,7 @@ const store = { get:k => { try { return localStorage.getItem(k); } catch { retur
 const params = new URLSearchParams(location.search);
 const picker = document.getElementById('themes');
 function applyTheme(id, save){
-  if (save && (mode === 'matrix' || mode === 'gameboy' || mode === 'xray')) setMode(null);   // these have their own colors: picking a theme leaves them
+  if (save && ['matrix', 'gameboy', 'xray', 'ascii', 'underwater'].includes(mode)) setMode(null);   // these have their own colors: picking a theme leaves them
   const t = THEMES[id] || THEMES.orange;
   for (const [k,v] of Object.entries(t)){ document.documentElement.style.setProperty('--'+k, v); document.documentElement.style.setProperty('--t-'+k, v); }
   document.querySelector('meta[name="theme-color"]').content = t.bg;
@@ -873,7 +986,7 @@ function offer(){
 }
 async function ask(text, item){
   if (busy) return; busy = true; replies.innerHTML = '';
-  const id = run; if (document.documentElement.classList.contains('toy')) wings(1300);
+  const id = run; if (document.documentElement.classList.contains('toy')) wings(1300); if (mode === 'underwater') bubbleBurst();
   lastTick = bubble(text.startsWith('/') ? `<span class="cmd">${esc(text)}</span>` : esc(text), 'me');
   await sleep(250); if (lastTick) lastTick.textContent = '✓✓';   // delivered
   await sleep(350);
@@ -987,7 +1100,7 @@ document.addEventListener('keydown', e => {
 addEventListener('resize', closeMenu);
 
 // ---- slash commands: type "/" in the chat ----
-let mode = null;     // a secret site mode: 'pixel', 'matrix', 'nineties', 'gameboy', 'xray' or 'gravity'
+let mode = null;     // a secret site mode: 'pixel', 'matrix', 'nineties', 'gameboy', 'xray', 'gravity', 'ascii', 'origami' or 'underwater'
 const curTheme = () => document.documentElement.dataset.theme || 'orange';
 const CMDS = [
   {c:'projects', he:'פרויקטים', al:['פרויקטים','פרויקט'], run: t => ask(t, Q.find(i => i.a.some(l => l.cards)))},
@@ -1015,9 +1128,12 @@ const CMDS = [
       if (curTheme() !== 'toystory') themeWave('toystory', ...centerOf(document.getElementById('send')));
       ask(t, {q:t, a:[() => liftoff(), T.infinity]});
   }},
+  {c:'ascii',   hidden:true, al:['אסקי','asciiart','ascii-art'], run: t => toggleMode(t, 'ascii')},
+  {c:'origami', hidden:true, al:['אוריגמי','אוריגאמי','קיפול'], run: t => toggleMode(t, 'origami')},
+  {c:'underwater', hidden:true, al:['מתחתלמים','מתחתהמים','ים','צלילה','sea','ocean','dive'], run: t => toggleMode(t, 'underwater')},
   {c:'snake',  hidden:true, al:['סנייק','נחש'], run: t => ask(t, {q:t, a:[T.konami, {snake:true}]})},
 ];
-const MODE_WORDS = {pixel:['pixelOn','pixelOff'], matrix:['matrixOn','matrixOff'], nineties:['ninetiesOn','ninetiesOff'], gameboy:['gameboyOn','gameboyOff'], xray:['xrayOn','xrayOff'], gravity:['gravityOn','gravityOff']};
+const MODE_WORDS = {pixel:['pixelOn','pixelOff'], matrix:['matrixOn','matrixOff'], nineties:['ninetiesOn','ninetiesOff'], gameboy:['gameboyOn','gameboyOff'], xray:['xrayOn','xrayOff'], gravity:['gravityOn','gravityOff'], ascii:['asciiOn','asciiOff'], origami:['origamiOn','origamiOff'], underwater:['underwaterOn','underwaterOff']};
 function toggleMode(t, m){
   const on = mode !== m;
   setMode(on ? m : null);
@@ -1131,21 +1247,114 @@ function setMode(m){
     f.href = 'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap'; document.head.appendChild(f);
   }
   const change = () => {
-    document.documentElement.classList.remove('pixel', 'matrix', 'nineties', 'gameboy', 'xray', 'gravity');
+    document.documentElement.classList.remove('pixel', 'matrix', 'nineties', 'gameboy', 'xray', 'gravity', 'ascii', 'origami', 'underwater');
     if (m) document.documentElement.classList.add(m);
     toyUpdate();
     m === 'matrix' ? rainStart() : rainStop();
     m === 'xray' ? xrayStart() : xrayStop();
+    m === 'ascii' ? asciiStart() : asciiStop();
+    m === 'origami' ? origamiStart() : origamiStop();
+    m === 'underwater' ? seaStart() : seaStop();
   };
   if (prev === 'gravity') gravityStop();
   if (m === 'gravity' || prev === 'gravity'){ change(); if (m === 'gravity') gravityStart(); return; }   // gravity is motion, not a new look
   pixelWipe(change);
 }
 
+// ---- /ascii: the name redrawn in keyboard characters, sampled from the real letters ----
+let asciiPre = null, asciiTimer = 0;
+const RAMP = ' .:-=+*#%@';
+function asciiDraw(){
+  if (mode !== 'ascii') return;
+  const big = document.querySelector('header .big'); if (!big) return;
+  if (!asciiPre || !big.contains(asciiPre)){ asciiPre = document.createElement('pre'); asciiPre.className = 'asciiname'; asciiPre.setAttribute('aria-hidden', 'true'); big.appendChild(asciiPre); }
+  const r = big.getBoundingClientRect(), m = document.createElement('canvas').getContext('2d');
+  const fs = r.width < 520 ? 5 : 7;                                   // finer characters on a phone, so the name stays readable
+  m.font = fs + 'px ui-monospace,Consolas,"Courier New",monospace';
+  const cw = m.measureText('#').width || fs * .6, lh = fs;
+  const cols = Math.max(1, Math.floor(r.width / cw)), rows = Math.max(1, Math.floor(r.height / lh)), S = 3;
+  const c = document.createElement('canvas'); c.width = cols * S; c.height = rows * S;
+  const x = c.getContext('2d', {willReadFrequently: true});
+  x.scale(c.width / r.width, c.height / r.height); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#000';
+  for (const ch of big.querySelectorAll('.ch')){
+    const b = ch.getBoundingClientRect(), cs = getComputedStyle(ch);
+    x.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    x.fillText(ch.textContent, b.left - r.left + b.width / 2, b.top - r.top + b.height / 2);
+  }
+  const d = x.getImageData(0, 0, c.width, c.height).data; let out = '';
+  for (let y = 0; y < rows; y++){
+    for (let col = 0; col < cols; col++){
+      let a = 0;
+      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) a += d[((y * S + j) * c.width + col * S + i) * 4 + 3];
+      out += RAMP[Math.min(RAMP.length - 1, Math.floor(a / (S * S * 255) * RAMP.length))];
+    }
+    out += '\n';
+  }
+  asciiPre.textContent = out; asciiPre.style.setProperty('font-size', fs + 'px', 'important'); asciiPre.style.setProperty('line-height', fs + 'px', 'important'); asciiPre.style.width = r.width + 'px'; asciiPre.style.height = r.height + 'px';
+}
+const asciiResize = () => { clearTimeout(asciiTimer); asciiTimer = setTimeout(asciiDraw, 150); };
+function asciiStart(){ asciiDraw(); setTimeout(asciiDraw, 300); addEventListener('resize', asciiResize); }
+function asciiStop(){ removeEventListener('resize', asciiResize); if (asciiPre){ asciiPre.remove(); asciiPre = null; } }
+
+// ---- /origami: parts unfold on the way in; a tapped letter or line folds and opens again ----
+let unfoldTimer = 0;
+function origamiStart(){
+  const h = document.documentElement; h.classList.add('unfold');
+  clearTimeout(unfoldTimer); unfoldTimer = setTimeout(() => h.classList.remove('unfold'), 1400);
+}
+function origamiStop(){ clearTimeout(unfoldTimer); document.documentElement.classList.remove('unfold'); }
+document.addEventListener('click', e => {
+  if (mode !== 'origami' || reduce) return;
+  const t = e.target.closest('header .big .ch, header .two > div, header .tag'); if (!t) return;
+  t.classList.remove('ofold'); void t.offsetWidth; t.classList.add('ofold');
+  t.addEventListener('animationend', () => t.classList.remove('ofold'), {once: true});
+});
+
+// ---- /underwater: a sea behind the page, with bubbles and the odd fish ----
+let sea = null, seaTimers = [];
+const WEED = `<svg viewBox="0 0 90 170" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="7">
+  <path d="M20 170c-14-30 16-50 0-80s14-50 2-80" stroke="#1f8a5b"/><path d="M48 170c12-26-14-46 2-74s-10-44 4-70" stroke="#2fae6e"/>
+  <path d="M72 170c-10-22 12-36-2-58s8-30-2-48" stroke="#1a7a50"/></g></svg>`;
+function fishSvg(col){
+  return `<svg viewBox="0 0 46 26" aria-hidden="true"><path d="M8 13 0 3v20z" fill="${col}"/><ellipse cx="25" cy="13" rx="18" ry="10" fill="${col}"/>
+    <path d="M22 4q6 9 0 18" fill="none" stroke="#0004" stroke-width="2"/><circle cx="35" cy="10" r="2.6" fill="#053a5e"/></svg>`;
+}
+function seaBubble(x, size, dur, delay){
+  if (!sea) return;
+  const b = document.createElement('i'); b.className = 'bub';
+  Object.assign(b.style, {left: x + 'px', width: size + 'px', height: size + 'px', animationDuration: dur + 's', animationDelay: (delay || 0) + 's'});
+  b.addEventListener('animationend', () => b.remove()); sea.appendChild(b);
+}
+function fish(){
+  if (!sea) return;
+  const f = document.createElement('div'), back = Math.random() < .5, w = innerWidth;
+  f.className = 'fish' + (back ? ' back' : '');
+  f.innerHTML = fishSvg(['#ffcf5a', '#ff8a5c', '#7fe3ff', '#c9a7ff'][Math.floor(Math.random() * 4)]);
+  f.style.top = (12 + Math.random() * 62) + '%'; f.style.left = (back ? w + 20 : -60) + 'px';
+  f.style.setProperty('--dx', (back ? -(w + 100) : w + 100) + 'px'); f.style.animationDuration = (14 + Math.random() * 10) + 's';
+  f.addEventListener('animationend', () => f.remove()); sea.appendChild(f);
+}
+function bubbleBurst(){
+  if (!sea || reduce) return;
+  const r = document.getElementById('send').getBoundingClientRect();
+  for (let k = 0; k < 7; k++) seaBubble(r.left + r.width / 2 - 8 + Math.random() * 16, 5 + Math.random() * 9, 3 + Math.random() * 2, k * .07);
+}
+function seaStart(){
+  if (sea) return;
+  sea = document.createElement('div'); sea.id = 'sea'; sea.setAttribute('aria-hidden', 'true');
+  sea.innerHTML = `<div class="rays"></div><div class="floor"></div><div class="weed l">${WEED}</div><div class="weed r">${WEED}</div>`;
+  document.body.prepend(sea);
+  if (reduce) return;
+  for (let k = 0; k < 10; k++) seaBubble(Math.random() * innerWidth, 6 + Math.random() * 16, 7 + Math.random() * 6, -Math.random() * 8);
+  seaTimers.push(setInterval(() => { if (sea.querySelectorAll('.bub').length < 36) seaBubble(Math.random() * innerWidth, 6 + Math.random() * 18, 7 + Math.random() * 6); }, 420));
+  seaTimers.push(setInterval(fish, 6500)); setTimeout(fish, 900);
+}
+function seaStop(){ seaTimers.forEach(clearInterval); seaTimers = []; if (sea){ sea.remove(); sea = null; } }
+
 // ---- toystory extras: html.toy is the toystory theme outside the modes that bring their own look ----
 function toyUpdate(){
   const h = document.documentElement;
-  h.classList.toggle('toy', h.dataset.theme === 'toystory' && !['matrix', 'nineties', 'gameboy', 'xray'].some(m => h.classList.contains(m)));
+  h.classList.toggle('toy', h.dataset.theme === 'toystory' && !['matrix', 'nineties', 'gameboy', 'xray', 'ascii', 'origami', 'underwater'].some(m => h.classList.contains(m)));
 }
 let actx = null;
 function zip(up){                                      // the pull string's sound: a short sweep, made on the spot
@@ -1517,7 +1726,10 @@ const SECRETS = [
   {m:'nineties', cmd:'90s',    ans:['90','90s','nineties','1990','1990s','ניינטיז','שנותה90','שנותהתשעים','תשעים','התשעים']},
   {m:'gameboy',  cmd:'gameboy', ans:['gameboy','gameboys','gb','גיימבוי','גייםבוי','גימבוי','גיימבויי','גיים']},
   {m:'xray',     cmd:'xray',    ans:['xray','xrays','רנטגן','צילוםרנטגן','רנטגנים']},
-  {m:'gravity',  cmd:'gravity', ans:['gravity','כבידה','הכבידה','כוחהכבידה','כוחכבידה','גרביטציה','משיכה','כוחמשיכה','כוחהמשיכה']},
+  {m:'gravity',  cmd:'gravity', ans:['gravity','כבידה','הכבידה','כוחהכבידה','כוחכבידה','גרביטציה','משיכה','כוחמשיכה','כוחהמשיכה','כחהמשיכה','כחמשיכה']},
+  {m:'ascii',    cmd:'ascii',   ans:['ascii','asciiart','אסקי','אסקיי','אסקיארט','אמנותאסקי']},
+  {m:'origami',  cmd:'origami', ans:['origami','אוריגמי','אוריגאמי','אורגמי','אוריגמה']},
+  {m:'underwater', cmd:'underwater', ans:['underwater','underthesea','undersea','sea','thesea','ocean','theocean','ים','בים','הים','מים','מתחתלמים','מתחתלים','אוקיינוס','באוקיינוס','האוקיינוס']},
 ];
 const norm = t => t.toLowerCase().replace(/^\//, '').replace(/[\s'"`׳״’.\-!?־]/g, '');
 // lenient: "a pixel", "the matrix", "I think it's pixel", "שנות ה-90" all count
@@ -1645,6 +1857,7 @@ function setLang(l, save){
   document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = T[el.dataset.t]);
   document.getElementById('pull').setAttribute('aria-label', T.pullLabel); document.getElementById('boot').setAttribute('aria-label', T.bootLabel);
   nameLetters();
+  if (mode === 'ascii') setTimeout(asciiDraw, 1400);                 // the new name, once its letters have landed
   const lb = document.getElementById('lang'); lb.textContent = T.other; lb.setAttribute('aria-label', T.otherLabel);
   lb.lang = l === 'he' ? 'en' : 'he';
   document.getElementById('links').setAttribute('aria-label', T.links);
