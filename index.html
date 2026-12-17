@@ -52,6 +52,19 @@
     border:2px solid var(--ink);border-radius:999px;padding:6px 14px;
   }
   .side-links a:hover,.side-links a:focus-visible{background:var(--ink);color:var(--on-ink);outline:none}
+  /* email menu: mailto does nothing on a computer with no mail program, so offer web mail and copy too */
+  .mailmenu{
+    position:absolute;z-index:20;min-width:210px;padding:6px;border-radius:14px;
+    background:var(--card);color:var(--ink);border:2px solid var(--ink);box-shadow:0 18px 40px -16px rgba(0,0,0,.45);
+    display:grid;gap:2px;animation:pop .15s ease-out both
+  }
+  .mailmenu[hidden]{display:none}
+  .mailmenu .addr{font-size:12px;opacity:.7;padding:6px 10px 4px;direction:ltr;text-align:start}
+  .mailmenu a,.mailmenu button{
+    font:500 15px "Rubik",sans-serif;color:inherit;background:none;border:0;text-align:start;cursor:pointer;
+    padding:9px 10px;border-radius:9px;text-decoration:none
+  }
+  .mailmenu a:hover,.mailmenu button:hover,.mailmenu a:focus-visible,.mailmenu button:focus-visible{background:var(--ink);color:var(--on-ink);outline:none}
 
   .phone{
     background:var(--paper);border-radius:28px;border:6px solid var(--ink);
@@ -118,6 +131,22 @@
   .themes button:hover{transform:scale(1.12)}
   .themes button[aria-checked="true"]{outline:2px solid var(--ink);outline-offset:3px}
   .themes button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  /* theme decorations */
+  .wrap{position:relative;z-index:1}
+  html[data-theme=israel] body::before,html[data-theme=israel] body::after{
+    content:"";position:absolute;left:0;right:0;height:clamp(12px,2.2vh,20px);background:#0038b8;pointer-events:none;z-index:0
+  }
+  html[data-theme=israel] body::before{top:clamp(8px,1.6vh,16px)}
+  /* the stripes sit at the top and bottom of the page, not of the screen, so they never cover text */
+  html[data-theme=israel] body{position:relative;padding-block:calc(clamp(8px,1.6vh,16px) + clamp(12px,2.2vh,20px) + 14px)}
+  html[data-theme=israel] body::after{bottom:clamp(8px,1.6vh,16px)}
+  .themes button[data-theme=israel]{
+    background:linear-gradient(#fff 0 18%,#0038b8 18% 32%,#fff 32% 68%,#0038b8 68% 82%,#fff 82%)
+  }
+  html[data-theme=yellowblack] .av{background:#0d0d0d;color:#ffd400}
+  html[data-theme=yellowblack] body{
+    background:repeating-linear-gradient(135deg,#0d0d0d 0 26px,#151515 26px 52px)
+  }
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
   @media (max-width:780px){
@@ -144,8 +173,7 @@
     <p class="tag" data-t="tag"></p>
     <nav class="side-links" id="links">
       <a href="https://wa.me/000000000000" target="_blank" rel="noopener" data-t="wa"></a>
-      <a href="tel:000000000000" data-t="call"></a>
-      <a href="mailto:Liavbateman@gmail.com" data-t="email"></a>
+      <a href="mailto:Liavbateman@gmail.com" class="mail" data-t="email"></a>
       <a href="liav-bateman.vcf" download data-t="save"></a>
     </nav>
     <div class="themes" id="themes" role="radiogroup"><span data-t="color"></span></div>
@@ -162,9 +190,11 @@
     </form>
   </section>
 </div>
+<div class="mailmenu" id="mailmenu" role="menu" hidden></div>
 <script>
 const WA = 'https://wa.me/000000000000';
-const CONTACT = (l) => `<a href="${WA}" target="_blank" rel="noopener">${l.wa}</a> · <a href="tel:000000000000">000-000-0000</a> · <a href="mailto:Liavbateman@gmail.com">${l.email}</a>`;
+const MAIL = 'Liavbateman@gmail.com';
+const CONTACT = (l) => `<a href="${WA}" target="_blank" rel="noopener">${l.wa}</a> · <a href="mailto:${MAIL}" class="mail">${l.email}</a>`;
 
 // ---- all the words, in both languages ----
 const L = {
@@ -175,9 +205,9 @@ const L = {
     name:'ליאב<span>בייטמן.</span>', liav:'ליאב בייטמן',
     side1:'מצד אחד', sales:'איש מכירות.', side2:'מצד שני', side3:'ובינתיים', student:'סטודנט למדעי המדינה ויחסים בינלאומיים.',
     tag:'במקום לקרוא עליי, פשוט תשאלו.',
-    wa:'וואטסאפ', call:'חיוג', email:'מייל', save:'שמירת איש קשר', color:'צבע:', links:'יצירת קשר', colors:'ערכת צבע',
+    wa:'וואטסאפ', email:'מייל', mailApp:'אפליקציית המייל', mailCopy:'העתקת הכתובת', copied:'הועתק ✓', save:'שמירת איש קשר', color:'צבע:', links:'יצירת קשר', colors:'ערכת צבע',
     chat:'שיחה עם ליאב', qlabel:'שאלה לליאב', ph:'או תכתבו שאלה משלכם…', send:'שליחה',
-    themes:{orange:'כתום', electric:'חשמלי', night:'לילה', lime:'ליים', pink:'ורוד', sand:'חול'},
+    themes:{orange:'כתום', electric:'חשמלי', night:'לילה', lime:'ליים', pink:'ורוד', sand:'חול', israel:'כחול-לבן', yellowblack:'צהוב-שחור'},
     online: t => `זמין עכשיו · ${t} אצלי`,
     away:   t => `${t} אצלי · עכשיו לילה`,
     hello: h => h < 5 ? 'מה, עוד ערים? 🌙' : h < 12 ? 'בוקר טוב! ☀️' : h < 17 ? 'צהריים טובים!' : h < 22 ? 'ערב טוב!' : 'לילה טוב! 🌙',
@@ -220,9 +250,9 @@ const L = {
     name:'Liav<span>Bateman.</span>', liav:'Liav Bateman',
     side1:'On one side', sales:'a salesman.', side2:'On the other', side3:'Meanwhile', student:'a Political Science & International Relations student.',
     tag:'Instead of reading about me, just ask.',
-    wa:'WhatsApp', call:'Call', email:'Email', save:'Save contact', color:'Color:', links:'Contact', colors:'Color theme',
+    wa:'WhatsApp', email:'Email', mailApp:'Mail app', mailCopy:'Copy address', copied:'Copied ✓', save:'Save contact', color:'Color:', links:'Contact', colors:'Color theme',
     chat:'Chat with Liav', qlabel:'A question for Liav', ph:'Or ask your own question…', send:'Send',
-    themes:{orange:'Orange', electric:'Electric', night:'Night', lime:'Lime', pink:'Pink', sand:'Sand'},
+    themes:{orange:'Orange', electric:'Electric', night:'Night', lime:'Lime', pink:'Pink', sand:'Sand', israel:'Blue & White', yellowblack:'Yellow & Black'},
     online: t => `around now · ${t} in Israel`,
     away:   t => `${t} in Israel · it's night here`,
     hello: h => h < 5 ? 'Still up? 🌙' : h < 12 ? 'Good morning! ☀️' : h < 17 ? 'Good afternoon!' : h < 22 ? 'Good evening!' : 'Hey, night owl 🌙',
@@ -268,6 +298,8 @@ const THEMES = {
   lime:    {bg:'#d9ff3f', ink:'#111111', 'on-ink':'#d9ff3f', hl:'#5a3dff', paper:'#f7fbe6', card:'#ffffff', line:'#dfe8b8', link:'#d9ff3f', hot:'#5a3dff', 'on-hot':'#ffffff'},
   pink:    {bg:'#ffc2d1', ink:'#4a0e22', 'on-ink':'#ffe8ee', hl:'#c2185b', paper:'#fff6f8', card:'#ffffff', line:'#f3d3dc', link:'#ffc2d1', hot:'#c2185b', 'on-hot':'#ffffff'},
   sand:    {bg:'#eadfc8', ink:'#2a2118', 'on-ink':'#f7f1e5', hl:'#b4532a', paper:'#faf6ee', card:'#ffffff', line:'#e3d8c3', link:'#f0a27c', hot:'#b4532a', 'on-hot':'#ffffff'},
+  israel:  {bg:'#ffffff', ink:'#0a2a6b', 'on-ink':'#ffffff', hl:'#0038b8', paper:'#f3f6ff', card:'#ffffff', line:'#d5def5', link:'#a9c1ff', hot:'#0038b8', 'on-hot':'#ffffff'},
+  yellowblack:{bg:'#0d0d0d', ink:'#ffd400', 'on-ink':'#0d0d0d', hl:'#ffffff', paper:'#161616', card:'#222222', line:'#333333', link:'#5a4300', hot:'#ffd400', 'on-hot':'#0d0d0d'},
 };
 const store = { get:k => { try { return localStorage.getItem(k); } catch { return null; } },
                 set:(k,v) => { try { localStorage.setItem(k,v); } catch {} } };
@@ -277,6 +309,11 @@ function applyTheme(id, save){
   const t = THEMES[id] || THEMES.orange;
   for (const [k,v] of Object.entries(t)) document.documentElement.style.setProperty('--'+k, v);
   document.querySelector('meta[name="theme-color"]').content = t.bg;
+  // the tab icon follows the theme too: the same bubble as favicon.svg, in this theme's colors
+  const stripes = id === 'israel' ? '<rect y="4" width="64" height="4" fill="#0038b8"/><rect y="56" width="64" height="4" fill="#0038b8"/>' : '';
+  const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${t.bg}"/>${stripes}<path d="M14 16h36a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H30l-10 8v-8h-6a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6z" fill="${t.ink}"/><text x="32" y="38" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="17" fill="${t.bg}">LB</text></svg>`;
+  document.querySelector('link[rel="icon"]').href = 'data:image/svg+xml,' + encodeURIComponent(icon);
+  document.documentElement.dataset.theme = THEMES[id] ? id : 'orange';   // for theme decorations in CSS
   picker.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
   if (save) store.set('theme', id);
 }
@@ -350,6 +387,49 @@ function status(){
   document.getElementById('dot').classList.toggle('away', night);
 }
 setInterval(() => T && status(), 30000);
+
+// ---- email menu ----
+const menu = document.getElementById('mailmenu');
+let menuFrom = null;
+function closeMenu(){ if (!menu.hidden){ menu.hidden = true; if (menuFrom) menuFrom.focus(); menuFrom = null; } }
+function openMenu(link){
+  menuFrom = link;
+  const enc = encodeURIComponent(MAIL);
+  menu.innerHTML = `<div class="addr">${MAIL}</div>
+    <a role="menuitem" href="https://mail.google.com/mail/?view=cm&fs=1&to=${enc}" target="_blank" rel="noopener">Gmail</a>
+    <a role="menuitem" href="https://outlook.live.com/mail/0/deeplink/compose?to=${enc}" target="_blank" rel="noopener">Outlook</a>
+    <a role="menuitem" href="mailto:${MAIL}">${T.mailApp}</a>
+    <button role="menuitem" type="button" id="mailcopy">${T.mailCopy}</button>`;
+  menu.hidden = false;
+  const r = link.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+  let x = (T.dir === 'rtl' ? r.right - w : r.left) + scrollX;
+  x = Math.max(8 + scrollX, Math.min(x, scrollX + innerWidth - w - 8));
+  let y = r.bottom + 6 + scrollY;
+  if (r.bottom + h + 12 > innerHeight) y = r.top - h - 6 + scrollY;   // no room below: open upward
+  menu.style.left = x + 'px'; menu.style.top = y + 'px';
+  document.getElementById('mailcopy').onclick = async e => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(MAIL); }
+    catch { const t = document.createElement('textarea'); t.value = MAIL; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    b.textContent = T.copied; setTimeout(closeMenu, 900);
+  };
+  menu.querySelector('[role=menuitem]').focus();
+}
+document.addEventListener('click', e => {
+  const link = e.target.closest('a.mail');
+  if (link){ e.preventDefault(); menu.hidden || menuFrom !== link ? openMenu(link) : closeMenu(); return; }
+  if (!menu.contains(e.target)) closeMenu();
+  else if (e.target.closest('a[role=menuitem]')) setTimeout(closeMenu, 0);
+});
+document.addEventListener('keydown', e => {
+  if (menu.hidden) return;
+  if (e.key === 'Escape') closeMenu();
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    const items = [...menu.querySelectorAll('[role=menuitem]')], i = items.indexOf(document.activeElement);
+    items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); e.preventDefault();
+  }
+});
+addEventListener('resize', closeMenu);
 
 // ---- language ----
 function setLang(l, save){
