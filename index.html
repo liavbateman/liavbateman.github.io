@@ -577,6 +577,22 @@ const THEMES = {
   bluewhite:{bg:'#ffffff', ink:'#0a2a6b', 'on-ink':'#ffffff', hl:'#1d4ed8', paper:'#f3f6ff', card:'#ffffff', line:'#d5def5', link:'#a9c1ff', hot:'#1d4ed8', 'on-hot':'#ffffff'},
   yellowblack:{bg:'#0d0d0d', ink:'#ffd400', 'on-ink':'#0d0d0d', hl:'#ffffff', paper:'#161616', card:'#222222', line:'#333333', link:'#5a4300', hot:'#ffd400', 'on-hot':'#0d0d0d'},
 };
+// ---- visit counting: GoatCounter (no cookies, no personal data, so no consent banner). Besides page views it
+// counts what was clicked: which question buttons, commands, secrets, themes, links. What a visitor types
+// is never sent: a typed question only counts as the topic it matched. Dashboard: https://<GC_CODE>.goatcounter.com
+const GC_CODE = 'liavbateman';
+const gcQueue = [];
+function track(name){
+  const ev = {path: name, title: name, event: true};
+  if (window.goatcounter && goatcounter.count) goatcounter.count(ev); else gcQueue.push(ev);
+}
+(() => {
+  const sc = document.createElement('script'); sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
+  sc.dataset.goatcounter = `https://${GC_CODE}.goatcounter.com/count`;
+  sc.onload = () => { while (gcQueue.length && window.goatcounter && goatcounter.count) goatcounter.count(gcQueue.shift()); };
+  document.head.appendChild(sc);
+})();
+
 const store = { get:k => { try { return localStorage.getItem(k); } catch { return null; } },
                 set:(k,v) => { try { localStorage.setItem(k,v); } catch {} } };
 const params = new URLSearchParams(location.search);
@@ -591,7 +607,7 @@ function applyTheme(id, save){
   document.documentElement.dataset.theme = THEMES[id] ? id : 'orange';   // for theme decorations in CSS
   document.documentElement.style.setProperty('--pixicon', `url("data:image/svg+xml,${encodeURIComponent(iconSvg(t, id))}")`);   // pixel mode avatar
   document.querySelectorAll('.themes button').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
-  if (save) store.set('theme', id);
+  if (save){ store.set('theme', id); track('theme/' + id); }
 }
 for (const [id,t] of Object.entries(THEMES)){
   const b = document.createElement('button');
@@ -674,7 +690,7 @@ function offer(){
   }
   for (const item of Q) if (game.on ? item.hot : (item.game ? found.size < 3 : !asked.has(item.q) || item.hot)){
     const b = document.createElement('button'); b.type = 'button'; b.textContent = item.q; if (item.hot) b.className = 'hot';
-    b.onclick = () => ask(item.q, item);
+    b.onclick = () => { track('ask/' + enQ(item)); ask(item.q, item); };
     replies.appendChild(b);
   }
 }
@@ -697,7 +713,9 @@ document.getElementById('ask').addEventListener('submit', e => {
   if (text.startsWith('/')) return runCommand(text);
   const low = text.toLowerCase();
   // price, availability and anything specific: better answered by Liav himself
-  ask(text, T.personal.test(low) ? null : Q.find(i => i.k.some(k => low.includes(k))));
+  const item = T.personal.test(low) ? null : Q.find(i => i.k.some(k => low.includes(k)));
+  track('typed/' + (item ? enQ(item) : T.personal.test(low) ? '(price or availability)' : '(no match)'));
+  ask(text, item);
 });
 
 function status(){
@@ -766,6 +784,16 @@ function openMenu(link){
   menu.querySelector('[role=menuitem]').focus();
 }
 document.addEventListener('click', e => {
+  const a = e.target.closest('a[href], #mailcopy');
+  if (!a) return;
+  if (a.matches('a.contact, a.mail')) return track('contact/menu');
+  if (a.id === 'mailcopy') return track('contact/copy address');
+  const h = a.getAttribute('href');
+  if (a.id === 'gmail') return track('contact/Gmail');
+  track(h.includes('wa.me') ? 'contact/WhatsApp' : h.startsWith('mailto:') ? 'contact/mail app' : h.includes('outlook.') ? 'contact/Outlook'
+      : h.includes('linkedin.com') ? 'link/LinkedIn' : h.includes('github.com') ? 'link/GitHub ' + h.replace(/^https:\/\/github\.com\/?/, '') : 'link/' + h);
+}, true);
+document.addEventListener('click', e => {
   const link = e.target.closest('a.mail, a.contact');
   if (link){ e.preventDefault(); menu.hidden || menuFrom !== link ? openMenu(link) : closeMenu(); return; }
   if (!menu.contains(e.target)) closeMenu();
@@ -811,9 +839,11 @@ function toggleMode(t, m){
   if (on) markFound(m);
   ask(t, {q:t, a:[T[MODE_WORDS[m][on ? 0 : 1]]]});
 }
+const enQ = item => { const i = Q.indexOf(item); return i >= 0 ? L.en.Q(L.en)[i].q : '?'; };
 function runCommand(text){
   const [w = '', ...rest] = text.slice(1).trim().split(/\s+/);
   const name = w.toLowerCase(), cmd = CMDS.find(c => c.c === name || c.al.includes(name));
+  track('command/' + (cmd ? cmd.c : '(unknown)'));
   if (!cmd) return ask(text, {q:text, a:[T.cmdUnknown(w)]});
   cmd.run(text, rest.join(' ').toLowerCase());
 }
@@ -839,7 +869,7 @@ const queueFit = () => { if (!fitQueued){ fitQueued = true; requestAnimationFram
 function chatFull(on){
   if (on === root.classList.contains('chatfull')) return;
   root.classList.toggle('chatfull', on);
-  if (on){ fitChat(); log.scrollTop = log.scrollHeight; history.pushState({chat:1}, ''); nameAnim(log.querySelector('.pname'), 'intro'); }
+  if (on){ fitChat(); log.scrollTop = log.scrollHeight; history.pushState({chat:1}, ''); track('chat/full screen'); nameAnim(log.querySelector('.pname'), 'intro'); }
   else { qIn.blur(); if (history.state && history.state.chat) history.back(); document.getElementById('phone').scrollIntoView({block:'nearest'}); }
 }
 qIn.addEventListener('focus', () => { if (narrow.matches) chatFull(true); });
@@ -1001,6 +1031,7 @@ addEventListener('touchend', e => {
 let snake = null;
 function snakeGame(){
   if (snake) snake.stop();
+  track('bonus/snake');
   const N = 16, wrap = document.createElement('div'); wrap.className = 'snake';
   wrap.innerHTML = `<div class="sbar"><span></span><span></span></div><canvas width="256" height="256" tabindex="0" role="img"></canvas><button type="button" hidden></button>`;
   log.appendChild(wrap); log.scrollTop = log.scrollHeight;
@@ -1101,7 +1132,7 @@ function updateTrophy(pop){
 }
 function markFound(m){
   if (found.has(m)) return;
-  found.add(m); store.set('secrets', JSON.stringify([...found])); updateTrophy(true);
+  found.add(m); store.set('secrets', JSON.stringify([...found])); updateTrophy(true); track('secret/' + m);
 }
 // the next riddle not yet solved, after riddle i (going round)
 function nextRiddle(i){
@@ -1110,6 +1141,7 @@ function nextRiddle(i){
 }
 function gameStart(){
   const i = nextRiddle(-1);
+  track('game/riddles');
   if (i < 0){ game.on = false; return [T.gameAllDone]; }
   game.on = true; game.cur = i;
   return [T.gameIntro(found.size), T.riddles[i].q];
@@ -1212,7 +1244,7 @@ function setLang(l, save){
   document.getElementById('q').placeholder = T.ph;
   document.getElementById('send').setAttribute('aria-label', T.send);
   status(); updateTrophy(); document.getElementById('back').setAttribute('aria-label', T.back);
-  if (save) store.set('lang', l);
+  if (save){ store.set('lang', l); track('language/' + l); }
   start();
 }
 document.getElementById('lang').onclick = () => setLang(lang === 'he' ? 'en' : 'he', true);
