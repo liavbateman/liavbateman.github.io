@@ -384,6 +384,8 @@
   /* theme decorations */
   .wrap{position:relative;z-index:1}
   html[data-theme=yellowblack] .av{background:#0d0d0d;color:#ffd400}
+  /* toystory: a blue sky with puffy white clouds, like a kid's bedroom wallpaper; Woody-ish yellow and Buzz-ish purple and green */
+  html[data-theme=toystory] body{background:#6ec1f0 url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='340'%20height='250'%3E%3Cg%20transform='translate(24%2034)'%3E%3Cg%20fill='white'%3E%3Ccircle%20cx='30'%20cy='30'%20r='22'/%3E%3Ccircle%20cx='60'%20cy='19'%20r='29'/%3E%3Ccircle%20cx='91'%20cy='31'%20r='21'/%3E%3Crect%20x='8'%20y='30'%20width='104'%20height='23'%20rx='11.5'/%3E%3C/g%3E%3C/g%3E%3Cg%20transform='translate(196%20150)%20scale(.78)'%3E%3Cg%20fill='white'%3E%3Ccircle%20cx='30'%20cy='30'%20r='22'/%3E%3Ccircle%20cx='60'%20cy='19'%20r='29'/%3E%3Ccircle%20cx='91'%20cy='31'%20r='21'/%3E%3Crect%20x='8'%20y='30'%20width='104'%20height='23'%20rx='11.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0/340px 250px}
   html[data-theme=yellowblack] body{
     background:repeating-linear-gradient(135deg,#0d0d0d 0 26px,#151515 26px 52px)
   }
@@ -396,6 +398,8 @@
     .two{margin-top:14px}
     .tag{display:none}
     .phone{height:72dvh;min-height:460px}
+    .themes{flex-wrap:wrap;row-gap:8px}
+    .themes span{flex-basis:100%}        /* the label on its own row, so all the colors fit in one */
   }
   /* On a phone, typing opens the chat full screen, like a messaging app: the header at the top and the
      input right above the keyboard. --vvh follows the visible part of the screen (visualViewport). */
@@ -530,7 +534,7 @@ const L = {
     gravityOff:'הכל חזר למקום ✨', gravBack:'⤴ להחזיר הכל למקום',
     konami:`<span class="en">↑↑↓↓←→←→BA</span>… אתם מכירים את הקוד 🕹️ הבונוס: סנייק. ${TOUCH ? 'מחליקים על הלוח כדי לפנות.' : 'החצים במקלדת מזיזים.'}`,
     snake:{score:'ניקוד', best:'שיא', start: TOUCH ? 'החליקו כדי להתחיל' : 'לחצו על חץ כדי להתחיל', over:'נפסלתם!', again:'עוד פעם', newBest:'שיא חדש! 🏆'},
-    themes:{orange:'כתום', electric:'חשמלי', night:'לילה', lime:'ליים', pink:'ורוד', sand:'חול', bluewhite:'כחול-לבן', yellowblack:'צהוב-שחור'},
+    themes:{orange:'כתום', electric:'חשמלי', night:'לילה', lime:'ליים', pink:'ורוד', sand:'חול', bluewhite:'כחול-לבן', yellowblack:'צהוב-שחור', toystory:'צעצוע של סיפור'},
     online: t => `זמין עכשיו · ${t} אצלי`,
     away:   t => `${t} אצלי · עכשיו לילה`,
     hello: h => h < 5 ? 'מה, עוד ערים? 🌙' : h < 12 ? 'בוקר טוב! ☀️' : h < 17 ? 'צהריים טובים!' : h < 22 ? 'ערב טוב!' : 'לילה טוב! 🌙',
@@ -624,7 +628,7 @@ const L = {
     gravityOff:'Everything is back in place ✨', gravBack:'⤴ Put it all back',
     konami:`<span class="en">↑↑↓↓←→←→BA</span>… you know the code 🕹️ Your bonus: Snake. ${TOUCH ? 'Swipe on the board to turn.' : 'Use the arrow keys.'}`,
     snake:{score:'Score', best:'Best', start: TOUCH ? 'Swipe to start' : 'Press an arrow to start', over:'Game over!', again:'Play again', newBest:'New best! 🏆'},
-    themes:{orange:'Orange', electric:'Electric', night:'Night', lime:'Lime', pink:'Pink', sand:'Sand', bluewhite:'Blue & White', yellowblack:'Yellow & Black'},
+    themes:{orange:'Orange', electric:'Electric', night:'Night', lime:'Lime', pink:'Pink', sand:'Sand', bluewhite:'Blue & White', yellowblack:'Yellow & Black', toystory:'Toy Story'},
     online: t => `around now · ${t} in Israel`,
     away:   t => `${t} in Israel · it's night here`,
     hello: h => h < 5 ? 'Still up? 🌙' : h < 12 ? 'Good morning! ☀️' : h < 17 ? 'Good afternoon!' : h < 22 ? 'Good evening!' : 'Hey, night owl 🌙',
@@ -699,6 +703,7 @@ const THEMES = {
   sand:    {bg:'#eadfc8', ink:'#2a2118', 'on-ink':'#f7f1e5', hl:'#b4532a', paper:'#faf6ee', card:'#ffffff', line:'#e3d8c3', link:'#f0a27c', hot:'#b4532a', 'on-hot':'#ffffff'},
   bluewhite:{bg:'#ffffff', ink:'#0a2a6b', 'on-ink':'#ffffff', hl:'#1d4ed8', paper:'#f3f6ff', card:'#ffffff', line:'#d5def5', link:'#a9c1ff', hot:'#1d4ed8', 'on-hot':'#ffffff'},
   yellowblack:{bg:'#0d0d0d', ink:'#ffd400', 'on-ink':'#0d0d0d', hl:'#ffffff', paper:'#161616', card:'#222222', line:'#333333', link:'#5a4300', hot:'#ffd400', 'on-hot':'#0d0d0d'},
+  toystory:{bg:'#6ec1f0', ink:'#13294b', 'on-ink':'#ffffff', hl:'#4b2a8a', paper:'#fffaf0', card:'#ffffff', line:'#e6dcc4', link:'#9be15d', hot:'#ffcf3a', 'on-hot':'#13294b'},
 };
 // ---- visit counting: GoatCounter (no cookies, no personal data, so no consent banner). Besides page views it
 // counts what was clicked: which question buttons, commands, secrets, themes, links. What a visitor types
