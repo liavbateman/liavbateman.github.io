@@ -301,10 +301,9 @@
   [dir=rtl] .back svg{transform:scaleX(-1)}
   .back:focus-visible{outline:2px solid currentColor}
   html.chatfull,html.chatfull body{overflow:hidden;overscroll-behavior:none}
-  html.chatfull body{position:fixed;top:var(--locky,0);left:0;right:0}     /* the page behind can't move */
   html.chatfull .log{scroll-behavior:auto;overscroll-behavior:contain}
   html.chatfull .phone{
-    position:fixed;left:0;right:0;top:0;height:var(--vvh,100dvh);min-height:0;width:auto;margin:0;z-index:60;
+    position:fixed;left:0;right:0;top:0;height:var(--vvh,100dvh);transform:translateY(var(--vvt,0px));min-height:0;width:auto;margin:0;z-index:60;
     border:0;border-radius:0;box-shadow:none;padding:0;animation:none
   }
   html.chatfull .who{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px}
@@ -808,37 +807,30 @@ function runCommand(text){
 const qIn = document.getElementById('q'), cmdBox = document.getElementById('cmdmenu');
 
 // ---- full-screen chat on phones ----
-// iPhone moves the whole page when the keyboard opens. To keep the chat still: the page behind is locked in
-// place (body fixed at its scroll position), the chat is opened before the keyboard starts (on the first
-// touch, not on focus), its height follows the visible area once per frame, and any page shift is undone.
+// When the keyboard opens, iPhone shrinks and shifts the visible area. The chat follows it: its height is the
+// visible height and it moves down by the shift (a transform, updated at most once per frame). Locking the page
+// with body{position:fixed} made iPhone lose the chat, so the page itself is left alone.
 const narrow = matchMedia('(max-width:780px)'), root = document.documentElement;
-let lockY = 0, fitQueued = false;
+let fitQueued = false;
 const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
 function fitChat(){
   fitQueued = false;
   if (!root.classList.contains('chatfull')) return;
   const v = window.visualViewport, stick = nearBottom();
   root.style.setProperty('--vvh', Math.round(v ? v.height : innerHeight) + 'px');
-  if (v && v.offsetTop) scrollTo(0, 0);              // iPhone shifted the page up: put it back
+  root.style.setProperty('--vvt', Math.round(v ? v.offsetTop : 0) + 'px');
   if (stick) log.scrollTop = log.scrollHeight;        // stay at the newest message, unless reading older ones
 }
 const queueFit = () => { if (!fitQueued){ fitQueued = true; requestAnimationFrame(fitChat); } };
 function chatFull(on){
   if (on === root.classList.contains('chatfull')) return;
-  if (on){
-    lockY = scrollY; root.style.setProperty('--locky', -lockY + 'px');
-    root.classList.add('chatfull'); fitChat(); log.scrollTop = log.scrollHeight;
-    history.pushState({chat:1}, '');
-  } else {
-    root.classList.remove('chatfull'); qIn.blur(); scrollTo(0, lockY);
-    if (history.state && history.state.chat) history.back();
-  }
+  root.classList.toggle('chatfull', on);
+  if (on){ fitChat(); log.scrollTop = log.scrollHeight; history.pushState({chat:1}, ''); }
+  else { qIn.blur(); if (history.state && history.state.chat) history.back(); document.getElementById('phone').scrollIntoView({block:'nearest'}); }
 }
-const openChat = () => { if (narrow.matches) chatFull(true); };
-qIn.addEventListener('pointerdown', openChat);    // before the keyboard starts to open
-qIn.addEventListener('focus', openChat);
+qIn.addEventListener('focus', () => { if (narrow.matches) chatFull(true); });
 document.getElementById('back').onclick = () => chatFull(false);
-addEventListener('popstate', () => { if (root.classList.contains('chatfull')){ root.classList.remove('chatfull'); qIn.blur(); scrollTo(0, lockY); } });   // the phone's back gesture
+addEventListener('popstate', () => { if (root.classList.contains('chatfull')){ root.classList.remove('chatfull'); qIn.blur(); } });   // the phone's back gesture
 narrow.addEventListener('change', e => { if (!e.matches) chatFull(false); });
 if (window.visualViewport){ visualViewport.addEventListener('resize', queueFit); visualViewport.addEventListener('scroll', queueFit); }
 addEventListener('resize', queueFit);
