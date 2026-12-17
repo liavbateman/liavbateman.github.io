@@ -280,16 +280,6 @@
   .themes button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   /* theme decorations */
   .wrap{position:relative;z-index:1}
-  html[data-theme=israel] body::before,html[data-theme=israel] body::after{
-    content:"";position:absolute;left:0;right:0;height:clamp(12px,2.2vh,20px);background:#0038b8;pointer-events:none;z-index:0
-  }
-  html[data-theme=israel] body::before{top:clamp(8px,1.6vh,16px)}
-  /* the stripes sit at the top and bottom of the page, not of the screen, so they never cover text */
-  html[data-theme=israel] body{position:relative;padding-block:calc(clamp(8px,1.6vh,16px) + clamp(12px,2.2vh,20px) + 14px)}
-  html[data-theme=israel] body::after{bottom:clamp(8px,1.6vh,16px)}
-  .themes button[data-theme=israel]{
-    background:linear-gradient(#fff 0 18%,#0038b8 18% 32%,#fff 32% 68%,#0038b8 68% 82%,#fff 82%)
-  }
   html[data-theme=yellowblack] .av{background:#0d0d0d;color:#ffd400}
   html[data-theme=yellowblack] body{
     background:repeating-linear-gradient(135deg,#0d0d0d 0 26px,#151515 26px 52px)
@@ -411,7 +401,7 @@ const L = {
     ninetiesOff:'חזרנו להווה ✨',
     konami:`<span class="en">↑↑↓↓←→←→BA</span>… אתם מכירים את הקוד 🕹️ הבונוס: סנייק. ${TOUCH ? 'מחליקים על הלוח כדי לפנות.' : 'החצים במקלדת מזיזים.'}`,
     snake:{score:'ניקוד', best:'שיא', start: TOUCH ? 'החליקו כדי להתחיל' : 'לחצו על חץ כדי להתחיל', over:'נפסלתם!', again:'עוד פעם', newBest:'שיא חדש! 🏆'},
-    themes:{orange:'כתום', electric:'חשמלי', night:'לילה', lime:'ליים', pink:'ורוד', sand:'חול', israel:'כחול-לבן', yellowblack:'צהוב-שחור'},
+    themes:{orange:'כתום', electric:'חשמלי', night:'לילה', lime:'ליים', pink:'ורוד', sand:'חול', bluewhite:'כחול-לבן', yellowblack:'צהוב-שחור'},
     online: t => `זמין עכשיו · ${t} אצלי`,
     away:   t => `${t} אצלי · עכשיו לילה`,
     hello: h => h < 5 ? 'מה, עוד ערים? 🌙' : h < 12 ? 'בוקר טוב! ☀️' : h < 17 ? 'צהריים טובים!' : h < 22 ? 'ערב טוב!' : 'לילה טוב! 🌙',
@@ -496,7 +486,7 @@ const L = {
     ninetiesOff:'Back to the present ✨',
     konami:`<span class="en">↑↑↓↓←→←→BA</span>… you know the code 🕹️ Your bonus: Snake. ${TOUCH ? 'Swipe on the board to turn.' : 'Use the arrow keys.'}`,
     snake:{score:'Score', best:'Best', start: TOUCH ? 'Swipe to start' : 'Press an arrow to start', over:'Game over!', again:'Play again', newBest:'New best! 🏆'},
-    themes:{orange:'Orange', electric:'Electric', night:'Night', lime:'Lime', pink:'Pink', sand:'Sand', israel:'Blue & White', yellowblack:'Yellow & Black'},
+    themes:{orange:'Orange', electric:'Electric', night:'Night', lime:'Lime', pink:'Pink', sand:'Sand', bluewhite:'Blue & White', yellowblack:'Yellow & Black'},
     online: t => `around now · ${t} in Israel`,
     away:   t => `${t} in Israel · it's night here`,
     hello: h => h < 5 ? 'Still up? 🌙' : h < 12 ? 'Good morning! ☀️' : h < 17 ? 'Good afternoon!' : h < 22 ? 'Good evening!' : 'Hey, night owl 🌙',
@@ -559,8 +549,7 @@ function iconSvg(t, id){
   ICON_PIXELS.forEach((row, y) => [...row].forEach((c, x) => {
     if (c !== '.') cells += `<rect x="${x*4}" y="${(y+4)*4}" width="4" height="4" fill="${c === 'd' ? t.hl : t.ink}"/>`;
   }));
-  const stripes = id === 'israel' ? '<rect y="4" width="64" height="4" fill="#0038b8"/><rect y="56" width="64" height="4" fill="#0038b8"/>' : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges"><rect width="64" height="64" rx="14" fill="${t.bg}" shape-rendering="auto"/>${stripes}${cells}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges"><rect width="64" height="64" rx="14" fill="${t.bg}" shape-rendering="auto"/>${cells}</svg>`;
 }
 
 const THEMES = {
@@ -570,7 +559,7 @@ const THEMES = {
   lime:    {bg:'#d9ff3f', ink:'#111111', 'on-ink':'#d9ff3f', hl:'#5a3dff', paper:'#f7fbe6', card:'#ffffff', line:'#dfe8b8', link:'#d9ff3f', hot:'#5a3dff', 'on-hot':'#ffffff'},
   pink:    {bg:'#ffc2d1', ink:'#4a0e22', 'on-ink':'#ffe8ee', hl:'#c2185b', paper:'#fff6f8', card:'#ffffff', line:'#f3d3dc', link:'#ffc2d1', hot:'#c2185b', 'on-hot':'#ffffff'},
   sand:    {bg:'#eadfc8', ink:'#2a2118', 'on-ink':'#f7f1e5', hl:'#b4532a', paper:'#faf6ee', card:'#ffffff', line:'#e3d8c3', link:'#f0a27c', hot:'#b4532a', 'on-hot':'#ffffff'},
-  israel:  {bg:'#ffffff', ink:'#0a2a6b', 'on-ink':'#ffffff', hl:'#0038b8', paper:'#f3f6ff', card:'#ffffff', line:'#d5def5', link:'#a9c1ff', hot:'#0038b8', 'on-hot':'#ffffff'},
+  bluewhite:{bg:'#ffffff', ink:'#0a2a6b', 'on-ink':'#ffffff', hl:'#1d4ed8', paper:'#f3f6ff', card:'#ffffff', line:'#d5def5', link:'#a9c1ff', hot:'#1d4ed8', 'on-hot':'#ffffff'},
   yellowblack:{bg:'#0d0d0d', ink:'#ffd400', 'on-ink':'#0d0d0d', hl:'#ffffff', paper:'#161616', card:'#222222', line:'#333333', link:'#5a4300', hot:'#ffd400', 'on-hot':'#0d0d0d'},
 };
 const store = { get:k => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -596,7 +585,8 @@ for (const [id,t] of Object.entries(THEMES)){
   b.onclick = () => themeWave(id, ...centerOf(b));
   picker.appendChild(b);
 }
-let theme = params.get('theme'); if (!THEMES[theme]) theme = store.get('theme');
+const OLD_THEMES = {israel:'bluewhite'};   // renamed themes, for old links and saved choices
+let theme = params.get('theme'); theme = OLD_THEMES[theme] || theme; if (!THEMES[theme]) theme = OLD_THEMES[store.get('theme')] || store.get('theme');
 applyTheme(THEMES[theme] ? theme : 'orange');
 
 // ---- chat ----
