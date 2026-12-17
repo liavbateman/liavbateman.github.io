@@ -521,6 +521,24 @@
     html.underwater header > *,html.underwater header .big .ch,html.underwater .phone,#sea .rays,#sea .weed{animation:none !important}
     html.origami.unfold header > *,html.origami.unfold .phone,html.origami .msg{animation:none !important}
   }
+  /* small touches: eyes on the avatar, the paper plane, achievements, doodles */
+  .av{align-content:center;gap:2px;line-height:1}
+  .av > span{font-size:12px}
+  .eyes{display:flex;gap:5px}
+  .eyes b{width:9px;height:8px;background:#fff;border-radius:2px;position:relative;overflow:hidden;transition:transform .07s;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+  .eyes b::after{content:'';position:absolute;width:4px;height:4px;background:#111;left:calc(50% - 2px + var(--ex,0px));top:calc(50% - 2px + var(--ey,0px));transition:left .12s,top .12s}
+  .eyes.blink b{transform:scaleY(.12)}
+  html.pixel .eyes{display:none}
+  html.nineties .av > span,html.gameboy .av > span{font-size:9px} html.nineties .eyes b{width:7px;height:6px}
+  .plane{position:fixed;left:0;top:0;width:40px;height:40px;z-index:70;pointer-events:none}
+  .plane svg{display:block;width:100%;height:100%}
+  form button.draw{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+  form button.draw[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
+  .pad{flex:1 1 100%;display:flex;flex-direction:column;gap:6px}
+  .pad canvas{width:100%;height:150px;border:2px dashed var(--ink);border-radius:12px;touch-action:none;cursor:crosshair;background:var(--card)}
+  .pad small{opacity:.7;font-size:12px}
+  .pad .row{display:flex;gap:6px;flex-wrap:wrap}
+  .msg img.doodle{display:block;width:220px;max-width:100%;border-radius:10px;margin-bottom:4px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
   @media (max-width:780px){
@@ -591,13 +609,14 @@
   </header>
 
   <section class="phone" id="phone">
-    <div class="who"><button type="button" class="back" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="av" aria-hidden="true">LB</div><div><span data-t="liav"></span><small><span class="dot" id="dot"></span><span id="status"></span></small></div><button type="button" class="pull" id="pull" data-tl="pullLabel"></button></div>
+    <div class="who"><button type="button" class="back" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="av" aria-hidden="true"><i class="eyes"><b></b><b></b></i><span>LB</span></div><div><span data-t="liav"></span><small><span class="dot" id="dot"></span><span id="status"></span></small></div><button type="button" class="pull" id="pull" data-tl="pullLabel"></button></div>
     <div class="log" id="log" role="log" aria-live="polite"></div>
     <div class="replies" id="replies"></div>
     <form id="ask">
       <label class="sr" for="q" data-t="qlabel"></label>
       <div class="cmdmenu" id="cmdmenu" role="listbox" hidden></div>
       <input id="q" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="cmdmenu" aria-expanded="false">
+      <button type="button" id="draw" class="draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>
       <button type="submit" id="send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
     </form>
     <div class="gbpad" id="gbpad">
@@ -675,6 +694,10 @@ const L = {
     underwaterOn:'🐠 צללנו! בועות, דגים, והכל צף. כל שאלה ששולחים עולה בבועות. <code>/מתחתלמים</code> שוב כדי לעלות.',
     underwaterOff:'עלינו לאוויר 🌬️',
     pullLabel:'משיכה בחוט', bootLabel:'המגף של ליאב',
+    drawLabel:'לצייר ולשלוח ציור', doodleHint:'ציירו משהו כאן 👇 הציור נשאר רק אצלכם.', doodleSend:'✈️ שליחה', doodleClear:'ניקוי', doodleCancel:'ביטול', doodleAlt:'ציור ששלחתם',
+    doodleReplies:['וואו, יצירת אמנות 🎨', 'זה הולך ישר למקרר 😄', 'רגע, זה אני? 😅', 'פיקאסו מי? 🖌️', 'הייתי תולה את זה במשרד 🖼️'],
+    badgeNew:'הישג נסתר', badgeLine: (got, n) => `🏅 יש גם הישגים נסתרים, ${got.length}/${n}: ${got.join(' · ') || 'עוד לא מצאתם אף אחד'}. אותם לא פותרים, הם מגיעים ממה שעושים באתר.`,
+    badges:{owl:['🦉','ינשוף לילה'], curious:['🧐','סקרן'], snake:['🐍','נחש זהב'], painter:['🎨','צייר'], bilingual:['🌍','דו־לשוני'], regular:['📅','קבוע'], artist:['✏️','אמן']},
     toyLines:['יש נחש במגף שלי! 🐍', 'אל האינסוף ומעבר לו! 🚀', 'ידיים לשמיים! 🤠', 'יי־הא! 🐴', 'מישהו כתב את השם שלו על המגף שלי? 🥾', 'תמשכו שוב, יש לי עוד משפטים 🤠'],
     toyBoot:'יש נחש במגף שלי! 🐍',
     infinity:'אל האינסוף ומעבר לו! 🚀 וחזרנו בשלום.',
@@ -782,6 +805,10 @@ const L = {
     underwaterOn:'🐠 We dived! Bubbles, fish, and everything floats. Every question you send rises in bubbles. <code>/underwater</code> again to come up.',
     underwaterOff:'Back up for air 🌬️',
     pullLabel:'Pull the string', bootLabel:"Liav's boot",
+    drawLabel:'Draw and send a doodle', doodleHint:'Draw something here 👇 It stays only with you.', doodleSend:'✈️ Send', doodleClear:'Clear', doodleCancel:'Cancel', doodleAlt:'Your doodle',
+    doodleReplies:['Wow, a work of art 🎨', 'This is going straight on the fridge 😄', 'Wait, is that me? 😅', 'Picasso who? 🖌️', "I'd hang this in the office 🖼️"],
+    badgeNew:'Hidden achievement', badgeLine: (got, n) => `🏅 There are hidden achievements too, ${got.length}/${n}: ${got.join(' · ') || 'none found yet'}. You don't solve these, they come from what you do on the site.`,
+    badges:{owl:['🦉','Night owl'], curious:['🧐','Curious'], snake:['🐍','Golden snake'], painter:['🎨','Painter'], bilingual:['🌍','Bilingual'], regular:['📅','Regular'], artist:['✏️','Artist']},
     toyLines:["There's a snake in my boot! 🐍", 'To infinity and beyond! 🚀', 'Reach for the sky! 🤠', 'Yee-haw! 🐴', 'Somebody wrote their name on my boot? 🥾', 'Pull again, I have more lines 🤠'],
     toyBoot:"There's a snake in my boot! 🐍",
     infinity:'To infinity and beyond! 🚀 And back, safe and sound.',
@@ -887,6 +914,7 @@ const store = { get:k => { try { return localStorage.getItem(k); } catch { retur
 const params = new URLSearchParams(location.search);
 const picker = document.getElementById('themes');
 function applyTheme(id, save){
+  const prevTheme = document.documentElement.dataset.theme;
   if (save && ['matrix', 'gameboy', 'xray', 'ascii', 'underwater'].includes(mode)) setMode(null);   // these have their own colors: picking a theme leaves them
   const t = THEMES[id] || THEMES.orange;
   for (const [k,v] of Object.entries(t)){ document.documentElement.style.setProperty('--'+k, v); document.documentElement.style.setProperty('--t-'+k, v); }
@@ -897,7 +925,12 @@ function applyTheme(id, save){
   toyUpdate();
   document.documentElement.style.setProperty('--pixicon', `url("data:image/svg+xml,${encodeURIComponent(iconSvg(t, id))}")`);   // pixel mode avatar
   document.querySelectorAll('.themes button').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
-  if (save){ store.set('theme', id); track('theme/' + id); }
+  if (save){
+    store.set('theme', id); track('theme/' + id);
+    const seen = new Set((() => { try { return JSON.parse(store.get('seenThemes') || '[]'); } catch { return []; } })());
+    seen.add(id); if (prevTheme) seen.add(prevTheme); store.set('seenThemes', JSON.stringify([...seen]));
+    if (Object.keys(THEMES).every(k => seen.has(k))) earn('painter');
+  }
 }
 for (const [id,t] of Object.entries(THEMES)){
   const b = document.createElement('button');
@@ -988,12 +1021,14 @@ async function ask(text, item){
   if (busy) return; busy = true; replies.innerHTML = '';
   const id = run; if (document.documentElement.classList.contains('toy')) wings(1300); if (mode === 'underwater') bubbleBurst();
   lastTick = bubble(text.startsWith('/') ? `<span class="cmd">${esc(text)}</span>` : esc(text), 'me');
+  planeIn(lastTick && lastTick.closest('.msg'));
   await sleep(250); if (lastTick) lastTick.textContent = '✓✓';   // delivered
   await sleep(350);
   if (item && item.game) await say(gameStart(), id);
   else if (item){ asked.add(item.q); await say(item.a, id); }
   else await say(T.fallback(`${WA}?text=${encodeURIComponent(text)}`), id);
   if (id === run){ busy = false; offer(); }
+  if (Q.filter(i => !i.game).every(i => asked.has(i.q))) earn('curious');
 }
 document.getElementById('ask').addEventListener('submit', e => {
   e.preventDefault();
@@ -1154,6 +1189,8 @@ function runCommand(text){
 }
 
 const qIn = document.getElementById('q'), cmdBox = document.getElementById('cmdmenu');
+let lastPress = {x:0, y:0, t:0};
+addEventListener('pointerdown', e => { lastPress = {x:e.clientX, y:e.clientY, t:Date.now()}; }, {passive:true, capture:true});
 
 // ---- full-screen chat on phones ----
 // When the keyboard opens, iPhone shrinks and shifts the visible area. The chat follows it: its height is the
@@ -1687,6 +1724,7 @@ function snakeGame(){
   function over(){
     snake.alive = false;
     const nb = score > best(); if (nb) store.set('snakeBest', score);
+    if (score >= 20) earn('snake');
     bar(); draw(nb ? T.snake.newBest : `${T.snake.over} ${score}`);
     again.textContent = T.snake.again; again.hidden = false;
   }
@@ -1742,10 +1780,12 @@ function isAnswer(t, i){
       || ans.some(a => a.length >= 5 && whole.includes(a));
 }
 const found = new Set((() => { try { return JSON.parse(store.get('secrets') || '[]'); } catch { return []; } })());
+const BADGES = ['owl', 'curious', 'snake', 'painter', 'bilingual', 'regular', 'artist'];
+const badges = new Set((() => { try { return JSON.parse(store.get('badges') || '[]'); } catch { return []; } })());
 const game = {on:false, cur:-1};
 const trophy = document.getElementById('trophy');
 function updateTrophy(pop){
-  trophy.querySelector('b').textContent = `${found.size}/${SECRETS.length}`;
+  trophy.querySelector('b').textContent = `${found.size}/${SECRETS.length}` + (badges.size ? ` · 🏅${badges.size}` : '');
   trophy.classList.toggle('all', found.size === SECRETS.length);
   trophy.setAttribute('aria-label', T.trophyLabel(found.size)); trophy.title = T.trophyLabel(found.size);
   if (pop){ trophy.classList.remove('won'); void trophy.offsetWidth; trophy.classList.add('won'); }
@@ -1762,9 +1802,10 @@ function nextRiddle(i){
 function gameStart(){
   const i = nextRiddle(-1);
   track('game/riddles');
-  if (i < 0){ game.on = false; return [T.gameAllDone]; }
+  const bl = T.badgeLine(BADGES.filter(b => badges.has(b)).map(b => T.badges[b].join(' ')), BADGES.length);
+  if (i < 0){ game.on = false; return [T.gameAllDone, bl]; }
   game.on = true; game.cur = i;
-  return [T.gameIntro(found.size), T.riddles[i].q];
+  return [T.gameIntro(found.size), bl, T.riddles[i].q];
 }
 function gameAnswer(text){
   const i = game.cur;
@@ -1788,6 +1829,117 @@ trophy.onclick = () => {
   if (!busy && !game.on) ask(T.gameQ, Q.find(i => i.game));
   else qIn.focus();
 };
+
+// ---- small touches ----
+// hidden achievements: earned by what a visitor does, shown with the riddles and on the trophy
+function earn(id){
+  if (badges.has(id) || !BADGES.includes(id)) return;
+  badges.add(id); store.set('badges', JSON.stringify([...badges])); track('badge/' + id); updateTrophy(true);
+  setTimeout(() => voice(`🏅 ${T.badgeNew}: ${T.badges[id].join(' ')}`, trophy), 500);
+}
+setTimeout(() => {
+  if (new Date().getHours() < 5) earn('owl');
+  const day = new Date().toLocaleDateString('en-CA');
+  let days = []; try { days = JSON.parse(store.get('days') || '[]'); } catch {}
+  if (!days.includes(day)) days = [...days, day].slice(-30);
+  store.set('days', JSON.stringify(days)); if (days.length >= 3) earn('regular');
+}, 2500);
+
+// the avatar's eyes follow the pointer, look at what is being typed, and blink now and then
+(() => {
+  const eyes = document.querySelector('.who .eyes'), av = eyes.closest('.av');
+  const look = (x, y) => {
+    const b = av.getBoundingClientRect(), dx = x - (b.left + b.width / 2), dy = y - (b.top + b.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 90);
+    eyes.style.setProperty('--ex', (dx / d * 2.4 * k).toFixed(2) + 'px'); eyes.style.setProperty('--ey', (dy / d * 2.2 * k).toFixed(2) + 'px');
+  };
+  let raf = 0, px = 0, py = 0;
+  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(() => { raf = 0; look(px, py); }); }, {passive:true});
+  addEventListener('pointerdown', e => look(e.clientX, e.clientY), {passive:true});
+  qIn.addEventListener('input', () => {
+    const b = qIn.getBoundingClientRect(), w = Math.min(b.width - 8, 10 + qIn.value.length * 7.5);
+    look(T.dir === 'rtl' ? b.right - w : b.left + w, b.top + b.height / 2);
+  });
+  if (reduce) return;
+  const blink = () => { eyes.classList.add('blink'); setTimeout(() => eyes.classList.remove('blink'), 130); setTimeout(blink, 2500 + Math.random() * 4000); };
+  setTimeout(blink, 3000);
+})();
+
+// a sent message folds into a paper plane that flies from the button to its place in the chat
+const PLANE = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 20 38 4 26 36 19 23z" fill="var(--card)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M38 4 19 23l-1 9 6-7" fill="var(--line)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>`;
+function planeIn(msg){
+  if (reduce || !msg) return;
+  const from = Date.now() - lastPress.t < 1500 ? [lastPress.x, lastPress.y] : centerOf(document.getElementById('send'));
+  const b = msg.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) return;
+  const to = [b.left + b.width / 2, b.top + b.height / 2], dx = to[0] - from[0], dy = to[1] - from[1];
+  const rot = Math.atan2(dy, dx) * 180 / Math.PI + 42, lift = -Math.min(110, 40 + Math.abs(dx) * .3);
+  const p = document.createElement('div'); p.className = 'plane'; p.innerHTML = PLANE; document.body.appendChild(p);
+  msg.style.opacity = '0';
+  const at = (x, y, r, s) => `translate(${x - 20}px,${y - 20}px) rotate(${r}deg) scale(${s})`;
+  const done = () => {
+    p.remove(); msg.style.opacity = '';
+    msg.animate([{transform:'scale(.6)', opacity:0}, {transform:'none', opacity:1}], {duration:220, easing:'cubic-bezier(.3,1.5,.5,1)'});
+  };
+  p.animate([{transform: at(from[0], from[1], rot, .6)}, {transform: at(from[0] + dx * .5, from[1] + dy * .5 + lift, rot - 18, 1.05), offset:.5},
+             {transform: at(to[0], to[1], rot + 12, .45), opacity:.3}], {duration:600, easing:'ease-in-out'}).onfinish = done;
+}
+
+// shaking the phone picks a random theme (Android; an iPhone only once motion was allowed, e.g. in gravity mode)
+(() => {
+  let last = null, hits = [], cool = 0;
+  addEventListener('devicemotion', e => {
+    const a = e.accelerationIncludingGravity; if (!a || a.x == null || mode === 'gravity') return;
+    if (last){
+      const d = Math.abs(a.x - last.x) + Math.abs(a.y - last.y) + Math.abs(a.z - last.z), now = Date.now();
+      if (d > 26){
+        hits = hits.filter(t => now - t < 800); hits.push(now);
+        if (hits.length >= 3 && now > cool){
+          cool = now + 1600; hits = [];
+          const ids = Object.keys(THEMES).filter(k => k !== curTheme());
+          themeWave(ids[Math.floor(Math.random() * ids.length)], innerWidth / 2, innerHeight / 2);
+          if (navigator.vibrate) navigator.vibrate(30); track('shake');
+        }
+      }
+    }
+    last = {x:a.x, y:a.y, z:a.z};
+  });
+})();
+
+// a doodle pad in the chat: draw, send it as a picture, Liav reacts; it never leaves the visitor's browser
+const drawBtn = document.getElementById('draw');
+function doodleOpen(){
+  if (busy) return;
+  if (replies.querySelector('.pad')){ offer(); drawBtn.setAttribute('aria-pressed', 'false'); return; }
+  drawBtn.setAttribute('aria-pressed', 'true'); replies.innerHTML = '';
+  const pad = document.createElement('div'); pad.className = 'pad';
+  pad.innerHTML = `<small>${T.doodleHint}</small><canvas></canvas><div class="row"><button type="button" class="hot" disabled>${T.doodleSend}</button><button type="button">${T.doodleClear}</button><button type="button">${T.doodleCancel}</button></div>`;
+  replies.appendChild(pad);
+  const cv = pad.querySelector('canvas'), [sendB, clearB, cancelB] = pad.querySelectorAll('button'), dpr = Math.min(2, devicePixelRatio || 1);
+  const cs = getComputedStyle(document.documentElement), ink = cs.getPropertyValue('--ink').trim() || '#111', card = cs.getPropertyValue('--card').trim() || '#fff';
+  cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
+  const x = cv.getContext('2d'); x.scale(dpr, dpr);
+  const clear = () => { x.fillStyle = card.startsWith('rgba') || card === 'transparent' ? '#ffffff' : card; x.fillRect(0, 0, cv.width, cv.height); sendB.disabled = true; };
+  clear(); x.lineWidth = 3.5; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = ink;
+  let down = false, lx = 0, ly = 0;
+  const pos = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  cv.addEventListener('pointerdown', e => { down = true; sendB.disabled = false; try { cv.setPointerCapture(e.pointerId); } catch {} [lx, ly] = pos(e); x.beginPath(); x.arc(lx, ly, 1.6, 0, 7); x.fillStyle = ink; x.fill(); sendB.disabled = false; });
+  cv.addEventListener('pointermove', e => { if (!down) return; const [nx, ny] = pos(e); x.beginPath(); x.moveTo(lx, ly); x.lineTo(nx, ny); x.stroke(); [lx, ly] = [nx, ny]; });
+  const up = () => { down = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  clearB.onclick = clear;
+  cancelB.onclick = () => { drawBtn.setAttribute('aria-pressed', 'false'); offer(); };
+  sendB.onclick = () => { drawBtn.setAttribute('aria-pressed', 'false'); doodleSend(cv.toDataURL('image/png')); };
+}
+async function doodleSend(url){
+  if (busy) return; busy = true; replies.innerHTML = '';
+  const id = run;
+  lastTick = bubble(`<img class="doodle" src="${url}" alt="${T.doodleAlt}">`, 'me');
+  planeIn(lastTick && lastTick.closest('.msg')); track('doodle/sent'); earn('artist');
+  await sleep(250); if (lastTick) lastTick.textContent = '✓✓';
+  await sleep(350);
+  await say([T.doodleReplies[Math.floor(Math.random() * T.doodleReplies.length)]], id);
+  if (id === run){ busy = false; offer(); }
+}
+drawBtn.addEventListener('click', doodleOpen);
 
 // ---- the name: letter by letter on load, a wave on tap ----
 const bigName = document.querySelector('.big');
@@ -1850,11 +2002,13 @@ const centerOf = el => { const b = el.getBoundingClientRect(); return [b.left + 
 
 // ---- language ----
 function setLang(l, save){
+  if (save) setTimeout(() => earn('bilingual'), 1500);
   if (mode === 'gravity') setMode(null);                              // the falling copies hold the old words
   lang = l; T = L[l]; Q = T.Q(T); asked = new Set(); run++; busy = false; lastTick = null; game.on = false;
   const html = document.documentElement; html.lang = l; html.dir = T.dir;
   document.title = T.title; document.querySelector('meta[name="description"]').content = T.desc;
   document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = T[el.dataset.t]);
+  document.getElementById('draw').setAttribute('aria-label', T.drawLabel); document.getElementById('draw').title = T.drawLabel;
   document.getElementById('pull').setAttribute('aria-label', T.pullLabel); document.getElementById('boot').setAttribute('aria-label', T.bootLabel);
   nameLetters();
   if (mode === 'ascii') setTimeout(asciiDraw, 1400);                 // the new name, once its letters have landed
