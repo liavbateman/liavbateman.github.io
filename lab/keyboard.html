@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f4f1ec">
 <title>קונספט: מקלדת משלנו</title>
@@ -363,6 +363,11 @@ function up(e){
   if (layer === 'num' && (k === '?' || k === '!' || k === '.')) { layer = lang; build(); }
 }
 kb.addEventListener('pointerup', up);
+// iPhone zoomed in when ⌫ was tapped quickly a few times (Liav, 2026-12-18): the keys are taps, never gestures,
+// so the keyboard's touches are cancelled before Safari can read a double tap. Pointer events still arrive.
+['touchstart', 'touchend', 'dblclick'].forEach(t => kb.addEventListener(t, e => e.preventDefault(), {passive:false}));
+let lastEnd = 0;                        // and no double-tap zoom anywhere else on the page either
+document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastEnd < 350 && !e.target.closest('.log')) e.preventDefault(); lastEnd = n; }, {passive:false});
 kb.addEventListener('pointercancel', up);
 sendBtn.addEventListener('pointerdown', e => e.preventDefault());
 sendBtn.addEventListener('click', () => { haptic(); ask(val); });
