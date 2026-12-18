@@ -2303,6 +2303,41 @@ setLang(first);
   el.addEventListener('click', done);
   setTimeout(done, 2100);
 })();
+
+// ---- ?touches: a check mode for a screen recording on a phone (Liav can't show his taps otherwise) ----
+// A dot follows every finger; a small panel shows what each touch landed on, whether something stopped the
+// scroll (preventDefault), the scroll position and the screen's sizes. Nothing is sent anywhere.
+if (/[?&]touches\b/.test(location.search)) (() => {
+  const panel = document.createElement('div'), dots = new Map(), lines = [];
+  panel.style.cssText = 'position:fixed;left:6px;right:6px;top:calc(env(safe-area-inset-top) + 64px);z-index:99999;pointer-events:none;'
+    + 'font:11px/1.35 ui-monospace,Menlo,monospace;color:#7CFC9A;background:rgba(0,0,0,.78);border-radius:8px;padding:6px 8px;direction:ltr;text-align:left;white-space:pre-wrap';
+  document.body.appendChild(panel);
+  const name = el => !el || !el.tagName ? '?' : el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
+  const state = () => { const v = window.visualViewport;
+    return `y ${Math.round(scrollY)} / ${document.documentElement.scrollHeight - innerHeight} · win ${innerWidth}x${innerHeight}` + (v ? ` · vv ${Math.round(v.height)} top ${Math.round(v.offsetTop)}` : '') + ` · ${root.className}`; };
+  const draw = () => { panel.textContent = state() + '\n' + lines.join('\n'); };
+  const say = t => { lines.unshift(t); lines.length = Math.min(lines.length, 7); draw(); };
+  const dot = (id, x, y) => {
+    let d = dots.get(id);
+    if (!d){ d = document.createElement('i'); d.style.cssText = 'position:fixed;z-index:99998;pointer-events:none;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,40,90,.45);border:2px solid #fff;box-shadow:0 0 0 1px #000'; document.body.appendChild(d); dots.set(id, d); }
+    d.style.left = x + 'px'; d.style.top = y + 'px';
+  };
+  let moved = 0, stopped = false;
+  addEventListener('touchstart', e => { moved = 0; stopped = false; for (const t of e.changedTouches) dot(t.identifier, t.clientX, t.clientY);
+    const t = e.changedTouches[0]; say(`down  ${name(e.target)} ${e.target.closest && e.target.closest('#phone') ? '(chat)' : ''}`); }, {capture:true, passive:true});
+  addEventListener('touchmove', e => { for (const t of e.changedTouches) dot(t.identifier, t.clientX, t.clientY); moved++; }, {capture:true, passive:true});
+  addEventListener('touchmove', e => { if (e.defaultPrevented && !stopped){ stopped = true; say('!! the scroll was stopped (preventDefault)'); } }, {passive:true});   // bubble: after the page's own handlers
+  const up = e => { for (const t of e.changedTouches){ const d = dots.get(t.identifier); if (d){ d.remove(); dots.delete(t.identifier); } }
+    say(`${e.type === 'touchcancel' ? 'cancel' : 'up'}    moves ${moved}`); };
+  addEventListener('touchend', up, {capture:true, passive:true}); addEventListener('touchcancel', up, {capture:true, passive:true});
+  addEventListener('click', e => say(`click ${name(e.target)}`), {capture:true, passive:true});
+  let inner = '';                                       // something other than the page scrolled (once per touch)
+  addEventListener('scroll', e => { const t = e.target; if (t !== document && t !== document.documentElement && name(t) !== inner){ inner = name(t); say(`scroll inside ${inner}`); } }, {capture:true, passive:true});
+  addEventListener('touchstart', () => { inner = ''; }, {capture:true, passive:true});
+  addEventListener('scroll', draw, {passive:true}); if (window.visualViewport){ visualViewport.addEventListener('resize', draw); visualViewport.addEventListener('scroll', draw); }
+  new MutationObserver(draw).observe(root, {attributes:true, attributeFilter:['class']});
+  draw();
+})();
 </script>
 </body>
 </html>
