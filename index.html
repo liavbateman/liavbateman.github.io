@@ -600,6 +600,9 @@
      dragged sideways it turns with momentum and settles on a card, tapped it paints the site ---- */
   .msg.ringmsg{flex:none;width:100%;max-width:100%;padding:8px 0 6px;overflow:hidden}   /* flex:none: the log is a flex column, and overflow:hidden let it squeeze the bubble flat */
   .stage{perspective:900px;display:grid;place-items:center;height:236px;--cw:88px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;transition:opacity .45s}
+  .stage{position:relative}
+  /* a flat layer over the ring takes every touch: iPhone Safari missed taps and drags on the 3D cards themselves */
+  .ringhit{position:absolute;inset:0;z-index:2;touch-action:pan-y}
   .stage.grab{cursor:grabbing}
   .stage.gone{opacity:0;transition-duration:.2s}   /* never fade .ring itself: opacity under 1 flattens its 3D in Safari */
   .stage .tcard{-webkit-user-drag:none}
@@ -2000,7 +2003,7 @@ let ringEl = null, stageEl = null;
 function ringBubble(){
   const old = log.querySelector('.ringmsg'); if (old) old.remove();
   const d = document.createElement('div'); d.className = 'msg them ringmsg';
-  d.innerHTML = '<div class="stage"><div class="ring" role="radiogroup"></div></div>';
+  d.innerHTML = '<div class="stage"><div class="ring" role="radiogroup"></div><i class="ringhit" aria-hidden="true"></i></div>';
   log.appendChild(d);
   stageEl = d.firstChild; ringEl = stageEl.firstChild;
   ringRot = 0; ringVel = 0; ringTouched = false; ringSet();
@@ -2016,6 +2019,18 @@ function ringBuild(){
       <span class="mini" style="background:${t.paper}"><i style="background:${t.card}"></i><i style="background:${t.ink}"></i><i style="background:${t.card}"></i></span>
       <em>${T.themes[id]}</em></button>`).join('');
   ringMark();
+}
+// the card under a tap, worked out from the cards' angles and boxes, not the browser's 3D hit test:
+// of the cards whose box holds the point, the one facing the visitor the most
+function ringPick(x, y){
+  let best = null, face = 0;
+  ringEl.querySelectorAll('.tcard').forEach(b => {
+    const c = Math.cos((+b.style.getPropertyValue('--i') * RING_STEP + ringRot) * Math.PI / 180);
+    if (c <= face) return;
+    const r = b.getBoundingClientRect();
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom){ best = b; face = c; }
+  });
+  return best;
 }
 function ringMark(){ document.querySelectorAll('.ring .tcard').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === document.documentElement.dataset.theme)); }
 
@@ -2051,7 +2066,8 @@ function lockScroll(on){
 }
 function ringBind(){
 stageEl.addEventListener('click', e => {
-  const b = e.target.closest('.tcard'); if (!b || ringMoved) return;
+  const b = e.detail === 0 ? e.target.closest('.tcard') : ringPick(e.clientX, e.clientY);   // a key press, or a tap
+  if (!b || ringMoved) return;
   // on a phone the theme switches at once: Safari flattened the 3D ring inside the spreading-circle snapshot
   if (FINE) themeWave(b.dataset.theme, ...centerOf(b)); else applyTheme(b.dataset.theme, true);
   track('ring/theme');
