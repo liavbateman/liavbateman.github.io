@@ -322,35 +322,58 @@ const hideBub = () => { if (bub) bub.style.display = 'none'; };
 let lastShift = 0, repeat = null;
 const stopRepeat = () => { clearTimeout(repeat); clearInterval(repeat); repeat = null; };
 let track = null;                       // dragging on the space bar moves the caret
+// Hit areas like the phone's own keyboard: the keyboard has no gaps. A touch anywhere on it (between keys, at the
+// edges, under the last row) goes to the nearest key, and a finger that slides before lifting types the key it
+// lifts from (Liav, 2026-12-18).
+function nearestKey(x, y){
+  let best = null, bd = Infinity;
+  for (const b of kb.querySelectorAll('.k')){
+    const r = b.getBoundingClientRect();
+    const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
+    const d = dx * dx + dy * dy * 1.6;              // rows are farther apart than keys, so height counts more
+    if (d < bd){ bd = d; best = b; }
+  }
+  return best;
+}
+const fingers = new Map();                          // pointerId -> the key that finger is on
+const slides = k => k.length === 1 && k !== '⌫' && k !== '⇧' && k !== '🌐';   // letters, digits, signs
+function press(el, id){
+  fingers.set(id, el); el.classList.add('down');
+  if (slides(el.dataset.k)) showBub(el); else hideBub();
+}
 kb.addEventListener('pointerdown', e => {
-  const el = e.target.closest('.k'); if (!el) return;
+  const el = nearestKey(e.clientX, e.clientY); if (!el) return;
   e.preventDefault(); kb.setPointerCapture?.(e.pointerId);
-  const k = el.dataset.k; el.classList.add('down'); haptic();
-  el._pid = e.pointerId;
-  if (k === 'space'){ track = {x:e.clientX, pos, moved:false, el}; return; }
+  const k = el.dataset.k; haptic(); press(el, e.pointerId);
+  if (k === 'space'){ track = {x:e.clientX, pos, moved:false, id:e.pointerId}; return; }
   if (k === '⌫'){
     del(false); let n = 0;
     repeat = setTimeout(() => { repeat = setInterval(() => { del(++n > 10); }, 75); }, 420);
-    return;
   }
-  if (k.length === 1 && k !== '⇧' && k !== '🌐') showBub(el);
 });
 kb.addEventListener('pointermove', e => {
-  if (!track || track.el._pid !== e.pointerId) return;
-  const dx = e.clientX - track.x;
-  if (!track.moved && Math.abs(dx) > 10){ track.moved = true; kb.classList.add('track'); field.classList.add('moving'); }
-  if (track.moved){
-    const step = Math.round(dx / 9) * (field.dir === 'rtl' ? -1 : 1);
-    const p = Math.max(0, Math.min(val.length, track.pos + step));
-    if (p !== pos){ pos = p; render(); haptic(); }
+  const el = fingers.get(e.pointerId); if (!el) return;
+  if (track && track.id === e.pointerId){
+    const dx = e.clientX - track.x;
+    if (!track.moved && Math.abs(dx) > 10){ track.moved = true; kb.classList.add('track'); field.classList.add('moving'); }
+    if (track.moved){
+      const step = Math.round(dx / 9) * (field.dir === 'rtl' ? -1 : 1);
+      const p = Math.max(0, Math.min(val.length, track.pos + step));
+      if (p !== pos){ pos = p; render(); haptic(); }
+    }
+    return;
   }
+  if (!slides(el.dataset.k)) return;
+  const to = nearestKey(e.clientX, e.clientY);
+  if (to && to !== el && slides(to.dataset.k)){ el.classList.remove('down'); press(to, e.pointerId); }
 });
 function up(e){
-  const el = [...kb.querySelectorAll('.k.down')].find(b => b._pid === e.pointerId); if (!el) return;
+  const el = fingers.get(e.pointerId); if (!el) return;
+  fingers.delete(e.pointerId);
   el.classList.remove('down'); hideBub();
   const k = el.dataset.k;
   if (k === 'space'){
-    if (!track.moved) insert(' ');
+    if (!track.moved && e.type !== 'pointercancel') insert(' ');
     track = null; kb.classList.remove('track'); field.classList.remove('moving'); return;
   }
   if (k === '⌫'){ stopRepeat(); return; }
