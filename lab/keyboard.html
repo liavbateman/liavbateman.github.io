@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f1ec">
+<title>קונספט: מקלדת משלנו</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!--
+  Concept: the phone chat with a keyboard of our own. Nothing on this page is ever focused, so the phone's
+  keyboard never opens: the page doesn't shrink, the input stays right above our keyboard, and nothing jumps.
+  The text and the caret live in JS (val/pos). Not linked from the site; noindex.
+-->
+<style>
+  :root{
+    --bg:#ff5a36;--ink:#1a1a1a;--on-ink:#fff;--paper:#f4f1ec;--card:#fff;--line:#ddd6cc;--hot:#ff5a36;--on-hot:#1a1a1a;
+    --kbd:color-mix(in srgb,var(--ink) 9%,var(--paper));
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+  body{
+    background:var(--bg);color:var(--ink);font-family:"Rubik",system-ui,sans-serif;
+    display:grid;place-items:center;gap:18px;grid-auto-flow:column;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background .4s
+  }
+  /* on a computer: a phone on the theme's background, with a short note beside it */
+  .note{max-width:300px;color:var(--ink);line-height:1.5}
+  .note h1{font-size:30px;font-weight:900;margin:0 0 8px;line-height:1.1}
+  .note p{margin:0 0 10px;font-size:15px}
+  .note .dots{display:flex;gap:8px;margin-top:14px}
+  .note .dots button{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);cursor:pointer;padding:0}
+  .phone{
+    width:390px;height:min(820px,calc(100svh - 40px));display:flex;flex-direction:column;overflow:hidden;
+    background:var(--paper);border:6px solid var(--ink);border-radius:34px;box-shadow:0 30px 60px -25px rgba(0,0,0,.45);
+    transition:background .4s,border-color .4s
+  }
+  @media (max-width:760px){
+    body{display:block}
+    .note{display:none}
+    .phone{position:fixed;inset:0;width:auto;height:auto;border:0;border-radius:0;box-shadow:none}
+  }
+
+  /* chat header */
+  .who{display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));
+    border-bottom:1px solid var(--line);flex:none}
+  .av{width:40px;height:40px;border-radius:50%;background:var(--hot);color:var(--on-hot);display:grid;place-items:center;
+    font-weight:900;font-size:15px;border:none;cursor:pointer;flex:none}
+  .who b{display:block;font-size:16px}
+  .who small{font-size:12px;opacity:.65}
+  .who small.typing{opacity:1;color:var(--hot);font-weight:500}
+
+  /* messages: the only thing that scrolls */
+  .log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px;display:flex;flex-direction:column;gap:7px;
+    -webkit-overflow-scrolling:touch}
+  .msg{max-width:84%;padding:9px 13px;border-radius:18px;line-height:1.45;font-size:15px;overflow-wrap:anywhere;
+    animation:pop .22s ease-out both}
+  .them{align-self:flex-start;background:var(--ink);color:var(--on-ink);border-end-start-radius:4px}
+  .me{align-self:flex-end;background:var(--card);border:2px solid var(--ink);border-end-end-radius:4px}
+  .dots3{align-self:flex-start;background:var(--ink);border-radius:18px;padding:12px 14px;display:flex;gap:4px}
+  .dots3 i{width:7px;height:7px;border-radius:50%;background:var(--on-ink);opacity:.4;animation:blink 1s infinite}
+  .dots3 i:nth-child(2){animation-delay:.15s}.dots3 i:nth-child(3){animation-delay:.3s}
+  @keyframes blink{50%{opacity:1}}
+  @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}}
+
+  /* suggestions: the keyboard's "predictive text" row predicts the questions Liav answers */
+  .sugg{display:flex;gap:6px;overflow-x:auto;padding:8px 10px 6px;flex:none;scrollbar-width:none;border-top:1px solid var(--line)}
+  .sugg::-webkit-scrollbar{display:none}
+  .sugg button{flex:none;font:500 14px "Rubik",sans-serif;border:2px solid var(--ink);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:6px 12px;cursor:pointer;animation:pop .18s ease-out both;white-space:nowrap}
+  .sugg button.cmd{font-family:ui-monospace,Consolas,monospace;font-weight:700;direction:ltr}
+  .sugg button.best{background:var(--hot);color:var(--on-hot);border-color:var(--hot)}
+
+  /* the input: a div, so nothing ever focuses */
+  .row{display:flex;gap:8px;padding:4px 10px 8px;flex:none;align-items:center}
+  .field{flex:1;min-height:42px;max-height:96px;overflow-y:auto;border:2px solid var(--ink);border-radius:21px;background:var(--card);
+    padding:9px 14px;font-size:16px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;unicode-bidi:plaintext}
+  .field .ph{opacity:.45}
+  .caret{display:inline-block;width:2px;height:1.15em;background:var(--hot);vertical-align:-.2em;margin:0 -1px;animation:caret 1s steps(1) infinite}
+  .field.moving .caret{animation:none;width:3px}
+  @keyframes caret{50%{opacity:0}}
+  .send{width:42px;height:42px;border-radius:50%;border:none;background:var(--ink);color:var(--on-ink);font-size:18px;cursor:pointer;flex:none;
+    transition:background .2s,transform .2s}
+  .send.on{background:var(--hot);color:var(--on-hot)}
+
+  /* the keyboard */
+  .kb{flex:none;background:var(--kbd);padding:7px 3px calc(6px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;
+    -webkit-touch-callout:none;touch-action:none;transition:background .4s;direction:ltr}
+  .kr{display:flex;gap:5px;justify-content:center;margin:0 0 9px}
+  .kr:last-child{margin-bottom:2px}
+  .k{flex:1 1 0;max-width:38px;height:44px;border-radius:8px;border:none;padding:0;background:var(--card);color:var(--ink);
+    font:400 21px "Rubik",sans-serif;box-shadow:0 2px 0 var(--ink);display:grid;place-items:center;cursor:pointer;position:relative;
+    transition:transform .06s,box-shadow .06s,opacity .2s}
+  .k.down{transform:translateY(2px);box-shadow:0 0 0 var(--ink)}
+  .k.fn{background:var(--ink);color:var(--on-ink);font-size:15px;font-weight:500;max-width:none;flex-grow:1.45}
+  .k.wide{flex-grow:1.45;max-width:none}
+  .k.space{flex-grow:4.6;max-width:none;font-size:14px;font-weight:500;color:color-mix(in srgb,var(--ink) 55%,transparent)}
+  .k.go{background:var(--hot);color:var(--on-hot);flex-grow:2;max-width:none;font-size:15px;font-weight:700}
+  .k.sym{font-family:ui-monospace,Consolas,monospace;font-weight:700}
+  .k.on{background:var(--hot);color:var(--on-hot)}
+  .kb.track .k:not(.space){opacity:.25}
+  .kb.track .k.space{color:transparent}
+  /* the letter that pops up above the finger, like a phone keyboard */
+  .bub{position:fixed;z-index:20;pointer-events:none;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:12px;
+    font:500 30px "Rubik",sans-serif;display:grid;place-items:center;transform:translate(-50%,-100%);box-shadow:0 8px 16px -8px rgba(0,0,0,.4)}
+  .haptic{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;overflow:hidden}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="note">
+  <h1>קונספט:<br>מקלדת משלנו</h1>
+  <p>המקלדת של הטלפון לא נפתחת בכלל. האתר מצייר מקלדת משלו, בצבעי ערכת הנושא, ושורת הכתיבה נשארת צמודה אליה למטה.</p>
+  <p>השורה מעל המקלדת "מנחשת" את השאלה שמקלידים, ו־<b>/</b> פותח פקודות. גרירה על מקש הרווח מזיזה את הסמן.</p>
+  <p>על המחשב אפשר גם להקליד במקלדת הרגילה.</p>
+  <div class="dots" id="dots"></div>
+</div>
+
+<main class="phone" id="phone">
+  <div class="who">
+    <button class="av" id="av" aria-label="ערכת הצבע הבאה">LB</button>
+    <div><b>ליאב בייטמן</b><small id="status">מקליד עכשיו? תנסו את המקלדת</small></div>
+  </div>
+  <div class="log" id="log" role="log"></div>
+  <div class="sugg" id="sugg"></div>
+  <div class="row">
+    <div class="field" id="field" role="textbox" aria-label="שאלה" dir="rtl"></div>
+    <button class="send" id="send" aria-label="שליחה">➤</button>
+  </div>
+  <div class="kb" id="kb" aria-hidden="true"></div>
+</main>
+<label class="haptic" id="hap"><input type="checkbox" switch></label>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const log = $('log'), field = $('field'), kb = $('kb'), sugg = $('sugg'), sendBtn = $('send');
+
+// ---- themes (copied from the site's THEMES, a few of them)
+const THEMES = {
+  orange:  {bg:'#ff5a36', ink:'#1a1a1a', 'on-ink':'#ffffff', paper:'#f4f1ec', card:'#ffffff', line:'#ddd6cc', hot:'#ff5a36', 'on-hot':'#1a1a1a'},
+  electric:{bg:'#2b44ff', ink:'#ffffff', 'on-ink':'#10113a', paper:'#10113a', card:'#1d2063', line:'#2e3280', hot:'#d9ff3f', 'on-hot':'#10113a'},
+  night:   {bg:'#111111', ink:'#f4f1ec', 'on-ink':'#111111', paper:'#1a1a1a', card:'#262626', line:'#333333', hot:'#ff5a36', 'on-hot':'#111111'},
+  lime:    {bg:'#d9ff3f', ink:'#111111', 'on-ink':'#d9ff3f', paper:'#f7fbe6', card:'#ffffff', line:'#dfe8b8', hot:'#5a3dff', 'on-hot':'#ffffff'},
+  pink:    {bg:'#ffc2d1', ink:'#4a0e22', 'on-ink':'#ffe8ee', paper:'#fff6f8', card:'#ffffff', line:'#f3d3dc', hot:'#c2185b', 'on-hot':'#ffffff'},
+  yellowblack:{bg:'#0d0d0d', ink:'#ffd400', 'on-ink':'#0d0d0d', paper:'#161616', card:'#222222', line:'#333333', hot:'#ffd400', 'on-hot':'#0d0d0d'},
+  toystory:{bg:'#6ec1f0', ink:'#13294b', 'on-ink':'#ffffff', paper:'#fffaf0', card:'#ffffff', line:'#e6dcc4', hot:'#ffcf3a', 'on-hot':'#13294b'},
+};
+const names = Object.keys(THEMES);
+let theme = 0;
+function setTheme(i){
+  theme = (i + names.length) % names.length;
+  const t = THEMES[names[theme]];
+  for (const k in t) document.documentElement.style.setProperty('--' + k, t[k]);
+  document.querySelector('meta[name=theme-color]').content = innerWidth <= 760 ? t.paper : t.bg;
+}
+$('av').addEventListener('click', () => setTheme(theme + 1));
+names.forEach((n, i) => {
+  const b = document.createElement('button');
+  b.style.background = `linear-gradient(135deg,${THEMES[n].bg} 50%,${THEMES[n].ink} 50%)`;
+  b.setAttribute('aria-label', n);
+  b.onclick = () => setTheme(i);
+  $('dots').append(b);
+});
+
+// ---- the questions (from the site) and the slash commands
+const Q = [
+  {q:'מה אתה עושה?', k:['עושה','עובד','תפקיד','מקצוע','מי אתה'], a:['כמה דברים במקביל.',
+    'מצד אחד מכירות: לידים, לקוחות עסקיים ושותפויות. כל הדרך מהשיחה הראשונה ועד הסגירה.',
+    'מצד שני אני vibe coder: בונה מוצרים עם AI. מערכת CRM, פיצ׳רים למשחקים, אפליקציות.']},
+  {q:'מה זה vibe coder?', k:['vibe','וייב','ויב','קוד','מתכנת','פיתוח','בינה'], a:[
+    'אני מתאר מה אני רוצה לבנות, ה‑AI כותב את הקוד, ואני מכוון, בודק ומשפר עד שזה עובד בדיוק כמו שצריך.']},
+  {q:'מה בנית?', k:['בנית','פרויקט','דוגמ','אפליקצי','משחק','אנטנה','שלט'], a:[
+    'נגן IPTV לטלוויזיה, אפליקציה שממפה כפתורים בשלט, יומן אימונים, והאתר הזה. (באתר האמיתי יש כאן כרטיסים.)']},
+  {q:'מה אתה לומד?', k:['לומד','סטודנט','תואר','לימוד','מדעי','יחסים'], a:['מדעי המדינה ויחסים בינלאומיים.']},
+  {q:'איפה עבדת?', k:['עבדת','ניסיון','רקע','קורות','startupkid'], a:['היום ב‑Startupkid: מכירות, וגם חלק מצוות הפיתוח.']},
+  {q:'בוא נדבר', k:['דבר','קשר','וואטסאפ','טלפון','מייל','מחיר','זמין'], a:['הכי מהר בוואטסאפ. (באתר האמיתי: קישור עם השאלה כבר כתובה.)']},
+];
+const CMDS = ['/פרויקטים','/קורות חיים','/קשר','/צבע','/עזרה','/מטריקס','/פיקסל','/כוח משיכה'];
+
+// ---- chat
+const bubble = (html, who) => {
+  const d = document.createElement('div');
+  d.className = 'msg ' + who; d.textContent = html;
+  log.append(d); log.scrollTop = log.scrollHeight;
+};
+let busy = false;
+async function answer(lines){
+  busy = true; const st = $('status');
+  for (const line of lines){
+    const t = document.createElement('div'); t.className = 'dots3'; t.innerHTML = '<i></i><i></i><i></i>';
+    log.append(t); log.scrollTop = log.scrollHeight; st.textContent = 'מקליד…'; st.className = 'typing';
+    await new Promise(r => setTimeout(r, 450 + Math.min(line.length * 12, 900)));
+    t.remove(); bubble(line, 'them');
+  }
+  st.textContent = 'מחובר'; st.className = ''; busy = false; showSugg();
+}
+const norm = s => s.toLowerCase().replace(/[?!.,׳'"״\-]/g, '').trim();
+function match(text){
+  const t = norm(text);
+  return Q.find(x => norm(x.q) === t) || Q.find(x => x.k.some(k => t.includes(k)));
+}
+function ask(text){
+  text = text.trim(); if (!text || busy) return;
+  bubble(text, 'me'); setVal('');
+  if (text.startsWith('/')){
+    if (/צבע|theme/.test(text)){ setTheme(theme + 1); answer(['ערכת הצבע התחלפה. גם המקלדת.']); }
+    else answer(['באתר האמיתי ' + text + ' עושה את שלו. כאן זה רק קונספט של המקלדת.']);
+    return;
+  }
+  const m = match(text);
+  answer(m ? m.a : ['על זה עדיף לשאול אותי ישירות. (באתר האמיתי: קישור לוואטסאפ עם השאלה כבר כתובה.)']);
+}
+
+// ---- the text and the caret
+let val = '', pos = 0;
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function render(){
+  field.innerHTML = val
+    ? esc(val.slice(0, pos)) + '<i class="caret"></i>' + esc(val.slice(pos))
+    : '<i class="caret"></i><span class="ph">או כתבו שאלה משלכם… (/ לפקודות)</span>';
+  field.dir = /^[^A-Za-z֐-׿]*[A-Za-z]/.test(val) ? 'ltr' : 'rtl';
+  sendBtn.classList.toggle('on', !!val.trim());
+  const c = field.querySelector('.caret'); if (c) c.scrollIntoView({block:'nearest'});
+}
+function setVal(v, p = v.length){ val = v; pos = p; render(); showSugg(); updShift(); }
+function insert(s){
+  if (shift === 1 && /[a-z]/.test(s)) { s = s.toUpperCase(); shift = 0; }
+  else if (shift === 2 && /[a-z]/.test(s)) s = s.toUpperCase();
+  setVal(val.slice(0, pos) + s + val.slice(pos), pos + s.length);
+}
+function del(word){
+  if (!pos) return;
+  let from = pos - 1;
+  if (word){ while (from > 0 && val[from - 1] === ' ') from--; while (from > 0 && val[from - 1] !== ' ') from--; }
+  setVal(val.slice(0, from) + val.slice(pos), from);
+}
+
+// ---- suggestions: questions that fit what is typed, or commands after "/"
+function showSugg(){
+  const t = norm(val);
+  let items;
+  if (val.startsWith('/')) items = CMDS.filter(c => c.startsWith(val.trim()) || norm(c).includes(t)).map(c => ({t:c, cmd:true}));
+  else if (!t) items = Q.map(x => ({t:x.q}));
+  else {
+    const words = t.split(/\s+/);
+    items = Q.map(x => ({x, s: (norm(x.q).startsWith(t) ? 3 : 0) + words.filter(w => w.length > 1 && (norm(x.q).includes(w) || x.k.some(k => k.includes(w) || w.includes(k)))).length}))
+      .filter(o => o.s).sort((a, b) => b.s - a.s).map(o => ({t:o.x.q}));
+    if (!items.length) items = [{t:'שלחו את השאלה כמו שהיא ➤', raw:true}];
+  }
+  sugg.innerHTML = '';
+  items.slice(0, 6).forEach((o, i) => {
+    const b = document.createElement('button');
+    b.textContent = o.t; b.className = (o.cmd ? 'cmd ' : '') + (i === 0 && t ? 'best' : '');
+    b.addEventListener('pointerdown', e => e.preventDefault());
+    b.addEventListener('click', () => { haptic(); o.raw ? ask(val) : o.cmd ? setVal(o.t + ' ') : ask(o.t); });
+    sugg.append(b);
+  });
+}
+
+// ---- layouts. Rows are drawn left to right, like the keys on a real keyboard.
+const LAYOUTS = {
+  he: [['ק','ר','א','ט','ו','ן','ם','פ','⌫'],
+       ['ש','ד','ג','כ','ע','י','ח','ל','ך','ף'],
+       ['ז','ס','ב','ה','נ','מ','צ','ת','ץ']],
+  en: [['q','w','e','r','t','y','u','i','o','p'],
+       ['a','s','d','f','g','h','j','k','l'],
+       ['⇧','z','x','c','v','b','n','m','⌫']],
+  num:[['1','2','3','4','5','6','7','8','9','0'],
+       ['-','/',':',';','(',')','₪','&','@','%'],
+       ['.',',','?','!','\'','"','⌫']],
+};
+let lang = 'he', layer = 'he', shift = 0;
+function build(){
+  const rows = LAYOUTS[layer].map(r => r.slice());
+  const last = [layer === 'num' ? (lang === 'he' ? 'אבג' : 'ABC') : '123', '🌐', '/', 'space', '?', 'go'];
+  kb.innerHTML = '';
+  [...rows, last].forEach(r => {
+    const row = document.createElement('div'); row.className = 'kr';
+    r.forEach(k => {
+      const b = document.createElement('div');
+      b.className = 'k'; b.dataset.k = k;
+      if (k === '⌫' || k === '⇧'){ b.classList.add('fn'); b.textContent = k; }
+      else if (k === '123' || k === 'אבג' || k === 'ABC' || k === '🌐'){ b.classList.add('fn'); b.textContent = k; }
+      else if (k === 'space'){ b.classList.add('space'); b.textContent = lang === 'he' ? 'רווח' : 'space'; }
+      else if (k === 'go'){ b.classList.add('go'); b.textContent = lang === 'he' ? 'שליחה' : 'send'; }
+      else { b.textContent = k; if (k === '/' || k === '?') b.classList.add('sym'); }
+      row.append(b);
+    });
+    kb.append(row);
+  });
+  updShift();
+}
+function updShift(){
+  if (layer === 'en' && shift < 2) shift = (val === '' || /[.?!]\s$/.test(val.slice(0, pos))) ? 1 : (shift === 1 ? 1 : 0);
+  kb.querySelectorAll('.k').forEach(b => {
+    const k = b.dataset.k;
+    if (/^[a-z]$/.test(k)) b.textContent = shift ? k.toUpperCase() : k;
+    if (k === '⇧') b.classList.toggle('on', shift > 0);
+  });
+}
+
+// ---- haptics: Android vibrates; iPhone (Safari 18+) gives a tick when a switch's label is clicked
+const hapLabel = $('hap');
+function haptic(){ if (navigator.vibrate) navigator.vibrate(6); else try { hapLabel.click(); } catch (e) {} }
+
+// ---- key presses: on pointerdown, so typing is as fast as the phone's own keyboard. Every finger is tracked.
+let bub = null;
+function showBub(el){
+  const r = el.getBoundingClientRect();
+  if (!bub){ bub = document.createElement('div'); bub.className = 'bub'; document.body.append(bub); }
+  bub.textContent = el.textContent;
+  Object.assign(bub.style, {left: r.left + r.width / 2 + 'px', top: r.top - 6 + 'px', width: Math.max(r.width + 14, 48) + 'px', height: '58px', display:'grid'});
+}
+const hideBub = () => { if (bub) bub.style.display = 'none'; };
+let lastShift = 0, repeat = null;
+const stopRepeat = () => { clearTimeout(repeat); clearInterval(repeat); repeat = null; };
+let track = null;                       // dragging on the space bar moves the caret
+kb.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.k'); if (!el) return;
+  e.preventDefault(); kb.setPointerCapture?.(e.pointerId);
+  const k = el.dataset.k; el.classList.add('down'); haptic();
+  el._pid = e.pointerId;
+  if (k === 'space'){ track = {x:e.clientX, pos, moved:false, el}; return; }
+  if (k === '⌫'){
+    del(false); let n = 0;
+    repeat = setTimeout(() => { repeat = setInterval(() => { del(++n > 10); }, 75); }, 420);
+    return;
+  }
+  if (k.length === 1 && k !== '⇧' && k !== '🌐') showBub(el);
+});
+kb.addEventListener('pointermove', e => {
+  if (!track || track.el._pid !== e.pointerId) return;
+  const dx = e.clientX - track.x;
+  if (!track.moved && Math.abs(dx) > 10){ track.moved = true; kb.classList.add('track'); field.classList.add('moving'); }
+  if (track.moved){
+    const step = Math.round(dx / 9) * (field.dir === 'rtl' ? -1 : 1);
+    const p = Math.max(0, Math.min(val.length, track.pos + step));
+    if (p !== pos){ pos = p; render(); haptic(); }
+  }
+});
+function up(e){
+  const el = [...kb.querySelectorAll('.k.down')].find(b => b._pid === e.pointerId); if (!el) return;
+  el.classList.remove('down'); hideBub();
+  const k = el.dataset.k;
+  if (k === 'space'){
+    if (!track.moved) insert(' ');
+    track = null; kb.classList.remove('track'); field.classList.remove('moving'); return;
+  }
+  if (k === '⌫'){ stopRepeat(); return; }
+  if (e.type === 'pointercancel') return;
+  if (k === '⇧'){
+    const now = Date.now(); shift = (now - lastShift < 300) ? 2 : (shift ? 0 : 1); lastShift = now; updShift(); return;
+  }
+  if (k === '🌐'){ lang = lang === 'he' ? 'en' : 'he'; layer = lang; shift = 0; build(); return; }
+  if (k === '123'){ layer = 'num'; build(); return; }
+  if (k === 'אבג' || k === 'ABC'){ layer = lang; build(); return; }
+  if (k === 'go'){ ask(val); return; }
+  insert(k);
+  if (layer === 'num' && (k === '?' || k === '!' || k === '.')) { layer = lang; build(); }
+}
+kb.addEventListener('pointerup', up);
+kb.addEventListener('pointercancel', up);
+sendBtn.addEventListener('pointerdown', e => e.preventDefault());
+sendBtn.addEventListener('click', () => { haptic(); ask(val); });
+
+// a tap in the text puts the caret at the nearest letter
+field.addEventListener('click', e => {
+  if (!val) return;
+  const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+  if (!r) return;
+  const pre = document.createRange(); pre.selectNodeContents(field); pre.setEnd(r.startContainer, r.startOffset);
+  const p = pre.toString().length;
+  pos = Math.max(0, Math.min(val.length, p)); render();
+});
+
+// a computer's own keyboard works too
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Enter'){ e.preventDefault(); ask(val); }
+  else if (e.key === 'Backspace'){ e.preventDefault(); del(false); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+    e.preventDefault(); const d = (e.key === 'ArrowLeft') === (field.dir === 'rtl') ? 1 : -1;
+    pos = Math.max(0, Math.min(val.length, pos + d)); render();
+  }
+  else if (e.key.length === 1){ e.preventDefault(); setVal(val.slice(0, pos) + e.key + val.slice(pos), pos + 1); }
+});
+
+// ---- start
+setTheme(0); build(); render();
+answer(['היי, זה קונספט של מקלדת משלנו 👋', 'המקלדת של הטלפון לא נפתחת, ושורת הכתיבה נשארת צמודה למטה. תקלידו שאלה ותראו מה השורה מעל המקלדת מנחשת.']);
+</script>
+</body>
+</html>
