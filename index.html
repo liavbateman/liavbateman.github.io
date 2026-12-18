@@ -630,7 +630,8 @@
     .themes span{flex-basis:100%}        /* the label on its own row, so all the colors fit in one */
   }
   /* On a phone, typing opens the chat full screen, like a messaging app: the header at the top and the
-     input right above the keyboard. --vvh follows the visible part of the screen (visualViewport). */
+     input right above the keyboard. With no keyboard it simply fills the screen (inset:0); only while the keyboard is
+     up (html.kb) does it take the visible part of the screen from visualViewport (--vvh, --vvt). */
   .back{display:none;flex:none;width:34px;height:34px;margin-inline-start:-8px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;place-items:center;padding:0}
   .back svg{width:24px;height:24px}
   [dir=rtl] .back svg{transform:scaleX(-1)}
@@ -638,9 +639,10 @@
   html.chatfull,html.chatfull body{overflow:hidden;overscroll-behavior:none}
   html.chatfull .log{scroll-behavior:auto;overscroll-behavior:contain}
   html.chatfull .phone{
-    position:fixed;left:0;right:0;top:0;height:var(--vvh,100dvh);transform:translateY(var(--vvt,0px));min-height:0;width:auto;margin:0;z-index:60;
+    position:fixed;inset:0;height:auto;min-height:0;width:auto;margin:0;z-index:60;
     border:0;border-radius:0;box-shadow:none;padding:0;animation:none
   }
+  html.chatfull.kb .phone{bottom:auto;height:var(--vvh,100%);transform:translateY(var(--vvt,0px))}
   html.chatfull .who{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px}
   html.chatfull .back{display:grid}
   .profile{display:none}
@@ -1297,9 +1299,11 @@ let lastPress = {x:0, y:0, t:0};
 addEventListener('pointerdown', e => { lastPress = {x:e.clientX, y:e.clientY, t:Date.now()}; }, {passive:true, capture:true});
 
 // ---- full-screen chat on phones ----
-// When the keyboard opens, iPhone shrinks and shifts the visible area. The chat follows it: its height is the
-// visible height and it moves down by the shift (a transform, updated at most once per frame). Locking the page
-// with body{position:fixed} made iPhone lose the chat, so the page itself is left alone.
+// With no keyboard the chat just fills the screen (CSS inset:0, nothing measured). While the keyboard is up
+// (html.kb) iPhone shrinks and shifts the visible area, and the chat follows it: its height is the visible height
+// and it moves down by the shift. iPhone reports those numbers before the keyboard finishes moving, so they are
+// read again a few times after it opens or closes; an old reading left the chat half-height and shifted down.
+// Locking the page with body{position:fixed} made iPhone lose the chat, so the page itself is left alone.
 const narrow = matchMedia('(max-width:780px)'), root = document.documentElement;
 const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;   // a mouse (else a phone or tablet)
 let fitQueued = false;
@@ -1307,24 +1311,32 @@ const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 8
 function fitChat(){
   fitQueued = false;
   if (!root.classList.contains('chatfull')) return;
-  const v = window.visualViewport, stick = nearBottom();
-  root.style.setProperty('--vvh', Math.round(v ? v.height : innerHeight) + 'px');
-  root.style.setProperty('--vvt', Math.round(v ? v.offsetTop : 0) + 'px');
+  const v = window.visualViewport, stick = nearBottom(), a = document.activeElement;
+  const kb = !!v && !!a && a.matches('input, textarea') && v.height < innerHeight - 60;   // a field is focused and the screen shrank
+  root.classList.toggle('kb', kb);
+  if (kb){
+    root.style.setProperty('--vvh', Math.round(v.height) + 'px');
+    root.style.setProperty('--vvt', Math.round(v.offsetTop) + 'px');
+  }
   if (stick) log.scrollTop = log.scrollHeight;        // stay at the newest message, unless reading older ones
 }
+let kbTimers = [];
+const kbSettle = () => { kbTimers.forEach(clearTimeout); kbTimers = [0, 150, 350, 700, 1200].map(ms => setTimeout(queueFit, ms)); };
 const queueFit = () => { if (!fitQueued){ fitQueued = true; requestAnimationFrame(fitChat); } };
 function chatFull(on){
   if (on === root.classList.contains('chatfull')) return;
   root.classList.toggle('chatfull', on);
   if (on){ fitChat(); log.scrollTop = log.scrollHeight; history.pushState({chat:1}, ''); track('chat/full screen'); nameAnim(log.querySelector('.pname'), 'intro'); }
-  else { qIn.blur(); if (history.state && history.state.chat) history.back(); document.getElementById('phone').scrollIntoView({block:'nearest'}); }
+  else { qIn.blur(); root.classList.remove('kb'); if (history.state && history.state.chat) history.back(); document.getElementById('phone').scrollIntoView({block:'nearest'}); }
 }
 qIn.addEventListener('focus', () => { if (narrow.matches) chatFull(true); });
 document.getElementById('back').onclick = () => chatFull(false);
-addEventListener('popstate', () => { if (root.classList.contains('chatfull')){ root.classList.remove('chatfull'); qIn.blur(); } });   // the phone's back gesture
+addEventListener('popstate', () => { if (root.classList.contains('chatfull')){ root.classList.remove('chatfull', 'kb'); qIn.blur(); } });   // the phone's back gesture
 narrow.addEventListener('change', e => { if (!e.matches) chatFull(false); });
 if (window.visualViewport){ visualViewport.addEventListener('resize', queueFit); visualViewport.addEventListener('scroll', queueFit); }
 addEventListener('resize', queueFit);
+addEventListener('focusin', kbSettle); addEventListener('focusout', kbSettle);     // the keyboard opens or closes
+addEventListener('pageshow', kbSettle); document.addEventListener('visibilitychange', () => { if (!document.hidden) kbSettle(); });
 
 let cmdList = [], cmdSel = 0;
 function closeCmds(){ cmdBox.hidden = true; qIn.setAttribute('aria-expanded', 'false'); qIn.removeAttribute('aria-activedescendant'); }
