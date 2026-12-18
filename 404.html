@@ -97,11 +97,11 @@ const L = {
   he: {title:'404 · ליאב בייטמן', oops:'אופס.', sub:'הדף הזה לא קיים. אבל אני כן 🙂', home:'חזרה לאתר', liav:'ליאב בייטמן', status:'מחפש את הדף…',
        statusDone:'זמין · liavbateman.com', qlabel:'שאלה לליאב', ph:'או תשאלו אותי משהו…', send:'שליחה',
        lines:['אין פה דף כזה 🤔', 'אולי הקישור נשבר, או שהייתה טעות הקלדה. אבל אני עדיין כאן 🙂', 'אפשר לחזור לאתר, או לשאול אותי משהו ישר מפה:'],
-       back:'חזרה לאתר', wa:'וואטסאפ', other:'English', otherLabel:'Switch to English'},
+       back:'חזרה לאתר', wa:'מייל', other:'English', otherLabel:'Switch to English'},
   en: {title:'404 · Liav Bateman', oops:'Oops.', sub:"This page doesn't exist. But I do 🙂", home:'Back to the site', liav:'Liav Bateman', status:'looking for that page…',
        statusDone:'around · liavbateman.com', qlabel:'A question for Liav', ph:'Or ask me something…', send:'Send',
        lines:["There's no page here 🤔", "Maybe the link broke, or there's a typo. But I'm still here 🙂", 'Head back to the site, or ask me something right here:'],
-       back:'Back to the site', wa:'WhatsApp', other:'עברית', otherLabel:'לעברית'},
+       back:'Back to the site', wa:'Email', other:'עברית', otherLabel:'לעברית'},
 };
 const THEMES = {
   orange:  {bg:'#ff5a36', ink:'#1a1a1a', 'on-ink':'#ffffff', hl:'#ffffff', paper:'#f4f1ec', card:'#ffffff', line:'#ddd6cc', link:'#ff7a5c', hot:'#ff5a36', 'on-hot':'#1a1a1a'},
@@ -175,7 +175,7 @@ async function chat(){
     bubble('them', m => m.textContent = line);
   }
   document.querySelector('.who small').textContent = W.statusDone;
-  for (const [label, href, hot] of [[W.back, '/', true], [W.wa, 'https://wa.me/000000000000', false]]){
+  for (const [label, href, hot] of [[W.back, '/', true], [W.wa, 'mailto:Liavbateman@gmail.com', false]]){
     const a = document.createElement('a'); a.href = href; a.textContent = label; if (hot) a.className = 'hot';
     if (href.startsWith('http')){ a.target = '_blank'; a.rel = 'noopener'; }
     replies.appendChild(a);
