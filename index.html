@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>ליאב בייטמן · פשוט תשאלו</title>
-<meta name="description" content="ליאב בייטמן: איש מכירות מצד אחד, vibe coder מצד שני, וסטודנט למדעי המדינה ויחסים בינלאומיים. במקום לקרוא עליי, פשוט תשאלו.">
+<title>ליאב בייטמן · Liav Bateman · פשוט תשאלו</title>
+<meta name="description" content="ליאב בייטמן (Liav Bateman): איש מכירות מצד אחד, vibe coder מצד שני, וסטודנט למדעי המדינה ויחסים בינלאומיים. במקום לקרוא עליי, פשוט תשאלו.">
 <meta property="og:title" content="ליאב בייטמן · פשוט תשאלו">
 <meta property="og:description" content="איש מכירות מצד אחד, vibe coder מצד שני.">
 <meta property="og:url" content="https://liavbateman.com/">
@@ -20,6 +20,19 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ff5a36">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://liavbateman.com/">
+<!-- for search engines: who this page is about, in both spellings of the name (Google's crawler gets the English page,
+     so the Hebrew name is in the titles and here too) -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Person","@id":"https://liavbateman.com/#liav","name":"Liav Bateman","alternateName":"ליאב בייטמן",
+  "url":"https://liavbateman.com/","image":"https://liavbateman.com/og.png",
+  "jobTitle":"Sales & Vibe Coder","worksFor":{"@type":"Organization","name":"Startupkid"},
+  "knowsAbout":["Sales","Vibe coding","AI","Web development","Android","Political Science","International Relations"],
+  "sameAs":["https://www.linkedin.com/in/liavbateman/","https://github.com/liavbateman"]},
+ {"@type":"WebSite","@id":"https://liavbateman.com/#site","url":"https://liavbateman.com/","name":"Liav Bateman","alternateName":"ליאב בייטמן",
+  "inLanguage":["he","en"],"publisher":{"@id":"https://liavbateman.com/#liav"}}]}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -724,7 +737,7 @@
 <div class="wrap">
   <header>
     <div class="top"><button type="button" class="lang trophy" id="trophy">🏆 <b>0/4</b></button><button type="button" class="lang" id="lang"></button></div>
-    <h1 class="big" data-t="name"></h1>
+    <h1 class="big" data-t="name">ליאב בייטמן · Liav Bateman</h1>
     <div class="two">
       <div><b data-t="side1"></b> <span data-t="sales"></span></div>
       <div><b data-t="side2"></b> <span><em>vibe coder</em>.</span></div>
@@ -781,7 +794,7 @@ const mailAsk = (subject, text) => `mailto:${MAIL}?subject=${encodeURIComponent(
 const L = {
   he: {
     dir:'rtl', other:'English', otherLabel:'Switch to English',
-    title:'ליאב בייטמן · פשוט תשאלו',
+    title:'ליאב בייטמן · Liav Bateman · פשוט תשאלו',
     desc:'ליאב בייטמן: איש מכירות מצד אחד, vibe coder מצד שני, וסטודנט למדעי המדינה ויחסים בינלאומיים.',
     name:'ליאב<span>בייטמן.</span>', liav:'ליאב בייטמן', back:'חזרה לאתר',
     side1:'מצד אחד', sales:'איש מכירות.', side2:'מצד שני', side3:'ובינתיים', student:'סטודנט למדעי המדינה ויחסים בינלאומיים.',
@@ -986,7 +999,7 @@ const L = {
   },
   en: {
     dir:'ltr', other:'עברית', otherLabel:'לעברית',
-    title:'Liav Bateman · Just ask',
+    title:'Liav Bateman · ליאב בייטמן · Just ask',
     desc:'Liav Bateman: a salesman on one side, a vibe coder on the other, and a Political Science & International Relations student.',
     name:'Liav<span>Bateman.</span>', liav:'Liav Bateman', back:'Back to the site',
     side1:'On one side', sales:'a salesman.', side2:'On the other', side3:'Meanwhile', student:'a Political Science & International Relations student.',
