@@ -725,6 +725,13 @@ const TOUCH = matchMedia('(pointer: coarse)').matches;   // a phone or tablet: n
 const MAIL = 'Liavbateman@gmail.com';
 const CONTACT = (l) => `<a href="mailto:${MAIL}" class="mail">${l.email}</a> · <a href="https://www.linkedin.com/in/liavbateman/" target="_blank" rel="noopener">LinkedIn</a>`;
 // a question for Liav himself goes by email, already typed in (no phone number on the site: Liav, 2026-12-18)
+// one of several ways of saying the same thing, never the same one twice in a row
+const lastPick = {};
+function pickOne(key, list){
+  let i = Math.floor(Math.random() * list.length);
+  if (list.length > 1 && i === lastPick[key]) i = (i + 1) % list.length;
+  lastPick[key] = i; return list[i];
+}
 const mailAsk = (subject, text) => `mailto:${MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
 
 // ---- all the words, in both languages ----
@@ -806,9 +813,95 @@ const L = {
     tourStart:'יאללה 🎬 סיור של חצי דקה בכל המצבים. אפשר לעצור מתי שרוצים.',
     tourEnd: n => `זה הכל 🎬 את כל זה בניתי עם AI. ואת ${n} המצבים אפשר לפתוח גם לבד, דרך החידות 🎮`,
     tourStopBtn:'⏹ עצירה',
-    personal:/כמה|מחיר|עולה|גובה|תשלום|הצע|זמין|מתי/,
-    fallback: link => ['שאלה טובה. על זאת עדיף שאענה בעצמי, לא בבועה מוכנה מראש 🙂',
-                       `<a href="${link}">שלחו לי אותה במייל</a>, היא כבר מוקלדת שם.`],
+    fallback: link => pickOne('fallback', [
+      ['שאלה טובה. על זה אני מעדיף לענות לכם אישית 🙂', `<a href="${link}">שלחו לי אותה במייל</a>, היא כבר מוקלדת שם.`],
+      ['על זה שווה לענות כמו שצריך, לא במשפט אחד.', `<a href="${link}">שלחו לי במייל</a> ואחזור אליכם. השאלה כבר מוקלדת שם.`],
+      ['את זה עוד לא שאלו אותי פה 😄', `<a href="${link}">תשלחו לי במייל</a>, אני עונה בעצמי. השאלה כבר כתובה שם.`]]),
+    // the answer bank: answers to questions people type, never shown as buttons. v: several ways of saying it
+    // (picked at random, never the same twice in a row); mail: ends with an email link that has the question typed in;
+    // re: matched only on a short message (a greeting, "fine"). Facts only from CLAUDE.md "About Liav".
+    bank: l => [
+      { id:'greeting', re:/^(היי|הי|שלום|אהלן|הלו|יו|מה נשמע|מה קורה|מה המצב|מה שלומך|מה העניינים|בוקר טוב|ערב טוב|צהריים טובים)([\s,!.?]|$)/, k:[], v:[
+        ['היי! 👋', 'טוב שבאתם. מה מעניין אתכם?'],
+        ['אהלן 🙂 הכל טוב פה, מה איתכם?'],
+        ['היי היי 👋 תשאלו מה שבא לכם.']] },
+      { id:'fine', re:/^(טוב|בסדר|מעולה|סבבה|אחלה|הכל טוב|הכול טוב|ברוך השם|תודה טוב|גם אצלי)([\s,!.?]|$)/, k:[], v:[
+        ['איזה כיף 🙂 מה תרצו לדעת עליי?'],
+        ['מעולה. אז במה אפשר לעזור?']] },
+      { id:'bot', k:['בוט','רובוט','אתה אמיתי','זה אמיתי','בן אדם','בנאדם','מי עונה','אתה בינה','זה בינה','אוטומטי','תשובות מוכנות'], a:[
+        'זה אני, ליאב 🙂 את התשובות פה כתבתי מראש בעצמי, כדי שתוכלו להכיר אותי גם כשאני לא מול המסך.',
+        'ומה שאין לו תשובה פה מגיע אליי ישירות למייל, ואני עונה בעצמי.'] },
+      { id:'price', mail:true, k:['כמה עולה','כמה זה עולה','מחיר','עלות','תמחור','הצעת מחיר','תקציב','כמה אתה לוקח','כמה גובה','תשלום','כמה כסף'], a:[
+        'תלוי מה בונים: דף אחד זה לא אפליקציה שלמה 🙂',
+        'כתבו לי בשתי שורות מה אתם צריכים, ואחזור אליכם עם תשובה אמיתית.'] },
+      { id:'work with me', mail:true, k:['תבנה לי','לבנות לי','תעשה לי','אתה יכול לבנות','פרילנס','פרויקט בשבילי','לעבוד איתך','לעבוד ביחד','לעבוד יחד','שיתוף פעולה','משרה','מגייס','גיוס','להעסיק','מחפש עבודה','פתוח להצעות'], v:[
+        ['אשמח לשמוע על זה 🙂', 'ספרו לי מה יש לכם בראש, כמה שורות מספיקות.'],
+        ['תמיד פתוח לשיחה על דברים מעניינים.']] },
+      { id:'availability', mail:true, k:['זמין','פנוי','מתי תענה','מתי אתה עונה','תוך כמה זמן','מחובר עכשיו'],
+        fn: () => nightInIsrael() ? ['עכשיו לילה אצלי 🌙 אבל תשאירו לי מייל, ואענה בבוקר.'] : ['אני משתדל לענות כמה שיותר מהר 🙂'] },
+      { id:'this site', k:['איך בנית את האתר','איך בנית','איך עשית','איך האתר נבנה','במה בנית','מי בנה','מי עיצב','בנית לבד','עשית לבד','באיזה כלי'], a:[
+        'לבד, עם AI 🙂',
+        'אני מתאר מה אני רוצה, ה‑AI כותב את הקוד, ואני בודק על הטלפון ומתקן עד שזה מרגיש נכון. הקוד פתוח בגיטהאב: <a href="https://github.com/liavbateman/liavbateman.github.io" target="_blank" rel="noopener">liavbateman.github.io</a>'] },
+      { id:'ai tools', k:['באיזה ai','איזה ai','כלים','claude','קלוד','chatgpt','צאט גיפיטי','gpt','cursor','copilot','קופיילוט','איזה מודל'], a:[
+        'בעיקר Claude, גם לקוד וגם כדי לחשוב דברים עד הסוף.',
+        'אבל הכלי פחות חשוב מהיכולת להסביר לו בדיוק מה רוצים, ולבדוק שזה באמת עובד.'] },
+      { id:'tech', k:['שפות תכנות','שפת תכנות','באיזו שפה','javascript','java','גאווה','python','פייתון','react','html','css','טכנולוגיות','סטאק'], a:[
+        '<span class="en">JavaScript</span>, <span class="en">HTML</span> ו‑<span class="en">CSS</span> לאתרים ולאפליקציות ווב, ו‑<span class="en">Java</span> לאנדרואיד.',
+        'אבל אני לא מגדיר את עצמי לפי שפה: אני מגדיר מה צריך לקרות, וה‑AI עוזר לי לכתוב את זה בשפה הנכונה.'] },
+      { id:'sales', k:['מכירות','מוכר','סגירות','לידים','איש מכירות','שיווק'], a:[
+        'ב‑Startupkid אני עובד עם לקוחות עסקיים ושותפויות, מהשיחה הראשונה ועד הסגירה.',
+        'ולפני זה מכירות טלפוניות בתמי 4.'] },
+      { id:'politics', k:['פוליטיקה','פוליטי','בחירות','ממשלה','נתניהו','ביבי','ימין או שמאל','שמאלני','ימני','מצביע','כנסת'], a:[
+        'על פוליטיקה אני יכול לדבר שעות 🙂',
+        'אבל זה שווה קפה, לא הודעה בצ׳אט ☕ אני לומד מדעי המדינה כי אכפת לי לאן המדינה הולכת.'] },
+      { id:'why political science', k:['למה מדעי המדינה','בחרת מדעי המדינה','בחרת ללמוד','למה בחרת','למה אתה לומד','למה ללמוד','למה פוליטיקה'], a:[
+        'כי אכפת לי מהמדינה הזאת.',
+        'אני רוצה להבין איך דברים באמת זזים, ולהיות חלק ממי שמזיזים אותם לטובה.'] },
+      { id:'trading', k:['מסחר','מניות','מניה','קריפטו','ביטקוין','בורסה','השקעות','להשקיע','טרייד'], a:[
+        'יצא לי לסחור באופן עצמאי במניות ובקריפטו.',
+        'אבל טיפים על מה לקנות לא תקבלו ממני 😄'] },
+      { id:'hobbies', k:['תחביב','זמן הפנוי','זמן פנוי','מה אתה אוהב לעשות','ספורט','כושר','אימון','אימונים'], a:[
+        'חדר כושר, ברצינות: מספיק כדי שבניתי לעצמי אפליקציה לאימונים 😄 (<span class="en">BTMN</span>, היא בפרויקטים)',
+        'ולבנות דברים עם AI. מסתבר שגם זה תחביב.'] },
+      { id:'football', k:['כדורגל','ביתר','beitar','איזו קבוצה','באיזו קבוצה','אוהד','מכבי','הפועל'], a:[
+        'בית״ר ירושלים 💛🖤',
+        'יש אפילו ערכת נושא צהוב‑שחור באתר. תנסו.'] },
+      { id:'toy story', k:['צעצוע של סיפור','toy story','באז','וודי','למה צעצוע'], a:[
+        'הסרט של הילדות שלי 🤠',
+        'תבחרו את הערכה "צעצוע של סיפור" ותמשכו בחוט.'] },
+      { id:'compliment', k:['מגניב','אהבתי','ממש יפה','יפה מאוד','יפהפה','מדהים','וואו','מטורף','חזק','גאוני','יצירתי','מושלם','אתר יפה','כל הכבוד'], v:[
+        ['תודה! 😊 עשית לי את היום.', `ואם אהבתם, יש פה גם כמה סודות. תשאלו "${l.gameQ}"`],
+        ['איזה כיף לשמוע 🙂 השקעתי בזה הרבה.']] },
+      { id:'criticism', mail:true, k:['מכוער','גרוע','משעמם','חרא','זבל','מעפן','לא אהבתי','מטומטם','דביל','לא יפה'], a:[
+        'אוקיי, נרשם 😅',
+        'מה הייתם משפרים? באמת אשמח לשמוע.'] },
+      { id:'personal', k:['בן כמה','מה הגיל','הגיל שלך','איפה אתה גר','איפה גר','מאיפה אתה','נשוי','רווק','יש לך חברה'], a:[
+        'את זה נשמור לפגישה 🙂',
+        'אבל על עבודה, לימודים ופרויקטים, תשאלו חופשי.'] },
+      { id:'languages', k:['איזה שפות','אילו שפות','שפות אתה','מדבר אנגלית','אנגלית','english'], a:[
+        'עברית ואנגלית. גם האתר מדבר בשתיהן, יש כפתור שפה למעלה.'] },
+      { id:'crm', k:['crm','מה זה crm','crm שבנית','מערכת crm','מערכת הcrm','סי אר אם','ניהול לקוחות'], a:[
+        'מערכת לניהול לקוחות ולידים שבניתי בעבודה, עם AI.',
+        'את הקוד שלה אי אפשר להראות, היא של החברה. אבל אשמח לספר עליה כשנדבר.'] },
+      { id:'getting started', k:['איך מתחילים','איך להתחיל','איך ללמוד','ללמוד לתכנת','טיפ','ממליץ','עצה'], a:[
+        'תתחילו ממשהו קטן שאתם באמת צריכים. אני, למשל, בניתי לעצמי יומן אימונים.',
+        'ותבדקו הכל בעצמכם: ה‑AI כותב מהר, אבל אתם אלה שמחליטים אם זה עובד.'] },
+      { id:'phone', k:['מספר טלפון','מספר שלך','טלפון','נייד','וואטסאפ','ווטסאפ','להתקשר'], a:[
+        'הכי טוב לתפוס אותי במייל או בלינקדאין, שם אני עונה הכי מהר 🙂', CONTACT(l)] },
+      { id:'why a chat', k:['למה צאט','למה האתר','למה בנית אתר','מה המטרה','למה ככה'], a:[
+        'כי כרטיס ביקור רגיל זה משעמם 🙂',
+        'רציתי שתכירו אותי כמו בשיחה, ותראו מה אני יודע לבנות תוך כדי.'] },
+      { id:'help', k:['מה אפשר לשאול','מה לשאול','עזרה','לא יודע מה לשאול','מה עושים פה'], a:[
+        'כל מה שבא לכם: עבודה, לימודים, פרויקטים, AI, אפילו כדורגל 😄',
+        'ויש גם כמה סודות באתר, אם בא לכם לשחק.'] },
+      { id:'thanks', k:['תודה','ביי','להתראות','לילה טוב','שבוע טוב','נתראה','שיהיה בהצלחה'], v:[
+        ['בכיף! 🙂 היה נעים.', 'אם תרצו להמשיך לדבר, אני במייל ובלינקדאין.'],
+        ['תודה שעברתם 👋']] },
+    ],
+    again: ['כמו שאמרתי קודם 🙂', 'שוב? בשמחה 😄', 'אז עוד פעם:'],
+    nameRe: /^(?:היי|הי|שלום|אהלן)?[\s,]*(?:קוראים לי|שמי|השם שלי)\s+([^\s,.!?]{2,15})/,
+    nameHi: n => [`נעים מאוד, ${n}! 🙂`, 'מה תרצו לדעת עליי?'],
+    mailLine: link => `<a href="${link}">כתבו לי במייל</a>, השאלה שלכם כבר מוקלדת שם.`,
     Q: l => [
       { q:'מה אתה עושה?', k:['עושה','עובד','תפקיד','מקצוע','מי אתה'], a:[
         'כמה דברים במקביל.',
@@ -838,13 +931,13 @@ const L = {
       { q:'מה אתה לומד?', k:['לומד','סטודנט','תואר','אוניברסיט','מכללה','לימוד','מדעי המדינה','יחסים','בינלאומי','בין לאומי'], a:[
         'מדעי המדינה ויחסים בינלאומיים.',
         'זה מתחבר למכירות יותר ממה שנדמה: בשני המקרים צריך להבין אנשים, אינטרסים ואיך מגיעים להסכמה.'] },
-      { q:'איפה עבדת?', k:['עבדת','ניסיון','רקע','קורות','startupkid','חברה'], a:[
+      { q:'איפה עבדת?', k:['עבדת','ניסיון','רקע','קורות','startupkid','סטארטאפקיד','איפה אתה עובד','חברה'], a:[
         'היום ב‑Startupkid: מכירות, וגם חלק מצוות הפיתוח.',
         'לפני זה: מסחר עצמאי במניות ובקריפטו, מכירות בתמי 4, וניהול אירועים ב‑Via Events.'] },
       { q:l.themesQ, k:['ערכ','צבע','עיצוב','theme'], a:[l.themesHint, {ring:true}] },
-      { q:l.tourQ, tour:true, k:['תראה','סיור','דמו','מה האתר יודע','demo','tour'], a:[] },
+      { q:l.tourQ, tour:true, k:['תראה','סיור','דמו','מה האתר יודע','האתר הזה יודע','יודע לעשות','demo','tour'], a:[] },
       { q:l.gameQ, game:true, k:['סוד','משחק','חיד','איסטר','easter'], a:[] },
-      { q:'בוא נדבר', hot:true, k:['דבר','קשר','טלפון','מייל','וואטסאפ','פגישה','נדבר'], a:[
+      { q:'בוא נדבר', hot:true, k:['דבר','קשר','מייל','פגישה','נדבר','ליצור קשר'], a:[
         'בשמחה 🙂', CONTACT(l)] },
     ],
   },
@@ -925,9 +1018,93 @@ const L = {
     tourStart:"Let's go 🎬 A half-minute tour of every mode. Stop it whenever you like.",
     tourEnd: n => `That's it 🎬 I built all of this with AI. And you can unlock all ${n} modes yourself, through the riddles 🎮`,
     tourStopBtn:'⏹ Stop',
-    personal:/how much|price|cost|rate|charge|quote|budget|available|when/,
-    fallback: link => ["Good question. That one I'd rather answer myself, not with a canned bubble 🙂",
-                       `<a href="${link}">Send it to me by email</a>, it's already typed in.`],
+    fallback: link => pickOne('fallback', [
+      ["Good question. I'd rather answer that one myself 🙂", `<a href="${link}">Send it to me by email</a>, it's already typed in.`],
+      ['That deserves a proper answer, not a one-liner.', `<a href="${link}">Email it to me</a> and I'll get back to you. It's already typed in.`],
+      ["Nobody's asked me that here yet 😄", `<a href="${link}">Send it my way by email</a>, I answer those myself. It's already in there.`]]),
+    // the answer bank (see the Hebrew one)
+    bank: l => [
+      { id:'greeting', re:/^(hi|hey|hello|hiya|yo|sup|shalom|good morning|good afternoon|good evening|how are you|how's it going|hows it going|what's up|whats up)([\s,!.?]|$)/, k:[], v:[
+        ['Hey! 👋', 'Glad you stopped by. What would you like to know?'],
+        ["Hi 🙂 All good here, how about you?"],
+        ['Hey hey 👋 Ask me anything you like.']] },
+      { id:'fine', re:/^(good|fine|great|ok|okay|not bad|all good|doing well|im good|i'm good|im fine|i'm fine|pretty good)([\s,!.?]|$)/, k:[], v:[
+        ['Glad to hear it 🙂 What would you like to know about me?'],
+        ['Great. So, how can I help?']] },
+      { id:'bot', k:['are you a bot','a bot','robot','are you real','real person','is this ai','are you ai','an ai','who is answering','who answers','automated','chatbot','canned'], a:[
+        "It's me, Liav 🙂 I wrote the answers here myself, ahead of time, so you can get to know me even when I'm not at the screen.",
+        'And anything without an answer here comes straight to my inbox. I answer those myself.'] },
+      { id:'price', mail:true, k:['how much','price','pricing','cost','rates','your rate','do you charge','quote','budget','fee'], a:[
+        "Depends on what we're building: a one-pager isn't a full app 🙂",
+        "Tell me in two lines what you need, and I'll get back to you with a real answer."] },
+      { id:'work with me', mail:true, k:['build me','build for me','make me a','can you build','can you make','freelance','hire','hiring','work with you','work together','collaborat','job offer','position','recruit','open to work','looking for a job','looking for work'], v:[
+        ['Happy to hear about it 🙂', 'Tell me what you have in mind, a few lines are enough.'],
+        ['Always up for a talk about something interesting.']] },
+      { id:'availability', mail:true, k:['available','are you free','when can you','when will you','how fast do you','get back to me','are you online'],
+        fn: () => nightInIsrael() ? ["It's night here in Israel 🌙 Leave me an email and I'll answer in the morning."] : ['I try to answer as fast as I can 🙂'] },
+      { id:'this site', k:['how did you build','how did you make','how was this site','how is this site','who built','who made','who designed','made this','built this'], a:[
+        'Myself, with AI 🙂',
+        'I describe what I want, the AI writes the code, and I test it on my phone and fix things until it feels right. The code is open on GitHub: <a href="https://github.com/liavbateman/liavbateman.github.io" target="_blank" rel="noopener">liavbateman.github.io</a>'] },
+      { id:'ai tools', k:['which ai','what ai','what tools','which tools','claude','chatgpt','gpt','cursor','copilot','which model','what model'], a:[
+        'Mostly Claude, for code and for thinking things through.',
+        'But the tool matters less than knowing how to explain exactly what you want, and checking that it really works.'] },
+      { id:'tech', k:['programming language','which language','what language','javascript','java','python','react','tech stack','stack','technolog','html','css'], a:[
+        'JavaScript, HTML and CSS for websites and web apps, and Java for Android.',
+        "But I don't define myself by a language: I define what needs to happen, and the AI helps me write it in the right one."] },
+      { id:'sales', k:['sales','selling','salesman','leads','closing deals','marketing'], a:[
+        'At Startupkid I work with business clients and partnerships, from the first call to the close.',
+        'Before that, phone sales at Tami 4.'] },
+      { id:'politics', k:['politics','election','government','netanyahu','bibi','left wing','right wing','who do you vote','knesset'], a:[
+        'I could talk politics for hours 🙂',
+        "But that's worth a coffee, not a chat message ☕ I study political science because I care where this country is going."] },
+      { id:'why political science', k:['why political','why did you choose','why do you study','why study'], a:[
+        'Because I care about this country.',
+        'I want to understand how things really move, and be part of moving them for the better.'] },
+      { id:'trading', k:['trading','trader','stocks','stock','crypto','bitcoin','invest'], a:[
+        'I traded stocks and crypto independently for a while.',
+        "But you won't get tips on what to buy from me 😄"] },
+      { id:'hobbies', k:['hobby','hobbies','free time','spare time','for fun','sport','gym','workout','fitness'], a:[
+        "The gym, seriously: enough that I built myself a workout app 😄 (BTMN, it's in the projects)",
+        "And building things with AI. Turns out that's a hobby too."] },
+      { id:'football', k:['football','soccer','beitar','which team','what team','fan of'], a:[
+        'Beitar Jerusalem 💛🖤',
+        "There's even a yellow-and-black theme on the site. Try it."] },
+      { id:'toy story', k:['toy story','buzz','woody','why toy'], a:[
+        'The movie of my childhood 🤠',
+        'Pick the "Toy Story" theme and pull the string.'] },
+      { id:'compliment', k:['cool','love it','loved it','love this','amazing','awesome','nice','wow','beautiful','impressive','genius','creative','perfect','well done','great site'], v:[
+        ['Thank you! 😊 That made my day.', `And if you liked it, there are a few secrets here too. Ask "${l.gameQ}"`],
+        ['So good to hear 🙂 I put a lot into it.']] },
+      { id:'criticism', mail:true, k:['ugly','boring','sucks','bad site','trash','stupid','hate it',"don't like","didn't like",'dont like','lame','cringe'], a:[
+        'Okay, noted 😅',
+        "What would you improve? I'd really like to hear."] },
+      { id:'personal', k:['how old','your age','where do you live','where are you from','married','girlfriend','are you single'], a:[
+        "Let's save that for when we meet 🙂",
+        'But on work, studies and projects, ask away.'] },
+      { id:'languages', k:['what languages','which languages','languages do you speak','speak hebrew','hebrew','speak english'], a:[
+        "Hebrew and English. The site speaks both too, there's a language button at the top."] },
+      { id:'crm', k:['crm','the crm','what crm','crm you built','customer management'], a:[
+        'A system for managing clients and leads that I built at work, with AI.',
+        "I can't show its code, it belongs to the company. But I'd be happy to tell you about it when we talk."] },
+      { id:'getting started', k:['how do i start','how to start','how to learn','learn to code','any tips','advice','recommend'], a:[
+        'Start with something small you actually need. I built myself a workout log, for example.',
+        "And test everything yourself: the AI writes fast, but you're the one who decides if it works."] },
+      { id:'phone', k:['phone number','your number','phone','whatsapp','call you','mobile number','cell number'], a:[
+        "Email or LinkedIn is the best way to reach me, that's where I answer fastest 🙂", CONTACT(l)] },
+      { id:'why a chat', k:['why a chat','why chat','why did you build','purpose of','point of this','why this site'], a:[
+        'Because a regular business card is boring 🙂',
+        'I wanted you to get to know me like in a conversation, and see what I can build along the way.'] },
+      { id:'help', k:['what can i ask','what should i ask',"don't know what to ask",'dont know what to ask','help','what to ask'], a:[
+        'Anything you like: work, studies, projects, AI, even football 😄',
+        'And there are a few secrets on the site, if you feel like playing.'] },
+      { id:'thanks', k:['thanks','thank you','thx','bye','goodbye','see you','good night','cheers'], v:[
+        ["My pleasure! 🙂 Nice having you here.", "If you want to keep talking, I'm on email and LinkedIn."],
+        ['Thanks for stopping by 👋']] },
+    ],
+    again: ['Like I said earlier 🙂', 'Again? Gladly 😄', 'So, once more:'],
+    nameRe: /^(?:hi|hey|hello)?[\s,]*(?:my name is|my name's|call me)\s+([a-z][a-z'-]{1,14})/i,
+    nameHi: n => [`Nice to meet you, ${n}! 🙂`, 'What would you like to know about me?'],
+    mailLine: link => `<a href="${link}">Email me</a>, your question is already typed in.`,
     Q: l => [
       { q:'What do you do?', k:['do you do','your job','work as','who are you','role'], a:[
         'A few things at once.',
@@ -961,9 +1138,9 @@ const L = {
         'Today at Startupkid: sales, and part of the dev team.',
         'Before that: independent stock and crypto trading, sales at Tami 4, and event management at Via Events.'] },
       { q:l.themesQ, k:['theme','color','colour','design'], a:[l.themesHint, {ring:true}] },
-      { q:l.tourQ, tour:true, k:['show me','tour','demo','what can it do','what this site can do'], a:[] },
+      { q:l.tourQ, tour:true, k:['show me','tour','demo','what can it do','what this site can do','can this site do','this site do'], a:[] },
       { q:l.gameQ, game:true, k:['secret','game','riddle','easter'], a:[] },
-      { q:'Let’s talk', hot:true, k:['talk','contact','phone','email','whatsapp','meet','call'], a:[
+      { q:'Let’s talk', hot:true, k:['talk','contact','email','meet','reach you','get in touch'], a:[
         'Gladly 🙂', CONTACT(l)] },
     ],
   },
@@ -1060,7 +1237,7 @@ const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','
 const clock = (opts={}) => new Intl.DateTimeFormat('en-GB', {hour:'2-digit', minute:'2-digit', hour12:false, ...opts}).format(new Date());
 const israelHour = () => +new Intl.DateTimeFormat('en-GB', {hour:'2-digit', hour12:false, timeZone:'Asia/Jerusalem'}).format(new Date()) % 24;
 const nightInIsrael = () => { const h = israelHour(); return h >= 23 || h < 8; };
-let lang, T, Q, asked, busy = false, run = 0, lastTick = null;
+let lang, T, Q, BANK = [], visitor = '', asked, busy = false, run = 0, lastTick = null;
 
 function bubble(html, who){
   const d = document.createElement('div'); d.className = 'msg ' + who;
@@ -1110,7 +1287,7 @@ async function say(lines, id){
     const t = document.createElement('div'); t.className = 'typing'; t.setAttribute('aria-hidden','true'); t.innerHTML = '<i></i><i></i><i></i>';
     log.appendChild(t); toEnd();
     const html = l;
-    await sleep(l.cards || l.ring ? 900 : 450 + Math.min(String(html).replace(/<[^>]+>/g,'').length * 14, 1000)); t.remove();
+    await sleep(l.cards || l.ring ? 900 : 380 + Math.random() * 260 + Math.min(String(html).replace(/<[^>]+>/g,'').length * 14, 1000)); t.remove();
     if (id !== run) return;
     if (l.cards) cards(l.cards); else if (l.ring) ringBubble(); else bubble(html, 'them');
   }
@@ -1129,7 +1306,7 @@ function offer(){
 }
 // on a phone the chat's newest messages sit below the screen's edge: anything that happens in the chat opens it full screen first
 const chatFront = () => { if (narrow.matches && !root.classList.contains('chatfull')) chatFull(true); };
-async function ask(text, item){
+async function ask(text, item, typed){
   if (busy) return; if (!(item && item.tour)) chatFront(); busy = true; replies.innerHTML = '';
   const id = run; if (document.documentElement.classList.contains('toy')) wings(1300); if (mode === 'underwater') bubbleBurst();
   lastTick = bubble(text.startsWith('/') ? `<span class="cmd">${esc(text)}</span>` : esc(text), 'me');
@@ -1138,7 +1315,8 @@ async function ask(text, item){
   await sleep(350);
   if (item && item.game) await say(gameStart(), id);
   else if (item && item.tour){ asked.add(item.q); await say([T.tourStart], id); if (id === run) await tourRun(id); if (id === run) await say([T.tourEnd(SECRETS.length)], id); }
-  else if (item){ asked.add(item.q); await say(item.a, id); }
+  else if (item && item.q){ const again = typed && asked.has(item.q) && !item.hot; asked.add(item.q); await say(again ? [pickOne('again', T.again), ...item.a] : item.a, id); }
+  else if (item) await say(answerLines(item, text), id);
   else await say(T.fallback(mailAsk(T.askSubject, text)), id);
   if (id === run){ busy = false; offer(); }
   if (Q.filter(i => !i.game).every(i => asked.has(i.q))) earn('curious');
@@ -1149,12 +1327,36 @@ document.getElementById('ask').addEventListener('submit', e => {
   if (!text || busy) return; inp.value = ''; closeCmds();
   if (game.on && (!text.startsWith('/') || isAnswer(text, game.cur))) return gameAnswer(text);
   if (text.startsWith('/')) return runCommand(text);
-  const low = text.toLowerCase();
-  // price, availability and anything specific: better answered by Liav himself
-  const item = T.personal.test(low) ? null : Q.find(i => i.k.some(k => low.includes(k)));
-  track('typed/' + (item ? enQ(item) : T.personal.test(low) ? '(price or availability)' : '(no match)'));
-  ask(text, item);
+  const nm = T.nameRe.exec(text);
+  if (nm){ visitor = esc(nm[1][0].toUpperCase() + nm[1].slice(1)); track('typed/(name)'); return ask(text, {id:'name', fn: () => T.nameHi(visitor)}, true); }
+  const item = findAnswer(text);
+  track('typed/' + (item ? item.id || enQ(item) : '(no match)'));   // the topic only, never what was typed
+  ask(text, item, true);
 });
+// what a typed question matches: no niqqud, quotes or punctuation; a Latin keyword must start a word ('app' not in 'happy')
+const plain = t => ' ' + t.toLowerCase().replace(/[\u0591-\u05C7]/g, '').replace(/['"`׳״’]/g, '').replace(/[?!.,;:()\-־]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+function hit(t, k){
+  if (!/^[a-z]/.test(k)) return t.includes(k);
+  for (let i = t.indexOf(k); i >= 0; i = t.indexOf(k, i + 1)) if (!/[a-z]/.test(t[i - 1])) return true;
+  return false;
+}
+function findAnswer(text){
+  const t = plain(text), short = t.trim().split(' ').length <= 5;
+  let best = null, score = 0;
+  for (const item of [...Q, ...BANK]){
+    let s = 0;
+    for (const k of item.k){ const p = plain(k).trim(); if (p && p.length > s && hit(t, p)) s = p.length; }
+    if (!s && item.re && short && item.re.test(t.trim())) s = 1;   // a greeting or "fine": only when nothing else matched
+    if (s > score){ score = s; best = item; }
+  }
+  return best;
+}
+function answerLines(item, text){
+  let a = item.fn ? item.fn() : item.v ? pickOne(item.id, item.v) : item.a;
+  a = [...a];
+  if (item.mail) a.push(T.mailLine(mailAsk(T.askSubject, text)));
+  return a;
+}
 
 function status(){
   const night = nightInIsrael(), t = clock({timeZone:'Asia/Jerusalem'});
@@ -2250,7 +2452,7 @@ const centerOf = el => { const b = el.getBoundingClientRect(); return [b.left + 
 function setLang(l, save){
   if (save) setTimeout(() => earn('bilingual'), 1500);
   if (mode === 'gravity') setMode(null);                              // the falling copies hold the old words
-  lang = l; T = L[l]; Q = T.Q(T); asked = new Set(); run++; busy = false; lastTick = null; game.on = false;
+  lang = l; T = L[l]; Q = T.Q(T); BANK = T.bank(T); asked = new Set(); run++; busy = false; lastTick = null; game.on = false;
   const html = document.documentElement; html.lang = l; html.dir = T.dir;
   document.title = T.title; document.querySelector('meta[name="description"]').content = T.desc;
   document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = T[el.dataset.t]);
