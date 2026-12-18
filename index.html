@@ -183,6 +183,49 @@
   .cmdmenu [role=option] code{min-width:6.2em}
   .cmdmenu [role=option] span{opacity:.8}
   .cmdmenu [aria-selected=true]{background:var(--ink);color:var(--on-ink)}
+  /* ---- our own keyboard on phones (html.ownkb). Nothing in the chat is ever focused, so iPhone's keyboard never
+     opens: no jumping input, no shrinking page. The keyboard and the full-screen chat are one thing: tapping the
+     field opens both, closing the keyboard (a tap on the messages) leaves the chat (Liav, 2026-12-18).
+     Tried first in lab/keyboard.html. */
+  .kfield,.kb{display:none}
+  html.ownkb #q{display:none}
+  html.ownkb .kfield{display:block;flex:1;min-width:0;min-height:44px;max-height:96px;overflow-y:auto;font:400 16px "Rubik",sans-serif;line-height:1.4;
+    padding:10px 14px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;
+    unicode-bidi:plaintext;cursor:text}
+  html.ownkb .kfield,html.ownkb .kb,html.ownkb #send,html.ownkb .replies{touch-action:manipulation}   /* no double-tap zoom while typing */
+  html.kbon .kfield{border-color:var(--ink)}
+  .kfield .ph{opacity:.5;display:inline-block;max-width:calc(100% - 4px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+  .kfield .caret{display:none;width:2px;height:1.15em;background:var(--hot);vertical-align:-.2em;margin:0 -1px;animation:kcaret 1s steps(1) infinite}
+  html.kbon .kfield .caret{display:inline-block}
+  .kfield.moving .caret{animation:none;width:3px}
+  @keyframes kcaret{50%{opacity:0}}
+  html.kbon .kb{display:block;background:color-mix(in srgb,var(--ink) 9%,var(--paper));padding:7px 3px calc(6px + env(safe-area-inset-bottom));
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;direction:ltr}
+  html.kbon.chatfull form{padding-bottom:8px}
+  .kb .kr{display:flex;gap:5px;justify-content:center;margin:0 0 9px}
+  .kb .kr:last-child{margin-bottom:2px}
+  .kb .k{flex:1 1 0;max-width:38px;height:44px;border-radius:8px;background:var(--card);color:var(--ink);font:400 21px "Rubik",sans-serif;
+    box-shadow:0 2px 0 var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .06s,box-shadow .06s,opacity .2s}
+  .kb .k.down{transform:translateY(2px);box-shadow:0 0 0 var(--ink)}
+  .kb .k.fn{background:var(--ink);color:var(--on-ink);font-size:15px;font-weight:500;max-width:none;flex-grow:1.45}
+  .kb .k.space{flex-grow:4.6;max-width:none;font-size:14px;font-weight:500;color:color-mix(in srgb,var(--ink) 55%,transparent)}
+  .kb .k.go{background:var(--hot);color:var(--on-hot);flex-grow:2;max-width:none;font-size:15px;font-weight:700}
+  .kb .k.sym{font-family:ui-monospace,Consolas,monospace;font-weight:700}
+  .kb .k.on{background:var(--hot);color:var(--on-hot)}
+  .kb .k.mid{flex-grow:1.3;max-width:none}
+  .kb .k.small{font-size:13px}
+  .kb .kr .k[data-k="⌫"]{margin-left:7px}
+  .kb .kr .k[data-k="#+="],.kb .kr .k[data-k="⇧"],.kb .kr:nth-child(3) .k[data-k="123"]{margin-right:7px}
+  .kb.track .k:not(.space){opacity:.25}
+  .kb.track .k.space{color:transparent}
+  .kbub{position:fixed;z-index:60;pointer-events:none;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:12px;
+    font:500 30px "Rubik",sans-serif;display:none;place-items:center;transform:translate(-50%,-100%);box-shadow:0 8px 16px -8px rgba(0,0,0,.45)}
+  .haptic{position:fixed;left:-9px;top:0;opacity:0;pointer-events:none;width:1px;height:1px;overflow:hidden}
+  html.pixel .kfield,html.gameboy .kfield{box-shadow:3px 3px 0 var(--ink)}
+  html.xray .kfield{background:rgba(255,255,255,.06)}
+  html.nineties .kfield{background:#fff !important;border:2px solid !important;border-color:#808080 #fff #fff #808080 !important;border-radius:0}
+  html.ascii .kfield{border-radius:0;border:1.5px dashed #1a1a1a;background:transparent}
+  html.pixel .kb .k,html.gameboy .kb .k,html.nineties .kb .k,html.ascii .kb .k{border-radius:0}
   .cmdmenu [aria-selected=true] span{opacity:1}
   code,.cmd{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-weight:600;direction:ltr;unicode-bidi:isolate}
 
@@ -1523,11 +1566,11 @@ function chatFull(on){
   if (on === pageChat()) return;
   root.classList.toggle('chatfull', on);
   if (on){ toEnd(); requestAnimationFrame(toEnd); setTimeout(toEnd, 350); history.pushState({chat:1}, ''); track('chat/full screen'); nameAnim(log.querySelector('.pname'), 'intro'); }
-  else { qIn.blur(); if (history.state && history.state.chat) history.back(); log.scrollTop = log.scrollHeight; requestAnimationFrame(() => document.getElementById('phone').scrollIntoView({block:'nearest'})); }
+  else { root.classList.remove('kbon'); qIn.blur(); if (history.state && history.state.chat) history.back(); log.scrollTop = log.scrollHeight; requestAnimationFrame(() => document.getElementById('phone').scrollIntoView({block:'nearest'})); }
 }
 qIn.addEventListener('focus', () => { if (!narrow.matches) return; if (pageChat()) setTimeout(toEnd, 300); else chatFull(true); });
 document.getElementById('back').onclick = () => chatFull(false);
-addEventListener('popstate', () => { if (pageChat()){ root.classList.remove('chatfull'); qIn.blur(); log.scrollTop = log.scrollHeight; } });   // the phone's back gesture
+addEventListener('popstate', () => { if (pageChat()){ root.classList.remove('chatfull', 'kbon'); qIn.blur(); log.scrollTop = log.scrollHeight; } });   // the phone's back gesture
 narrow.addEventListener('change', e => { if (!e.matches) chatFull(false); });
 // while the visitor is at the newest message, stay there as the chat grows (a reply, new question buttons, a picture loading)
 let atEnd = true;
@@ -1568,6 +1611,170 @@ qIn.addEventListener('keydown', e => {
 qIn.addEventListener('blur', () => setTimeout(closeCmds, 150));
 cmdBox.addEventListener('mousedown', e => e.preventDefault());      // keep the focus in the input
 cmdBox.addEventListener('click', e => { const o = e.target.closest('[role=option]'); if (o) pickCmd(+o.dataset.i); });
+
+// ---- our own keyboard on phones (see the CSS). On a computer and on tablets with a mouse, the real input is used.
+// #q stays the value everything else reads and sets (submit, commands, the 404 question); kbPos is the caret.
+const OWNKB = matchMedia('(pointer: coarse)').matches && !FINE;
+const kfield = document.createElement('div'), kb = document.createElement('div'), kbub = document.createElement('div');
+const hapLabel = document.createElement('label');
+let kbPos = 0, kbLang = 'he', kbLayer = 'he', kbShift = 0, kbLastShift = 0, kbRepeat = null, kbTrack = null;
+const kbOn = () => root.classList.contains('kbon');
+if (OWNKB){
+  root.classList.add('ownkb');
+  kfield.className = 'kfield'; kfield.setAttribute('role', 'textbox'); qIn.after(kfield);
+  kb.className = 'kb'; kb.setAttribute('aria-hidden', 'true'); document.querySelector('.dock').appendChild(kb);
+  kbub.className = 'kbub'; document.body.appendChild(kbub);
+  hapLabel.className = 'haptic'; hapLabel.setAttribute('aria-hidden', 'true');
+  hapLabel.innerHTML = '<input type="checkbox" switch tabindex="-1" style="font-size:16px">'; document.body.appendChild(hapLabel);
+  const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  Object.defineProperty(qIn, 'value', {configurable:true, get(){ return d.get.call(this); }, set(v){ d.set.call(this, v); kbPos = String(v).length; kbRender(); }});
+}
+function kbRender(){
+  if (!OWNKB) return;
+  const v = qIn.value; kbPos = Math.max(0, Math.min(kbPos, v.length));
+  kfield.setAttribute('aria-label', qIn.placeholder || '');
+  kfield.innerHTML = v ? esc(v.slice(0, kbPos)) + '<i class="caret"></i>' + esc(v.slice(kbPos))
+                       : '<i class="caret"></i><span class="ph">' + esc(qIn.placeholder || '') + '</span>';
+  kfield.dir = v ? (/^[^A-Za-z֐-׿]*[A-Za-z]/.test(v) ? 'ltr' : 'rtl') : (T && T.dir === 'rtl' ? 'rtl' : 'ltr');   // empty: the site's direction
+  const c = kfield.querySelector('.caret'); if (c) kfield.scrollTop = Math.max(0, c.offsetTop - kfield.clientHeight / 2);
+}
+function kbSet(v, p){ qIn.value = v; kbPos = p; kbRender(); kbUpdShift(); qIn.dispatchEvent(new Event('input')); }
+function kbInsert(ch){
+  if (kbShift && /[a-z]/.test(ch)){ ch = ch.toUpperCase(); if (kbShift === 1) kbShift = 0; }
+  const v = qIn.value; kbSet(v.slice(0, kbPos) + ch + v.slice(kbPos), kbPos + ch.length);
+}
+function kbDel(word){
+  if (!kbPos) return;
+  const v = qIn.value; let from = kbPos - 1;
+  if (word){ while (from > 0 && v[from - 1] === ' ') from--; while (from > 0 && v[from - 1] !== ' ') from--; }
+  kbSet(v.slice(0, from) + v.slice(kbPos), from);
+}
+function kbOpen(){
+  if (!OWNKB) return qIn.focus();
+  if (!pageChat()) chatFull(true);
+  if (kbOn()) return;
+  kbLang = kbLayer = lang; kbShift = 0; kbBuild();
+  root.classList.add('kbon'); kbRender(); toEnd(); requestAnimationFrame(toEnd);
+}
+// closing the keyboard leaves the full-screen chat too (Liav, 2026-12-18)
+function kbClose(){ if (kbOn()) chatFull(false); }
+// layouts: rows drawn left to right like a real keyboard; numbers and signs as on the iPhone's own (Liav, 2026-12-18)
+const KB = {
+  he: () => [['ק','ר','א','ט','ו','ן','ם','פ','⌫'], ['ש','ד','ג','כ','ע','י','ח','ל','ך','ף'], ['ז','ס','ב','ה','נ','מ','צ','ת','ץ']],
+  en: () => [['q','w','e','r','t','y','u','i','o','p'], ['a','s','d','f','g','h','j','k','l'], ['⇧','z','x','c','v','b','n','m','⌫']],
+  num: () => [['1','2','3','4','5','6','7','8','9','0'], ['-','/',':',';','(',')', kbLang === 'he' ? '₪' : '$','&','@', kbLang === 'he' ? '״' : '"'],
+              ['#+=','.',',','?','!', kbLang === 'he' ? '׳' : "'",'⌫']],
+  sym: () => [['[',']','{','}','#','%','^','*','+','='], ['_','\\','|','~','<','>','€','£', kbLang === 'he' ? '$' : '¥','•'],
+              ['123','.',',','?','!', kbLang === 'he' ? '׳' : "'",'⌫']],
+};
+function kbBuild(){
+  const signs = kbLayer === 'num' || kbLayer === 'sym';
+  const last = [signs ? (kbLang === 'he' ? 'אבג' : 'ABC') : '123', '🌐', '/', 'space', '?', 'go'];
+  kb.innerHTML = '';
+  [...KB[kbLayer](), last].forEach((r, ri) => {
+    const row = document.createElement('div'); row.className = 'kr';
+    for (const k of r){
+      const b = document.createElement('div'); b.className = 'k'; b.dataset.k = k;
+      if (signs && ri === 2 && k.length === 1 && k !== '⌫') b.classList.add('mid');
+      if (k === '⌫' || k === '⇧' || k === '🌐' || k === 'אבג' || k === 'ABC' || (k === '123' && ri === 3)){ b.classList.add('fn'); b.textContent = k; }
+      else if (k === '#+=' || k === '123'){ b.classList.add('fn', 'small'); b.textContent = k; }
+      else if (k === 'space'){ b.classList.add('space'); b.textContent = kbLang === 'he' ? 'רווח' : 'space'; }
+      else if (k === 'go'){ b.classList.add('go'); b.textContent = kbLang === 'he' ? 'שליחה' : 'send'; }
+      else { b.textContent = k; if (ri === 3) b.classList.add('sym'); }
+      row.appendChild(b);
+    }
+    kb.appendChild(row);
+  });
+  kbUpdShift();
+}
+function kbUpdShift(){
+  if (kbLayer === 'en' && kbShift < 2) kbShift = (qIn.value === '' || /[.?!]\s$/.test(qIn.value.slice(0, kbPos))) ? 1 : kbShift;
+  kb.querySelectorAll('.k').forEach(b => {
+    const k = b.dataset.k;
+    if (/^[a-z]$/.test(k)) b.textContent = kbShift ? k.toUpperCase() : k;
+    if (k === '⇧') b.classList.toggle('on', kbShift > 0);
+  });
+}
+// haptics: Android vibrates; iPhone (Safari 18+) ticks when a switch's label is clicked
+function haptic(){ if (navigator.vibrate) navigator.vibrate(6); else try { hapLabel.click(); } catch {} }
+// hit areas like the phone's own keyboard: a touch anywhere on it goes to the nearest key, and a finger that slides
+// before lifting types the key it lifts from (Liav, 2026-12-18)
+function kbNearest(x, y){
+  let best = null, bd = Infinity;
+  for (const b of kb.querySelectorAll('.k')){
+    const r = b.getBoundingClientRect(), dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = dx * dx + dy * dy * 1.6;
+    if (d < bd){ bd = d; best = b; }
+  }
+  return best;
+}
+const kbFingers = new Map(), kbSlides = k => k.length === 1 && k !== '⌫' && k !== '⇧' && k !== '🌐';
+function kbPress(el, id){
+  kbFingers.set(id, el); el.classList.add('down');
+  if (!kbSlides(el.dataset.k)) return kbub.style.display = 'none';
+  const r = el.getBoundingClientRect(); kbub.textContent = el.textContent;
+  Object.assign(kbub.style, {left: r.left + r.width / 2 + 'px', top: r.top - 6 + 'px', width: Math.max(r.width + 14, 48) + 'px', height: '58px', display: 'grid'});
+}
+const kbStopRepeat = () => { clearTimeout(kbRepeat); clearInterval(kbRepeat); kbRepeat = null; };
+function kbGo(){
+  if (!cmdBox.hidden && cmdList.length) return pickCmd(cmdSel);
+  document.getElementById('ask').requestSubmit();
+  if (kbLayer !== kbLang){ kbLayer = kbLang; kbBuild(); }
+}
+kb.addEventListener('pointerdown', e => {
+  const el = kbNearest(e.clientX, e.clientY); if (!el) return;
+  e.preventDefault(); try { kb.setPointerCapture(e.pointerId); } catch {}
+  const k = el.dataset.k; haptic(); kbPress(el, e.pointerId);
+  if (k === 'space'){ kbTrack = {x:e.clientX, pos:kbPos, moved:false, id:e.pointerId}; return; }
+  if (k === '⌫'){ kbDel(false); let n = 0; kbRepeat = setTimeout(() => { kbRepeat = setInterval(() => kbDel(++n > 10), 75); }, 420); }
+});
+kb.addEventListener('pointermove', e => {
+  const el = kbFingers.get(e.pointerId); if (!el) return;
+  if (kbTrack && kbTrack.id === e.pointerId){           // dragging on the space bar moves the caret
+    const dx = e.clientX - kbTrack.x;
+    if (!kbTrack.moved && Math.abs(dx) > 18){ kbTrack.moved = true; kb.classList.add('track'); kfield.classList.add('moving'); }
+    if (kbTrack.moved){
+      const p = Math.max(0, Math.min(qIn.value.length, kbTrack.pos + Math.round(dx / 9) * (kfield.dir === 'rtl' ? -1 : 1)));
+      if (p !== kbPos){ kbPos = p; kbRender(); haptic(); }
+    }
+    return;
+  }
+  if (!kbSlides(el.dataset.k)) return;
+  const to = kbNearest(e.clientX, e.clientY);
+  if (to && to !== el && kbSlides(to.dataset.k)){ el.classList.remove('down'); kbPress(to, e.pointerId); }
+});
+function kbUp(e){
+  const el = kbFingers.get(e.pointerId); if (!el) return;
+  kbFingers.delete(e.pointerId); el.classList.remove('down'); kbub.style.display = 'none';
+  const k = el.dataset.k, signs = kbLayer === 'num' || kbLayer === 'sym';
+  if (k === 'space'){
+    if (kbTrack && !kbTrack.moved && e.type !== 'pointercancel'){ kbInsert(' '); if (signs){ kbLayer = kbLang; kbBuild(); } }
+    kbTrack = null; kb.classList.remove('track'); kfield.classList.remove('moving'); return;
+  }
+  if (k === '⌫') return kbStopRepeat();
+  if (e.type === 'pointercancel') return;
+  if (k === '⇧'){ const now = Date.now(); kbShift = now - kbLastShift < 300 ? 2 : kbShift ? 0 : 1; kbLastShift = now; return kbUpdShift(); }
+  if (k === '🌐'){ kbLang = kbLang === 'he' ? 'en' : 'he'; kbLayer = kbLang; kbShift = 0; return kbBuild(); }
+  if (k === '123'){ kbLayer = 'num'; return kbBuild(); }
+  if (k === '#+='){ kbLayer = 'sym'; return kbBuild(); }
+  if (k === 'אבג' || k === 'ABC'){ kbLayer = kbLang; return kbBuild(); }
+  if (k === 'go') return kbGo();
+  kbInsert(k);
+  if (signs && (k === '׳' || k === "'")){ kbLayer = kbLang; kbBuild(); }
+}
+kb.addEventListener('pointerup', kbUp);
+kb.addEventListener('pointercancel', kbUp);
+// the keys are taps, never gestures: cancel the touches so Safari can't read a double tap as zoom
+['touchstart', 'touchmove', 'touchend', 'dblclick'].forEach(t => kb.addEventListener(t, e => e.preventDefault(), {passive:false}));
+// a tap on the field opens the keyboard; with it open, the tap puts the caret at the nearest letter
+kfield.addEventListener('click', e => {
+  if (!kbOn()) return kbOpen();
+  const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+  if (!r || !kfield.contains(r.startContainer) || !qIn.value) return;
+  const pre = document.createRange(); pre.selectNodeContents(kfield); pre.setEnd(r.startContainer, r.startOffset);
+  kbPos = pre.toString().length; kbRender();
+});
+// a tap on the messages closes the keyboard, like a messaging app; links, buttons and cards keep working
+log.addEventListener('click', e => { if (kbOn() && !e.target.closest('a, button, canvas, .stage, .ringhit, .snake') && (e.target === log || e.target.closest('.msg, .profile'))) kbClose(); });
 
 // ---- pixel mode ----
 function pixelWipe(change){
@@ -2018,7 +2225,7 @@ document.getElementById('gbpad').addEventListener('pointerdown', e => {
   if (!(snake && snake.alive) && (k === 'ArrowUp' || k === 'ArrowDown')) log.scrollBy({top: k === 'ArrowUp' ? -90 : 90});   // otherwise ↑↓ scroll the chat
 });
 let touch0 = null;
-addEventListener('touchstart', e => { if (e.touches.length === 1 && !e.target.closest('.snake, .gbpad')) touch0 = {x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()}; }, {passive:true});
+addEventListener('touchstart', e => { if (e.touches.length === 1 && !e.target.closest('.snake, .gbpad, .kb, .kfield')) touch0 = {x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()}; }, {passive:true});
 addEventListener('touchend', e => {
   if (!touch0) return;
   const t = e.changedTouches[0], dx = t.clientX - touch0.x, dy = t.clientY - touch0.y, quick = Date.now() - touch0.t < 350;
@@ -2178,7 +2385,7 @@ function gameExit(){ if (busy) return; game.on = false; ask(T.exitBtn, {q:T.exit
 trophy.onclick = () => {
   document.getElementById('phone').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'nearest'});
   if (!busy && !game.on) ask(T.gameQ, Q.find(i => i.game));
-  else qIn.focus();
+  else if (OWNKB) kbOpen(); else qIn.focus();
 };
 
 // ---- the tour: every secret mode for a few seconds, for visitors who won't solve the riddles ----
@@ -2360,7 +2567,7 @@ setTimeout(() => {
   addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(() => { raf = 0; look(px, py); }); }, {passive:true});
   addEventListener('pointerdown', e => look(e.clientX, e.clientY), {passive:true});
   qIn.addEventListener('input', () => {
-    const b = qIn.getBoundingClientRect(), w = Math.min(b.width - 8, 10 + qIn.value.length * 7.5);
+    const b = (OWNKB ? kfield : qIn).getBoundingClientRect(), w = Math.min(b.width - 8, 10 + qIn.value.length * 7.5);
     look(T.dir === 'rtl' ? b.right - w : b.left + w, b.top + b.height / 2);
   });
   if (reduce) return;
@@ -2465,7 +2672,8 @@ function setLang(l, save){
   picker.setAttribute('aria-label', T.colors);
   picker.querySelectorAll('button').forEach(b => { b.title = T.themes[b.dataset.theme]; b.setAttribute('aria-label', T.themes[b.dataset.theme]); });
   document.getElementById('phone').setAttribute('aria-label', T.chat);
-  document.getElementById('q').placeholder = T.ph;
+  document.getElementById('q').placeholder = T.ph; kbRender();
+  if (kbOn()){ kbLang = kbLayer = l; kbBuild(); }
   document.getElementById('send').setAttribute('aria-label', T.send);
   status(); updateTrophy(); document.getElementById('back').setAttribute('aria-label', T.back);
   if (save){ store.set('lang', l); track('language/' + l); }
