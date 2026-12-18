@@ -104,6 +104,10 @@
   .k.go{background:var(--hot);color:var(--on-hot);flex-grow:2;max-width:none;font-size:15px;font-weight:700}
   .k.sym{font-family:ui-monospace,Consolas,monospace;font-weight:700}
   .k.on{background:var(--hot);color:var(--on-hot)}
+  .k.mid{flex-grow:1.3;max-width:none}
+  .k.small{font-size:13px}
+  .kr .k[data-k="⌫"]{margin-left:7px}
+  .kr .k[data-k="#+="],.kr .k[data-k="⇧"],.kr:nth-child(3) .k[data-k="123"]{margin-right:7px}
   .kb.track .k:not(.space){opacity:.25}
   .kb.track .k.space{color:transparent}
   /* the letter that pops up above the finger, like a phone keyboard */
@@ -272,25 +276,35 @@ const LAYOUTS = {
   en: [['q','w','e','r','t','y','u','i','o','p'],
        ['a','s','d','f','g','h','j','k','l'],
        ['⇧','z','x','c','v','b','n','m','⌫']],
-  num:[['1','2','3','4','5','6','7','8','9','0'],
-       ['-','/',':',';','(',')','₪','&','@','%'],
-       ['.',',','?','!','\'','"','⌫']],
 };
+// numbers and signs: the same keys, in the same places, as the iPhone's own (Liav, 2026-12-18). The Hebrew one has
+// ₪ and the Hebrew quote marks ״ ׳; the English one has $ and " '.
+const he = () => lang === 'he';
+LAYOUTS.num = () => [['1','2','3','4','5','6','7','8','9','0'],
+  ['-','/',':',';','(',')', he() ? '₪' : '$','&','@', he() ? '״' : '"'],
+  ['#+=','.',',','?','!', he() ? '׳' : '\'','⌫']];
+LAYOUTS.sym = () => [['[',']','{','}','#','%','^','*','+','='],
+  ['_','\\','|','~','<','>','€','£', he() ? '$' : '¥','•'],
+  ['123','.',',','?','!', he() ? '׳' : '\'','⌫']];
 let lang = 'he', layer = 'he', shift = 0;
 function build(){
-  const rows = LAYOUTS[layer].map(r => r.slice());
-  const last = [layer === 'num' ? (lang === 'he' ? 'אבג' : 'ABC') : '123', '🌐', '/', 'space', '?', 'go'];
+  const L = LAYOUTS[layer], signs = layer === 'num' || layer === 'sym';
+  const rows = (typeof L === 'function' ? L() : L).map(r => r.slice());
+  const last = [signs ? (lang === 'he' ? 'אבג' : 'ABC') : '123', '🌐', '/', 'space', '?', 'go'];
   kb.innerHTML = '';
-  [...rows, last].forEach(r => {
+  [...rows, last].forEach((r, ri) => {
     const row = document.createElement('div'); row.className = 'kr';
     r.forEach(k => {
       const b = document.createElement('div');
       b.className = 'k'; b.dataset.k = k;
+      if (signs && ri === 2 && k.length === 1 && k !== '⌫') b.classList.add('mid');   // the five wide sign keys
       if (k === '⌫' || k === '⇧'){ b.classList.add('fn'); b.textContent = k; }
+      else if (k === '#+='){ b.classList.add('fn', 'small'); b.textContent = k; }
+      else if (k === '123' && ri === 2){ b.classList.add('fn', 'small'); b.textContent = k; }
       else if (k === '123' || k === 'אבג' || k === 'ABC' || k === '🌐'){ b.classList.add('fn'); b.textContent = k; }
       else if (k === 'space'){ b.classList.add('space'); b.textContent = lang === 'he' ? 'רווח' : 'space'; }
       else if (k === 'go'){ b.classList.add('go'); b.textContent = lang === 'he' ? 'שליחה' : 'send'; }
-      else { b.textContent = k; if (k === '/' || k === '?') b.classList.add('sym'); }
+      else { b.textContent = k; if (ri === 3 && (k === '/' || k === '?')) b.classList.add('sym'); }
       row.append(b);
     });
     kb.append(row);
@@ -373,7 +387,7 @@ function up(e){
   el.classList.remove('down'); hideBub();
   const k = el.dataset.k;
   if (k === 'space'){
-    if (!track.moved && e.type !== 'pointercancel') insert(' ');
+    if (!track.moved && e.type !== 'pointercancel'){ insert(' '); if (layer === 'num' || layer === 'sym'){ layer = lang; build(); } }
     track = null; kb.classList.remove('track'); field.classList.remove('moving'); return;
   }
   if (k === '⌫'){ stopRepeat(); return; }
@@ -383,10 +397,11 @@ function up(e){
   }
   if (k === '🌐'){ lang = lang === 'he' ? 'en' : 'he'; layer = lang; shift = 0; build(); return; }
   if (k === '123'){ layer = 'num'; build(); return; }
+  if (k === '#+='){ layer = 'sym'; build(); return; }
   if (k === 'אבג' || k === 'ABC'){ layer = lang; build(); return; }
   if (k === 'go'){ ask(val); return; }
   insert(k);
-  if (layer === 'num' && (k === '?' || k === '!' || k === '.')) { layer = lang; build(); }
+  if ((layer === 'num' || layer === 'sym') && (k === '׳' || k === "'")) { layer = lang; build(); }
 }
 kb.addEventListener('pointerup', up);
 // iPhone zoomed in when ⌫ was tapped quickly a few times (Liav, 2026-12-18): the keys are taps, never gestures,
