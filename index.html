@@ -1331,6 +1331,9 @@ narrow.addEventListener('change', e => { if (!e.matches) chatFull(false); });
 let atEnd = true;
 addEventListener('scroll', () => { if (pageChat()) atEnd = root.scrollHeight - scrollY - innerHeight < 90; }, {passive:true});
 if (window.ResizeObserver) new ResizeObserver(() => { if (pageChat() && atEnd) window.scrollTo(0, 1e9); }).observe(document.getElementById('phone'));
+// when the keyboard goes down iPhone can leave the page scrolled past its end (an empty strip under the input) until
+// the next touch: scroll again so it settles
+qIn.addEventListener('blur', () => { if (pageChat()) [80, 400].forEach(ms => setTimeout(() => window.scrollTo(0, atEnd ? 1e9 : scrollY), ms)); });
 
 let cmdList = [], cmdSel = 0;
 function closeCmds(){ cmdBox.hidden = true; qIn.setAttribute('aria-expanded', 'false'); qIn.removeAttribute('aria-activedescendant'); }
