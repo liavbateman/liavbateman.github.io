@@ -22,6 +22,9 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+  /* Safari on iPhone understands only auto and manipulation here; manipulation turns off double-tap zoom.
+     It has to be on every element a finger touches, so it is on all of them. */
+  html,body,*{touch-action:manipulation}
   body{
     background:var(--bg);color:var(--ink);font-family:"Rubik",system-ui,sans-serif;
     display:grid;place-items:center;gap:18px;grid-auto-flow:column;
@@ -88,7 +91,7 @@
 
   /* the keyboard */
   .kb{flex:none;background:var(--kbd);padding:7px 3px calc(6px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;
-    -webkit-touch-callout:none;touch-action:none;transition:background .4s;direction:ltr}
+    -webkit-touch-callout:none;transition:background .4s;direction:ltr}
   .kr{display:flex;gap:5px;justify-content:center;margin:0 0 9px}
   .kr:last-child{margin-bottom:2px}
   .k{flex:1 1 0;max-width:38px;height:44px;border-radius:8px;border:none;padding:0;background:var(--card);color:var(--ink);
@@ -132,7 +135,7 @@
   </div>
   <div class="kb" id="kb" aria-hidden="true"></div>
 </main>
-<label class="haptic" id="hap"><input type="checkbox" switch></label>
+<label class="haptic" id="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1" style="font-size:16px"></label>
 
 <script>
 'use strict';
@@ -365,7 +368,7 @@ function up(e){
 kb.addEventListener('pointerup', up);
 // iPhone zoomed in when ⌫ was tapped quickly a few times (Liav, 2026-12-18): the keys are taps, never gestures,
 // so the keyboard's touches are cancelled before Safari can read a double tap. Pointer events still arrive.
-['touchstart', 'touchend', 'dblclick'].forEach(t => kb.addEventListener(t, e => e.preventDefault(), {passive:false}));
+['touchstart', 'touchmove', 'touchend', 'dblclick'].forEach(t => kb.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let lastEnd = 0;                        // and no double-tap zoom anywhere else on the page either
 document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastEnd < 350 && !e.target.closest('.log')) e.preventDefault(); lastEnd = n; }, {passive:false});
 kb.addEventListener('pointercancel', up);
