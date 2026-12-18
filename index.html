@@ -1359,6 +1359,7 @@ function offer(){
     b.onclick = () => { track('ask/' + enQ(item)); ask(item.q, item); };
     replies.appendChild(b);
   }
+  toEnd();   // the buttons take room from the messages: keep the last answer in view (Liav, 2026-12-18)
 }
 // on a phone the chat's newest messages sit below the screen's edge: anything that happens in the chat opens it full screen first
 const chatFront = () => { if (narrow.matches && !root.classList.contains('chatfull')) chatFull(true); };
