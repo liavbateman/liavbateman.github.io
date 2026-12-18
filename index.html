@@ -623,10 +623,10 @@
   html[data-theme=yellowblack] .log::-webkit-scrollbar-thumb{background-image:repeating-linear-gradient(-45deg,#ffd400 0 6px,#0d0d0d 6px 12px);border:2px solid #ffd400;background-clip:border-box}
   html[data-theme=toystory] .log::-webkit-scrollbar-thumb{border:2px solid #13294b;background-clip:border-box}
   html[data-theme=bluewhite] .log::-webkit-scrollbar-thumb{background-image:linear-gradient(90deg,transparent 40%,rgba(255,255,255,.55) 40% 60%,transparent 60%)}
-  html[data-theme=night] .log::-webkit-scrollbar-thumb{box-shadow:0 0 8px var(--hot)}
+  html[data-theme=night] .log::-webkit-scrollbar-thumb{border:2px solid color-mix(in srgb,var(--hot) 35%,transparent);background-clip:padding-box}   /* a glow (box-shadow) left trails when scrolling */
   /* the secret modes */
   html.pixel .log::-webkit-scrollbar-thumb,html.pixel::-webkit-scrollbar-thumb{border-radius:0;border:3px solid var(--ink);background-clip:border-box}
-  html.matrix .log::-webkit-scrollbar-thumb,html.matrix::-webkit-scrollbar-thumb{border-radius:2px;border:0;background:#3dff7a;box-shadow:0 0 10px #3dff7a}
+  html.matrix .log::-webkit-scrollbar-thumb,html.matrix::-webkit-scrollbar-thumb{border-radius:2px;border:2px solid rgba(61,255,122,.35);background:#3dff7a;background-clip:padding-box}
   html.matrix .log::-webkit-scrollbar{width:6px}
   html.matrix::-webkit-scrollbar-track{background:#000}
   html.gameboy .log::-webkit-scrollbar-thumb,html.gameboy::-webkit-scrollbar-thumb{border-radius:0;border:2px solid var(--paper);background-clip:border-box}
@@ -870,9 +870,9 @@ const L = {
     tourEnd: n => `זה הכל 🎬 את כל זה בניתי עם AI. ואת ${n} המצבים אפשר לפתוח גם לבד, דרך החידות 🎮`,
     tourStopBtn:'⏹ עצירה',
     fallback: link => pickOne('fallback', [
-      ['שאלה טובה. על זה אני מעדיף לענות לכם אישית 🙂', `<a href="${link}">שלחו לי אותה במייל</a>, היא כבר מוקלדת שם.`],
-      ['על זה שווה לענות כמו שצריך, לא במשפט אחד.', `<a href="${link}">שלחו לי במייל</a> ואחזור אליכם. השאלה כבר מוקלדת שם.`],
-      ['את זה עוד לא שאלו אותי פה 😄', `<a href="${link}">תשלחו לי במייל</a>, אני עונה בעצמי. השאלה כבר כתובה שם.`]]),
+      ['שאלה טובה. על זה אני מעדיף לענות לכם אישית 🙂', `<a href="${link}" class="mail">שלחו לי אותה במייל</a>, היא כבר מוקלדת שם.`],
+      ['על זה שווה לענות כמו שצריך, לא במשפט אחד.', `<a href="${link}" class="mail">שלחו לי במייל</a> ואחזור אליכם. השאלה כבר מוקלדת שם.`],
+      ['את זה עוד לא שאלו אותי פה 😄', `<a href="${link}" class="mail">תשלחו לי במייל</a>, אני עונה בעצמי. השאלה כבר כתובה שם.`]]),
     // the answer bank: answers to questions people type, never shown as buttons. v: several ways of saying it
     // (picked at random, never the same twice in a row); mail: ends with an email link that has the question typed in;
     // re: matched only on a short message (a greeting, "fine"). Facts only from CLAUDE.md "About Liav".
@@ -907,7 +907,7 @@ const L = {
       { id:'sales', k:['מכירות','מוכר','סגירות','לידים','איש מכירות','שיווק'], a:[
         'ב‑Startupkid אני עובד עם לקוחות עסקיים ושותפויות, מהשיחה הראשונה ועד הסגירה.',
         'ולפני זה מכירות טלפוניות בתמי 4.'] },
-      { id:'politics', k:['פוליטיקה','פוליטי','בחירות','ממשלה','נתניהו','ביבי','ימין או שמאל','שמאלני','ימני','מצביע','כנסת'], a:[
+      { id:'politics', k:['פוליטיקה','פוליטי','בחירות','ממשלה','נתניהו','ביבי','ימין או שמאל','שמאלני','ימני','שמאל','ימין','ליכוד','מי אתה מצביע','למי אתה מצביע','מצביע','כנסת'], a:[
         'על פוליטיקה אני יכול לדבר שעות 🙂',
         'אבל זה שווה קפה, לא הודעה בצ׳אט ☕ אני לומד מדעי המדינה כי אכפת לי לאן המדינה הולכת.'] },
       { id:'why political science', k:['למה מדעי המדינה','בחרת מדעי המדינה','בחרת ללמוד','למה בחרת','למה אתה לומד','למה ללמוד','למה פוליטיקה'], a:[
@@ -957,7 +957,7 @@ const L = {
     again: ['כמו שאמרתי קודם 🙂', 'שוב? בשמחה 😄', 'אז עוד פעם:'],
     nameRe: /^(?:היי|הי|שלום|אהלן)?[\s,]*(?:קוראים לי|שמי|השם שלי)\s+([^\s,.!?]{2,15})/,
     nameHi: n => [`נעים מאוד, ${n}! 🙂`, 'מה תרצו לדעת עליי?'],
-    mailLine: link => `<a href="${link}">כתבו לי במייל</a>, השאלה שלכם כבר מוקלדת שם.`,
+    mailLine: link => `<a href="${link}" class="mail">כתבו לי במייל</a>, השאלה שלכם כבר מוקלדת שם.`,
     Q: l => [
       { q:'מה אתה עושה?', k:['עושה','עובד','תפקיד','מקצוע','מי אתה'], a:[
         'כמה דברים במקביל.',
@@ -1075,9 +1075,9 @@ const L = {
     tourEnd: n => `That's it 🎬 I built all of this with AI. And you can unlock all ${n} modes yourself, through the riddles 🎮`,
     tourStopBtn:'⏹ Stop',
     fallback: link => pickOne('fallback', [
-      ["Good question. I'd rather answer that one myself 🙂", `<a href="${link}">Send it to me by email</a>, it's already typed in.`],
-      ['That deserves a proper answer, not a one-liner.', `<a href="${link}">Email it to me</a> and I'll get back to you. It's already typed in.`],
-      ["Nobody's asked me that here yet 😄", `<a href="${link}">Send it my way by email</a>, I answer those myself. It's already in there.`]]),
+      ["Good question. I'd rather answer that one myself 🙂", `<a href="${link}" class="mail">Send it to me by email</a>, it's already typed in.`],
+      ['That deserves a proper answer, not a one-liner.', `<a href="${link}" class="mail">Email it to me</a> and I'll get back to you. It's already typed in.`],
+      ["Nobody's asked me that here yet 😄", `<a href="${link}" class="mail">Send it my way by email</a>, I answer those myself. It's already in there.`]]),
     // the answer bank (see the Hebrew one)
     bank: l => [
       { id:'greeting', re:/^(hi|hey|hello|hiya|yo|sup|shalom|good morning|good afternoon|good evening|how are you|how's it going|hows it going|what's up|whats up)([\s,!.?]|$)/, k:[], v:[
@@ -1110,7 +1110,7 @@ const L = {
       { id:'sales', k:['sales','selling','salesman','leads','closing deals','marketing'], a:[
         'At Startupkid I work with business clients and partnerships, from the first call to the close.',
         'Before that, phone sales at Tami 4.'] },
-      { id:'politics', k:['politics','election','government','netanyahu','bibi','left wing','right wing','who do you vote','knesset'], a:[
+      { id:'politics', k:['politics','election','government','netanyahu','bibi','left wing','right wing','leftist','right-wing','left-wing','who do you vote','vote for','knesset'], a:[
         'I could talk politics for hours 🙂',
         "But that's worth a coffee, not a chat message ☕ I study political science because I care where this country is going."] },
       { id:'why political science', k:['why political','why did you choose','why do you study','why study'], a:[
@@ -1160,7 +1160,7 @@ const L = {
     again: ['Like I said earlier 🙂', 'Again? Gladly 😄', 'So, once more:'],
     nameRe: /^(?:hi|hey|hello)?[\s,]*(?:my name is|my name's|call me)\s+([a-z][a-z'-]{1,14})/i,
     nameHi: n => [`Nice to meet you, ${n}! 🙂`, 'What would you like to know about me?'],
-    mailLine: link => `<a href="${link}">Email me</a>, your question is already typed in.`,
+    mailLine: link => `<a href="${link}" class="mail">Email me</a>, your question is already typed in.`,
     Q: l => [
       { q:'What do you do?', k:['do you do','your job','work as','who are you','role'], a:[
         'A few things at once.',
@@ -1430,13 +1430,15 @@ function closeMenu(){ if (!menu.hidden){ menu.hidden = true; if (menuFrom) menuF
 // A computer has no Gmail app, so there the link opens Gmail on the web.
 const OS = /Android/i.test(navigator.userAgent) ? 'android'
          : /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'ios' : null;
-function openMail(){ location.href = 'mailto:' + MAIL; }
+// the email's subject and body, when a link carries them (a question typed in the chat): ?subject=…&body=…
+let mailQ = '';
+function openMail(){ location.href = 'mailto:' + MAIL + mailQ; }
 function openGmailApp(){
   if (OS === 'android'){
     // Chrome opens the Gmail app by package. Without it, Chrome goes to the fallback, which may only be
     // a web address: this page with #mail, a jump within the page that opens the default mail app.
     const back = location.href.split('#')[0] + '#mail';
-    location.href = `intent:${MAIL}#Intent;scheme=mailto;package=com.google.android.gm;S.browser_fallback_url=${encodeURIComponent(back)};end`;
+    location.href = `intent:${MAIL}${mailQ}#Intent;scheme=mailto;package=com.google.android.gm;S.browser_fallback_url=${encodeURIComponent(back)};end`;
     return;
   }
   // iPhone: try the Gmail app's own address. If the page is still showing a moment later, it isn't installed.
@@ -1444,7 +1446,7 @@ function openGmailApp(){
   const gone = () => { if (document.hidden) left = true; };
   document.addEventListener('visibilitychange', gone);
   addEventListener('pagehide', () => left = true, {once:true});
-  location.href = 'googlegmail:///co?to=' + encodeURIComponent(MAIL);
+  location.href = 'googlegmail:///co?to=' + encodeURIComponent(MAIL) + mailQ.replace('?', '&');
   setTimeout(() => { document.removeEventListener('visibilitychange', gone); if (!left && !document.hidden) openMail(); }, 1600);
 }
 function mailFallback(){
@@ -1457,11 +1459,14 @@ mailFallback();
 
 function openMenu(link){
   menuFrom = link;
-  const enc = encodeURIComponent(MAIL);
+  const enc = encodeURIComponent(MAIL), href = link.getAttribute('href') || '';
+  const p = href.startsWith('mailto:') && href.includes('?') ? new URLSearchParams(href.split('?')[1]) : null;
+  const su = p ? encodeURIComponent(p.get('subject') || '') : '', body = p ? encodeURIComponent(p.get('body') || '') : '';
+  mailQ = p ? `?subject=${su}&body=${body}` : '';
   menu.innerHTML = `<div class="addr"><span>${MAIL}</span></div>
-    <a role="menuitem" href="https://mail.google.com/mail/?view=cm&fs=1&to=${enc}" target="_blank" rel="noopener" id="gmail">Gmail</a>
-    <a role="menuitem" href="https://outlook.live.com/mail/0/deeplink/compose?to=${enc}" target="_blank" rel="noopener">Outlook</a>
-    <a role="menuitem" href="mailto:${MAIL}">${T.mailApp}</a>
+    <a role="menuitem" href="https://mail.google.com/mail/?view=cm&fs=1&to=${enc}${p ? `&su=${su}&body=${body}` : ''}" target="_blank" rel="noopener" id="gmail">Gmail</a>
+    <a role="menuitem" href="https://outlook.live.com/mail/0/deeplink/compose?to=${enc}${p ? `&subject=${su}&body=${body}` : ''}" target="_blank" rel="noopener">Outlook</a>
+    <a role="menuitem" href="mailto:${MAIL}${mailQ}">${T.mailApp}</a>
     <button role="menuitem" type="button" id="mailcopy">${T.mailCopy}</button>`;
   menu.hidden = false;
   const r = link.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
