@@ -420,7 +420,7 @@
   .wing.l > div{transform-origin:right center} .wing.r > div{transform-origin:left center}
   .wing.l svg{transform:scaleX(-1)} .wing svg{display:block;width:100%;height:auto}
   .wing .blink{animation:blink .4s steps(2) infinite}
-  .wing.over{z-index:59;width:min(31vw,130px)}   /* on a phone: beside the shrunken chat, just behind its edges (the full-screen chat is z 60) */
+  .wing.over{z-index:0;width:min(31vw,130px)}   /* on a phone: beside the shrunken chat, behind it (the page chat sits in .wrap, z 1) */
   @keyframes blink{50%{opacity:.2}}
   @media (max-width:780px){
     html.toy .boot{position:static;width:96px;margin-inline-start:auto;transform:rotate(-10deg)}
@@ -629,21 +629,25 @@
     .themes{flex-wrap:wrap;row-gap:8px}
     .themes span{flex-basis:100%}        /* the label on its own row, so all the colors fit in one */
   }
-  /* On a phone, typing opens the chat full screen, like a messaging app: the header at the top and the
-     input right above the keyboard. With no keyboard it simply fills the screen (inset:0); only while the keyboard is
-     up (html.kb) does it take the visible part of the screen from visualViewport (--vvh, --vvt). */
+  /* On a phone, typing opens the chat full screen, like a messaging app. It is the page itself, in normal flow: the
+     rest of the first screen is hidden, the page scrolls, the header sticks to the top and the questions with the input
+     (.dock) stick to the bottom, so iPhone moves the input above the keyboard by itself. A fixed layer moved by
+     visualViewport was tried before and kept breaking on iPhone (stale sizes, the chat stuck half way). */
   .back{display:none;flex:none;width:34px;height:34px;margin-inline-start:-8px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;place-items:center;padding:0}
   .back svg{width:24px;height:24px}
   [dir=rtl] .back svg{transform:scaleX(-1)}
   .back:focus-visible{outline:2px solid currentColor}
-  html.chatfull,html.chatfull body{overflow:hidden;overscroll-behavior:none}
-  html.chatfull .log{scroll-behavior:auto;overscroll-behavior:contain}
+  .dock{display:contents}
+  html.chatfull .hero{display:block;min-height:0;padding:0}
+  html.chatfull .wrap{display:block;width:100%;min-width:0}
+  html.chatfull .wrap > header{display:none}
   html.chatfull .phone{
-    position:fixed;inset:0;height:auto;min-height:0;width:auto;margin:0;z-index:60;
+    position:relative;height:auto;min-height:100vh;min-height:100svh;width:100%;min-width:0;margin:0;overflow:visible;
     border:0;border-radius:0;box-shadow:none;padding:0;animation:none
   }
-  html.chatfull.kb .phone{bottom:auto;height:var(--vvh,100%);transform:translateY(var(--vvt,0px))}
-  html.chatfull .who{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px}
+  html.chatfull .log{flex:1 0 auto;overflow:visible;scroll-behavior:auto}
+  html.chatfull .who{position:sticky;top:0;z-index:5;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px}
+  html.chatfull .dock{display:block;position:sticky;bottom:0;z-index:5;background:inherit}
   html.chatfull .back{display:grid}
   .profile{display:none}
   html.chatfull .profile{
@@ -694,6 +698,7 @@
   <section class="phone" id="phone">
     <div class="who"><button type="button" class="back" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="av" aria-hidden="true"><i class="eyes"><b></b><b></b></i><span>LB</span></div><div><span data-t="liav"></span><small><span class="dot" id="dot"></span><span id="status"></span></small></div><button type="button" class="pull" id="pull" data-tl="pullLabel"></button></div>
     <div class="log" id="log" role="log" aria-live="polite"></div>
+    <div class="dock">
     <div class="replies" id="replies"></div>
     <form id="ask">
       <label class="sr" for="q" data-t="qlabel"></label>
@@ -701,6 +706,7 @@
       <input id="q" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="cmdmenu" aria-expanded="false">
       <button type="submit" id="send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
     </form>
+    </div>
     <div class="gbpad" id="gbpad">
       <div class="dpad"><button type="button" class="u" data-k="ArrowUp" aria-label="↑">▲</button><button type="button" class="l" data-k="ArrowLeft" aria-label="←">◀</button><i></i><button type="button" class="r" data-k="ArrowRight" aria-label="→">▶</button><button type="button" class="d" data-k="ArrowDown" aria-label="↓">▼</button></div>
       <div class="ab"><div><button type="button" data-k="KeyB" aria-label="B"></button>B</div><div><button type="button" data-k="KeyA" aria-label="A"></button>A</div></div>
@@ -1058,7 +1064,7 @@ let lang, T, Q, asked, busy = false, run = 0, lastTick = null;
 function bubble(html, who){
   const d = document.createElement('div'); d.className = 'msg ' + who;
   d.innerHTML = html + `<span class="meta">${clock()}${who === 'me' ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</span>`;
-  log.appendChild(d); log.scrollTop = log.scrollHeight;
+  log.appendChild(d); toEnd();
   return d.querySelector('.tick');
 }
 const GH = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
@@ -1092,7 +1098,7 @@ function cards(list){
   };
   row.addEventListener('scroll', update, {passive: true});
   wrap.append(row, nav); log.appendChild(wrap); update();
-  log.scrollTop = log.scrollHeight;
+  toEnd();
 }
 async function say(lines, id){
   for (const l of lines){
@@ -1101,7 +1107,7 @@ async function say(lines, id){
     if (l.snake){ snakeGame(); continue; }
     if (lastTick){ lastTick.textContent = '✓✓'; lastTick.classList.add('read'); lastTick = null; }   // seen, now "typing"
     const t = document.createElement('div'); t.className = 'typing'; t.setAttribute('aria-hidden','true'); t.innerHTML = '<i></i><i></i><i></i>';
-    log.appendChild(t); log.scrollTop = log.scrollHeight;
+    log.appendChild(t); toEnd();
     const html = l;
     await sleep(l.cards || l.ring ? 900 : 450 + Math.min(String(html).replace(/<[^>]+>/g,'').length * 14, 1000)); t.remove();
     if (id !== run) return;
@@ -1299,44 +1305,29 @@ let lastPress = {x:0, y:0, t:0};
 addEventListener('pointerdown', e => { lastPress = {x:e.clientX, y:e.clientY, t:Date.now()}; }, {passive:true, capture:true});
 
 // ---- full-screen chat on phones ----
-// With no keyboard the chat just fills the screen (CSS inset:0, nothing measured). While the keyboard is up
-// (html.kb) iPhone shrinks and shifts the visible area, and the chat follows it: its height is the visible height
-// and it moves down by the shift. iPhone reports those numbers before the keyboard finishes moving, so they are
-// read again a few times after it opens or closes; an old reading left the chat half-height and shifted down.
-// Locking the page with body{position:fixed} made iPhone lose the chat, so the page itself is left alone.
+// The chat becomes the page itself (see the CSS): the page scrolls, not the log, and iPhone handles the keyboard
+// by itself. Nothing is measured from visualViewport: that kept breaking on iPhone.
 const narrow = matchMedia('(max-width:780px)'), root = document.documentElement;
 const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;   // a mouse (else a phone or tablet)
-let fitQueued = false;
-const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
-function fitChat(){
-  fitQueued = false;
-  if (!root.classList.contains('chatfull')) return;
-  const v = window.visualViewport, stick = nearBottom(), a = document.activeElement;
-  const kb = !!v && !!a && a.matches('input, textarea') && v.height < innerHeight - 60;   // a field is focused and the screen shrank
-  root.classList.toggle('kb', kb);
-  if (kb){
-    root.style.setProperty('--vvh', Math.round(v.height) + 'px');
-    root.style.setProperty('--vvt', Math.round(v.offsetTop) + 'px');
-  }
-  if (stick) log.scrollTop = log.scrollHeight;        // stay at the newest message, unless reading older ones
+const pageChat = () => root.classList.contains('chatfull');
+function toEnd(){                                       // show the newest message
+  if (pageChat()){ atEnd = true; window.scrollTo(0, 1e9); }
+  else log.scrollTop = log.scrollHeight;
 }
-let kbTimers = [];
-const kbSettle = () => { kbTimers.forEach(clearTimeout); kbTimers = [0, 150, 350, 700, 1200].map(ms => setTimeout(queueFit, ms)); };
-const queueFit = () => { if (!fitQueued){ fitQueued = true; requestAnimationFrame(fitChat); } };
 function chatFull(on){
-  if (on === root.classList.contains('chatfull')) return;
+  if (on === pageChat()) return;
   root.classList.toggle('chatfull', on);
-  if (on){ fitChat(); log.scrollTop = log.scrollHeight; history.pushState({chat:1}, ''); track('chat/full screen'); nameAnim(log.querySelector('.pname'), 'intro'); }
-  else { qIn.blur(); root.classList.remove('kb'); if (history.state && history.state.chat) history.back(); document.getElementById('phone').scrollIntoView({block:'nearest'}); }
+  if (on){ toEnd(); requestAnimationFrame(toEnd); setTimeout(toEnd, 350); history.pushState({chat:1}, ''); track('chat/full screen'); nameAnim(log.querySelector('.pname'), 'intro'); }
+  else { qIn.blur(); if (history.state && history.state.chat) history.back(); log.scrollTop = log.scrollHeight; requestAnimationFrame(() => document.getElementById('phone').scrollIntoView({block:'nearest'})); }
 }
-qIn.addEventListener('focus', () => { if (narrow.matches) chatFull(true); });
+qIn.addEventListener('focus', () => { if (!narrow.matches) return; if (pageChat()) setTimeout(toEnd, 300); else chatFull(true); });
 document.getElementById('back').onclick = () => chatFull(false);
-addEventListener('popstate', () => { if (root.classList.contains('chatfull')){ root.classList.remove('chatfull', 'kb'); qIn.blur(); } });   // the phone's back gesture
+addEventListener('popstate', () => { if (pageChat()){ root.classList.remove('chatfull'); qIn.blur(); log.scrollTop = log.scrollHeight; } });   // the phone's back gesture
 narrow.addEventListener('change', e => { if (!e.matches) chatFull(false); });
-if (window.visualViewport){ visualViewport.addEventListener('resize', queueFit); visualViewport.addEventListener('scroll', queueFit); }
-addEventListener('resize', queueFit);
-addEventListener('focusin', kbSettle); addEventListener('focusout', kbSettle);     // the keyboard opens or closes
-addEventListener('pageshow', kbSettle); document.addEventListener('visibilitychange', () => { if (!document.hidden) kbSettle(); });
+// while the visitor is at the newest message, stay there as the chat grows (a reply, new question buttons, a picture loading)
+let atEnd = true;
+addEventListener('scroll', () => { if (pageChat()) atEnd = root.scrollHeight - scrollY - innerHeight < 90; }, {passive:true});
+if (window.ResizeObserver) new ResizeObserver(() => { if (pageChat() && atEnd) window.scrollTo(0, 1e9); }).observe(document.getElementById('phone'));
 
 let cmdList = [], cmdSel = 0;
 function closeCmds(){ cmdBox.hidden = true; qIn.setAttribute('aria-expanded', 'false'); qIn.removeAttribute('aria-activedescendant'); }
@@ -1561,7 +1552,7 @@ function wings(ms, over){                               // white wings unfold fr
   // beside the chat after it has shrunk to half its size into the sky (LIFT_K)
   const small = narrow.matches || document.documentElement.classList.contains('chatfull');
   if (reduce || (small && !over)) return [];
-  let r = document.getElementById('phone').getBoundingClientRect(); const out = [];
+  let r = phoneSeen(); const out = [];
   if (small){ const k = LIFT_K, cx = r.left + r.width / 2, cy = r.top + r.height / 2, w = r.width * k, hh = r.height * k;
     r = {left: cx - w / 2, right: cx + w / 2, top: cy - hh / 2, width: w, height: hh}; }
   for (const side of ['l', 'r']){
@@ -1578,6 +1569,10 @@ function wings(ms, over){                               // white wings unfold fr
   }
   return out;
 }
+function phoneSeen(){                                  // the chat's box, cut to the screen (the phone's chat can be taller)
+  const b = document.getElementById('phone').getBoundingClientRect(), top = Math.max(b.top, 0), bottom = Math.min(b.bottom, innerHeight);
+  return {left: b.left, right: b.right, top, bottom, width: b.width, height: Math.max(0, bottom - top), boxTop: b.top, boxBottom: b.bottom};
+}
 const LIFT_K = .5;                                       // how small the phone's full-screen chat gets for the takeoff
 async function liftoff(){                               // /infinity: the chat takes off through the clouds and lands back
   if (reduce) return;
@@ -1585,7 +1580,7 @@ async function liftoff(){                               // /infinity: the chat t
   // on a phone the keyboard goes down first: iPhone moves the screen under an open keyboard mid-flight
   if (document.activeElement && document.activeElement.blur){ document.activeElement.blur(); if (h.classList.contains('chatfull')) await new Promise(r => setTimeout(r, 450)); }
   const small = narrow.matches || h.classList.contains('chatfull'), D = small ? 3600 : 2900, ws = wings(D, true);
-  // the `translate` property, not transform: the full-screen chat keeps its own keyboard transform underneath
+  // the `translate` and `scale` properties, so the chat's own transforms underneath are left alone
   const fly = [
     {translate:'0 0'}, {translate:'0 14px', offset:.14, easing:'ease-in'},
     {translate:'0 -140vh', offset:.42}, {translate:'0 -140vh', offset:.58, easing:'cubic-bezier(.2,.8,.3,1)'},
@@ -1597,9 +1592,15 @@ async function liftoff(){                               // /infinity: the chat t
     {translate:'0 -140vh', scale:K, offset:.48, ...shape}, {translate:'0 -140vh', scale:K, offset:.6, easing:'cubic-bezier(.2,.8,.3,1)', ...shape},
     {translate:'0 10px', scale:K, offset:.8, ...shape}, {translate:'0 0', scale:K, offset:.86, easing:'ease-out', ...shape}, {translate:'0 0', scale:'1', ...flat}] : fly;
   const flyW = small ? flyPh.map(({scale, borderRadius, boxShadow, ...f}) => f) : fly;
+  // it shrinks around the middle of what is on screen, not of the whole (long) chat, and only that part flies
+  if (small){
+    const v = phoneSeen(), cut = (r) => `inset(${Math.round(v.top - v.boxTop)}px 0 ${Math.round(v.boxBottom - v.bottom)}px 0 round ${r}px)`;
+    ph.style.transformOrigin = `50% ${Math.round(v.top + v.height / 2 - v.boxTop)}px`;
+    if (h.classList.contains('chatfull')) flyPh.forEach(f => { f.clipPath = cut(f.borderRadius === '28px' ? Math.round(28 / LIFT_K) : 0); });
+  }
   setTimeout(() => h.classList.add('rush'), small ? 800 : 350); setTimeout(() => h.classList.remove('rush'), small ? 2400 : 1900);
   ws.forEach(w => w.animate(flyW, D));
-  return new Promise(res => ph.animate(flyPh, D).onfinish = res);
+  return new Promise(res => ph.animate(flyPh, D).onfinish = () => { ph.style.transformOrigin = ''; res(); });
 }
 
 // ---- xray mode: a labeled box over each main part of the page, redrawn a few times a second ----
@@ -1827,7 +1828,7 @@ function snakeGame(){
   track('bonus/snake');
   const N = 16, wrap = document.createElement('div'); wrap.className = 'snake';
   wrap.innerHTML = `<div class="sbar"><span></span><span></span></div><canvas width="256" height="256" tabindex="0" role="img"></canvas><button type="button" hidden></button>`;
-  log.appendChild(wrap); log.scrollTop = log.scrollHeight;
+  log.appendChild(wrap); toEnd();
   const [scoreEl, bestEl] = wrap.querySelectorAll('.sbar span'), cv = wrap.querySelector('canvas'), g = cv.getContext('2d'), again = wrap.querySelector('button');
   cv.setAttribute('aria-label', 'Snake');
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -2004,7 +2005,7 @@ function ringBubble(){
   stageEl = d.firstChild; ringEl = stageEl.firstChild;
   ringRot = 0; ringVel = 0; ringTouched = false; ringSet();
   ringBuild(); ringBind();
-  log.scrollTop = log.scrollHeight; requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });   // again once the bubble has its full height
+  toEnd(); requestAnimationFrame(toEnd);   // again once the bubble has its full height
 }
 function ringBuild(){
   const ring = ringEl, [first, last] = T.liav.split(' ');
