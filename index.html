@@ -1313,8 +1313,11 @@ addEventListener('pointerdown', e => { lastPress = {x:e.clientX, y:e.clientY, t:
 const narrow = matchMedia('(max-width:780px)'), root = document.documentElement;
 const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;   // a mouse (else a phone or tablet)
 const pageChat = () => root.classList.contains('chatfull');
+// the page's last scroll position. An exact number: iPhone took scrollTo(0, 1e9) as 33554432 or 0 and jumped
+// the chat to its top when the input was tapped
+const pageEnd = () => Math.max(0, root.scrollHeight - innerHeight);
 function toEnd(){                                       // show the newest message
-  if (pageChat()){ atEnd = true; window.scrollTo(0, 1e9); }
+  if (pageChat()){ atEnd = true; window.scrollTo(0, pageEnd()); }
   else log.scrollTop = log.scrollHeight;
 }
 function chatFull(on){
@@ -1330,10 +1333,10 @@ narrow.addEventListener('change', e => { if (!e.matches) chatFull(false); });
 // while the visitor is at the newest message, stay there as the chat grows (a reply, new question buttons, a picture loading)
 let atEnd = true;
 addEventListener('scroll', () => { if (pageChat()) atEnd = root.scrollHeight - scrollY - innerHeight < 90; }, {passive:true});
-if (window.ResizeObserver) new ResizeObserver(() => { if (pageChat() && atEnd) window.scrollTo(0, 1e9); }).observe(document.getElementById('phone'));
+if (window.ResizeObserver) new ResizeObserver(() => { if (pageChat() && atEnd) window.scrollTo(0, pageEnd()); }).observe(document.getElementById('phone'));
 // when the keyboard goes down iPhone can leave the page scrolled past its end (an empty strip under the input) until
 // the next touch: scroll again so it settles
-qIn.addEventListener('blur', () => { if (pageChat()) [80, 400].forEach(ms => setTimeout(() => window.scrollTo(0, atEnd ? 1e9 : scrollY), ms)); });
+qIn.addEventListener('blur', () => { if (pageChat()) [80, 400].forEach(ms => setTimeout(() => window.scrollTo(0, atEnd ? pageEnd() : Math.min(scrollY, pageEnd())), ms)); });
 
 let cmdList = [], cmdSel = 0;
 function closeCmds(){ cmdBox.hidden = true; qIn.setAttribute('aria-expanded', 'false'); qIn.removeAttribute('aria-activedescendant'); }
