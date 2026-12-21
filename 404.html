@@ -23,7 +23,7 @@
   .wrap{width:min(100%,980px);display:grid;grid-template-columns:1fr minmax(0,420px);gap:clamp(20px,5vw,64px);align-items:center}
   .big{font-weight:900;font-size:clamp(72px,13vw,170px);line-height:.85;letter-spacing:-.03em;margin:0;white-space:nowrap}
   .big span{display:block;color:var(--hl)}
-  .big .n{direction:ltr;unicode-bidi:isolate;display:inline-block;animation:wobble 2.6s ease-in-out infinite}
+  .big .n{direction:ltr;unicode-bidi:isolate;display:inline-block;animation:wobble 2.6s ease-in-out}
   @keyframes wobble{0%,70%,100%{transform:none}78%{transform:rotate(-6deg)}86%{transform:rotate(4deg)}92%{transform:rotate(-2deg)}}
   .sub{margin:18px 0 0;font-size:clamp(16px,1.9vw,20px);font-weight:500;max-width:28ch;opacity:.85}
   .home{display:inline-block;margin-top:22px;font-weight:700;font-size:15px;text-decoration:none;color:var(--on-ink);background:var(--ink);
@@ -54,9 +54,11 @@
   .replies a.hot{background:var(--hot);color:var(--on-hot);border-color:var(--hot)}
   .replies a:hover,.replies a:focus-visible{background:var(--ink);color:var(--on-ink);outline:none}
   form{display:flex;gap:8px;padding:6px 12px 12px}
-  input{flex:1;min-width:0;font:400 15px "Rubik",sans-serif;padding:11px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+  input{flex:1;min-width:0;font:400 15px "Rubik",sans-serif;padding:11px 14px;border-radius:999px;border:2px solid color-mix(in srgb,var(--ink) 58%,var(--paper));background:var(--card);color:var(--ink);outline:none}
   input:focus{border-color:var(--ink)}
-  input::placeholder{color:var(--ink);opacity:.5}
+  input::placeholder{color:var(--ink);opacity:.7}
+  .foot{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px;margin-top:18px;font-size:13px;font-weight:500}
+  .foot a{color:var(--ink);padding:6px 2px;text-underline-offset:3px}
   form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--on-ink);cursor:pointer;display:grid;place-items:center}
   form button svg{width:18px;height:18px}
   [dir=rtl] form button svg{transform:scaleX(-1)}
@@ -75,7 +77,7 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <header>
     <h1 class="big"><b class="n">404</b><span data-t="oops"></span></h1>
     <p class="sub" data-t="sub"></p>
@@ -91,17 +93,18 @@
       <button type="submit" id="send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
     </form>
   </section>
-</div>
+</main>
+<footer class="foot"><a href="/accessibility/" data-t="a11y"></a><a href="/privacy/" data-t="privacy"></a></footer>
 <script>
 const L = {
   he: {title:'404 · ליאב בייטמן', oops:'אופס.', sub:'הדף הזה לא קיים. אבל אני כן 🙂', home:'חזרה לאתר', liav:'ליאב בייטמן', status:'מחפש את הדף…',
        statusDone:'זמין · liavbateman.com', qlabel:'שאלה לליאב', ph:'או תשאלו אותי משהו…', send:'שליחה',
        lines:['אין פה דף כזה 🤔', 'אולי הקישור נשבר, או שהייתה טעות הקלדה. אבל אני עדיין כאן 🙂', 'אפשר לחזור לאתר, או לשאול אותי משהו ישר מפה:'],
-       back:'חזרה לאתר', wa:'מייל', other:'English', otherLabel:'Switch to English'},
+       back:'חזרה לאתר', wa:'מייל', a11y:'הצהרת נגישות', privacy:'פרטיות', other:'English', otherLabel:'Switch to English'},
   en: {title:'404 · Liav Bateman', oops:'Oops.', sub:"This page doesn't exist. But I do 🙂", home:'Back to the site', liav:'Liav Bateman', status:'looking for that page…',
        statusDone:'around · liavbateman.com', qlabel:'A question for Liav', ph:'Or ask me something…', send:'Send',
        lines:["There's no page here 🤔", "Maybe the link broke, or there's a typo. But I'm still here 🙂", 'Head back to the site, or ask me something right here:'],
-       back:'Back to the site', wa:'Email', other:'עברית', otherLabel:'לעברית'},
+       back:'Back to the site', wa:'Email', a11y:'Accessibility', privacy:'Privacy', other:'עברית', otherLabel:'לעברית'},
 };
 const THEMES = {
   orange:  {bg:'#ff5a36', ink:'#1a1a1a', 'on-ink':'#ffffff', hl:'#ffffff', paper:'#f4f1ec', card:'#ffffff', line:'#ddd6cc', link:'#ff7a5c', hot:'#ff5a36', 'on-hot':'#1a1a1a'},
@@ -154,7 +157,8 @@ gc.dataset.goatcounter = 'https://liavbateman.goatcounter.com/count'; document.h
 
 // the chat: the visitor "sent" the address, and Liav answers
 const log = document.getElementById('log'), replies = document.getElementById('replies');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || store('calm') === '1';
+if (reduce) document.head.insertAdjacentHTML('beforeend', '<style>*{animation:none !important}</style>');
 const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
 const time = () => new Date().toLocaleTimeString(lang === 'he' ? 'he-IL' : 'en-GB', {hour:'2-digit', minute:'2-digit'});
 function bubble(cls, fill){

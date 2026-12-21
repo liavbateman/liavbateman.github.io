@@ -55,9 +55,9 @@
   html,body{margin:0}
   body{
     min-height:100vh;min-height:100svh;background:var(--bg);color:var(--ink);font-family:"Rubik",system-ui,sans-serif;
-    -webkit-font-smoothing:antialiased;
+    -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;
   }
-  .hero{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:clamp(14px,3vw,36px)}
+  .hero{flex:1 0 auto;display:grid;place-items:center;padding:clamp(14px,3vw,36px)}
   .wrap{width:min(100%,1060px);display:grid;grid-template-columns:1fr minmax(0,440px);gap:clamp(20px,5vw,64px);align-items:center}
 
   .big{font-weight:900;font-size:clamp(56px,10vw,132px);line-height:.85;letter-spacing:-.03em;margin:0}
@@ -120,8 +120,9 @@
   .meta{display:block;font-size:11px;opacity:.6;margin-top:3px;text-align:end;direction:ltr;unicode-bidi:isolate}
   [dir=rtl] .meta{text-align:start}
   .tick{margin-inline-start:4px;letter-spacing:-3px;transition:color .3s}
-  .tick.read{color:var(--hot);opacity:1;font-weight:700}
-  .me .meta{opacity:.75}
+  .tick.read{color:color-mix(in srgb,var(--hot) 45%,var(--ink));font-weight:700}   /* the pure --hot was too faint on the bubble */
+  .me .meta{opacity:.85}
+  html[data-theme=toystory] .tick.read{color:#4b2a8a}                      /* the yellow can't be read on white */
   /* project cards: a swipeable row inside the chat */
   .cardsWrap{align-self:stretch;margin-inline:-16px;animation:pop .25s ease-out both}
   .cards{
@@ -203,11 +204,11 @@
   .kfield,.kb{display:none}
   html.ownkb #q{display:none}
   html.ownkb .kfield{display:block;flex:1;min-width:0;min-height:44px;max-height:96px;overflow-y:auto;font:400 16px "Rubik",sans-serif;line-height:1.4;
-    padding:10px 14px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;
+    padding:10px 14px;border-radius:22px;border:2px solid var(--edge);background:var(--card);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;
     unicode-bidi:plaintext;cursor:text}
   html.ownkb .kfield,html.ownkb .kb,html.ownkb #send,html.ownkb .replies{touch-action:manipulation}   /* no double-tap zoom while typing */
   html.kbon .kfield{border-color:var(--ink)}
-  .kfield .ph{opacity:.5;display:inline-block;max-width:calc(100% - 4px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+  .kfield .ph{opacity:.7;display:inline-block;max-width:calc(100% - 4px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
   .kfield .caret{display:none;width:2px;height:1.15em;background:var(--hot);vertical-align:-.2em;margin:0 -1px;animation:kcaret 1s steps(1) infinite}
   html.kbon .kfield .caret{display:inline-block}
   .kfield.moving .caret{animation:none;width:3px}
@@ -416,8 +417,10 @@
   html.matrix body::before,html.matrix body::after,html.nineties body::before,html.nineties body::after{display:none}
   input{
     flex:1;min-width:0;font:400 15px "Rubik",sans-serif;padding:10px 14px;border-radius:999px;
-    border:2px solid var(--line);background:var(--card);color:var(--ink);
+    border:2px solid var(--edge);background:var(--card);color:var(--ink);
   }
+  :root{--edge:color-mix(in srgb,var(--ink) 58%,var(--paper))}   /* the input's frame: 3:1 against the chat in every theme */
+  input::placeholder{color:var(--ink);opacity:.7}
   input:focus{outline:none;border-color:var(--ink)}
   form button{
     flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--on-ink);cursor:pointer;
@@ -427,7 +430,7 @@
   form svg{width:18px;height:18px}
   [dir=rtl] form svg{transform:scaleX(-1)}
   .themes{display:flex;align-items:center;gap:8px;margin-top:18px;font-size:13px;font-weight:500}
-  .themes span{opacity:.75;margin-inline-end:2px;white-space:nowrap}
+  .themes span{margin-inline-end:2px;white-space:nowrap}
   .themes button{
     width:28px;height:28px;border-radius:50%;padding:0;cursor:pointer;
     border:2px solid var(--ink);
@@ -668,6 +671,7 @@
     transform:rotateY(calc(var(--i) * 40deg)) translateZ(calc(var(--cw) * 1.75));box-shadow:0 16px 30px -14px rgba(0,0,0,.5);
     display:flex;flex-direction:column;gap:5px;overflow:hidden;outline:3px solid transparent;outline-offset:3px;transition:outline-color .3s}
   .tcard[aria-checked=true]{outline-color:var(--ink)}
+  .tcard:focus-visible{outline-color:var(--on-ink)}
   .tcard b{font-size:14px;font-weight:900;line-height:.9;letter-spacing:-.03em}
   .tcard b span{display:block}
   .tcard .mini{flex:1;border-radius:8px;padding:5px;display:flex;flex-direction:column;gap:3px;justify-content:flex-end}
@@ -675,6 +679,23 @@
   .tcard .mini i:nth-child(2){width:50%;align-self:flex-end}
   .tcard .mini i:nth-child(3){width:60%}
   .tcard em{font-style:normal;font-weight:800;font-size:10px}
+  /* ---- the bottom line of the site, the skip link, and "stop animations" (html.calm: the same as the system's
+     reduced motion, for visitors who don't have it on) ---- */
+  .foot{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 16px;
+    padding:0 14px max(10px,env(safe-area-inset-bottom));font-size:13px;font-weight:500;color:var(--ink)}
+  .foot a,.foot button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:6px 2px;min-height:28px;
+    text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+  .foot a:hover,.foot button:hover{text-decoration-thickness:2px}
+  .foot a:focus-visible,.foot button:focus-visible,.log:focus-visible,.phone:focus-visible,.trophy:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:6px}
+  .log:focus-visible{outline-offset:-4px;border-radius:12px}
+  html.chatfull .foot{display:none}
+  html.matrix .foot{background:#000;padding-top:6px}                      /* the code rain ran through the words */
+  .skip{position:fixed;inset-inline-start:12px;top:-80px;z-index:90;background:var(--ink);color:var(--on-ink);font-weight:700;padding:10px 16px;border-radius:0 0 12px 12px;text-decoration:none}
+  .skip:focus{top:0}
+  .devkb{position:absolute !important;width:1px !important;height:1px !important;padding:0;overflow:hidden;clip-path:inset(50%)}
+  .devkb:focus-visible{width:auto !important;height:44px !important;clip-path:none;inset-inline-start:12px;z-index:2;padding:0 16px;border-radius:22px;font:700 15px "Rubik",sans-serif}
+  .devkb[hidden]{display:none}
+  html.calm *,html.calm *::before,html.calm *::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
   html.locked{overflow:hidden;scrollbar-gutter:stable}
   @keyframes blink{50%{opacity:0}}
 
@@ -732,8 +753,9 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#phone" data-t="skip"></a>
 <div id="intro" aria-hidden="true"><svg viewBox="0 0 150 100"><path d="M14 10V90H54"/><path d="M74 90V10H96a19 19 0 0 1 0 38H74H99a21 21 0 0 1 0 42H74"/><circle cx="138" cy="84" r="9"/></svg></div>
-<div class="hero" id="top">
+<main class="hero" id="top">
 <div class="wrap">
   <header>
     <div class="top"><button type="button" class="lang trophy" id="trophy">🏆 <b>0/4</b></button><button type="button" class="lang" id="lang"></button></div>
@@ -753,12 +775,13 @@
     <div class="themes" id="themes" role="radiogroup"><span data-t="color"></span></div>
   </header>
 
-  <section class="phone" id="phone">
+  <section class="phone" id="phone" tabindex="-1">
     <div class="who"><button type="button" class="back" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="av" aria-hidden="true"><i class="eyes"><b></b><b></b></i><span>LB</span></div><div><span data-t="liav"></span><small><span class="dot" id="dot"></span><span id="status"></span></small></div><button type="button" class="pull" id="pull" data-tl="pullLabel"></button></div>
-    <div class="log" id="log" role="log" aria-live="polite"></div>
+    <div class="log" id="log" role="log" aria-live="polite" tabindex="0"></div>
     <div class="dock">
     <div class="replies" id="replies"></div>
     <form id="ask">
+      <button type="button" class="devkb" id="devkb" data-t="devkb" hidden></button>
       <label class="sr" for="q" data-t="qlabel"></label>
       <div class="cmdmenu" id="cmdmenu" role="listbox" hidden></div>
       <input id="q" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="cmdmenu" aria-expanded="false">
@@ -771,7 +794,14 @@
     </div>
   </section>
 </div>
-</div>
+</main>
+<footer class="foot" id="foot">
+  <span id="copy"></span>
+  <a href="/accessibility/" data-t="a11y"></a>
+  <a href="/privacy/" data-t="privacy"></a>
+  <a href="mailto:Liavbateman@gmail.com" class="mail" data-t="footMail"></a>
+  <button type="button" id="calm"></button>
+</footer>
 <div class="mailmenu" id="mailmenu" role="menu" hidden></div>
 <div id="scan" aria-hidden="true"></div>
 <div id="xray" aria-hidden="true"></div><div id="xtip" aria-hidden="true"></div>
@@ -800,6 +830,8 @@ const L = {
     side1:'מצד אחד', sales:'איש מכירות.', side2:'מצד שני', side3:'ובינתיים', student:'סטודנט למדעי המדינה ויחסים בינלאומיים.',
     tag:'במקום לקרוא עליי, פשוט תשאלו.',
     askSubject:'שאלה מהאתר', email:'מייל', contact:'יצירת קשר', gh:'GitHub', li:'LinkedIn', projectsLabel:'פרויקטים', prev:'הקודם', next:'הבא', mailApp:'אפליקציית המייל', mailCopy:'העתקת הכתובת', copied:'הועתק ✓', save:'שמירת איש קשר', color:'ערכת נושא:', links:'יצירת קשר', colors:'ערכת צבע',
+    skip:'דילוג לצ׳אט', a11y:'הצהרת נגישות', privacy:'פרטיות', footMail:'מייל', calmOn:'עצירת אנימציות', calmOff:'הפעלת אנימציות', copy: y => `© ${y} ליאב בייטמן`,
+    devkb:'להקליד במקלדת של המכשיר',
     chat:'שיחה עם ליאב', qlabel:'שאלה לליאב', ph:'או תכתבו שאלה משלכם… (/ לפקודות)', send:'שליחה',
     cmdHint:'פקודות · ↑↓ לבחירה · Enter להרצה',
     cmd:{projects:'מה בניתי', cv:'איפה עבדתי', contact:'איך משיגים אותי', theme:'ערכת הצבע הבאה, או <code>/צבע ורוד</code>', lang:'Switch to English', clear:'מתחילים את השיחה מחדש', help:'כל הפקודות'},
@@ -947,6 +979,10 @@ const L = {
       { id:'why a chat', k:['למה צאט','למה האתר','למה בנית אתר','מה המטרה','למה ככה'], a:[
         'כי כרטיס ביקור רגיל זה משעמם 🙂',
         'רציתי שתכירו אותי כמו בשיחה, ותראו מה אני יודע לבנות תוך כדי.'] },
+      { id:'accessibility', k:['נגישות','הצהרת נגישות','קורא מסך','מוגבלות'], a:[
+        'חשוב לי שכולם יוכלו להשתמש באתר. כל הפרטים ב<a href="/accessibility/">הצהרת הנגישות</a>, ואם משהו לא עובד לכם, כתבו לי ואתקן.' ] },
+      { id:'privacy', k:['פרטיות','עוגיות','קוקיז','אוסף מידע','שומר מידע'], a:[
+        'אין פה עוגיות, ומה שאתם כותבים בצ׳אט לא נשלח אליי. הכול מפורט ב<a href="/privacy/">עמוד הפרטיות</a>.' ] },
       { id:'help', k:['מה אפשר לשאול','מה לשאול','עזרה','לא יודע מה לשאול','מה עושים פה'], a:[
         'כל מה שבא לכם: עבודה, לימודים, פרויקטים, AI, אפילו כדורגל 😄',
         'ויש גם כמה סודות באתר, אם בא לכם לשחק.'] },
@@ -1005,6 +1041,8 @@ const L = {
     side1:'On one side', sales:'a salesman.', side2:'On the other', side3:'Meanwhile', student:'a Political Science & International Relations student.',
     tag:'Instead of reading about me, just ask.',
     askSubject:'A question from the site', email:'Email', contact:'Contact', gh:'GitHub', li:'LinkedIn', projectsLabel:'Projects', prev:'Previous', next:'Next', mailApp:'Mail app', mailCopy:'Copy address', copied:'Copied ✓', save:'Save contact', color:'Theme:', links:'Contact', colors:'Color theme',
+    skip:'Skip to the chat', a11y:'Accessibility', privacy:'Privacy', footMail:'Email', calmOn:'Stop animations', calmOff:'Play animations', copy: y => `© ${y} Liav Bateman`,
+    devkb:"Type with the device's own keyboard",
     chat:'Chat with Liav', qlabel:'A question for Liav', ph:'Or ask your own question… (/ for commands)', send:'Send',
     cmdHint:'Commands · ↑↓ to choose · Enter to run',
     cmd:{projects:'What I built', cv:'Where I worked', contact:'How to reach me', theme:'Next color theme, or <code>/theme pink</code>', lang:'לעברית', clear:'Start the chat over', help:'All commands'},
@@ -1150,6 +1188,10 @@ const L = {
       { id:'why a chat', k:['why a chat','why chat','why did you build','purpose of','point of this','why this site'], a:[
         'Because a regular business card is boring 🙂',
         'I wanted you to get to know me like in a conversation, and see what I can build along the way.'] },
+      { id:'accessibility', k:['accessibility','accessible','screen reader','disability'], a:[
+        'I want everyone to be able to use this site. The details are in the <a href="/accessibility/">accessibility statement</a>, and if something doesn\'t work for you, write to me and I\'ll fix it.' ] },
+      { id:'privacy', k:['privacy','cookies','track me','collect data','my data'], a:[
+        'No cookies here, and what you type in the chat isn\'t sent to me. It\'s all on the <a href="/privacy/">privacy page</a>.' ] },
       { id:'help', k:['what can i ask','what should i ask',"don't know what to ask",'dont know what to ask','help','what to ask'], a:[
         'Anything you like: work, studies, projects, AI, even football 😄',
         'And there are a few secrets on the site, if you feel like playing.'] },
@@ -1268,7 +1310,7 @@ function applyTheme(id, save){
   document.querySelectorAll('.themes button').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
   document.querySelectorAll('.ring .tcard').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
   if (save){
-    store.set('theme', id); track('theme/' + id);
+    store.set('theme', id); store.set('palette', JSON.stringify(t)); track('theme/' + id);   // palette: the accessibility and privacy pages take their colors from it
     const seen = new Set((() => { try { return JSON.parse(store.get('seenThemes') || '[]'); } catch { return []; } })());
     seen.add(id); if (prevTheme) seen.add(prevTheme); store.set('seenThemes', JSON.stringify([...seen]));
     if (Object.keys(THEMES).every(k => seen.has(k))) earn('painter');
@@ -1284,10 +1326,21 @@ for (const [id,t] of Object.entries(THEMES)){
 const OLD_THEMES = {israel:'bluewhite'};   // renamed themes, for old links and saved choices
 let theme = params.get('theme'); theme = OLD_THEMES[theme] || theme; if (!THEMES[theme]) theme = OLD_THEMES[store.get('theme')] || store.get('theme');
 applyTheme(THEMES[theme] ? theme : 'orange');
+if (theme && theme === (OLD_THEMES[store.get('theme')] || store.get('theme'))) store.set('palette', JSON.stringify(THEMES[theme] || THEMES.orange));
 
+// the colors are a radio group: arrows move between them, Enter or Space picks
+document.addEventListener('keydown', e => {
+  const b = e.target.closest && e.target.closest('[role=radio]'), d = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[e.key];
+  if (!b || !d) return;
+  const all = [...b.parentElement.querySelectorAll('[role=radio]')], rtl = document.documentElement.dir === 'rtl' && /Left|Right/.test(e.key) ? -1 : 1;
+  e.preventDefault(); all[(all.indexOf(b) + d * rtl + all.length) % all.length].focus();
+});
 // ---- chat ----
 const log = document.getElementById('log'), replies = document.getElementById('replies');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// no animations: the system's own setting, or "stop animations" at the bottom of the site
+const sysCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduce = sysCalm || store.get('calm') === '1';
+document.documentElement.classList.toggle('calm', reduce);
 const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clock = (opts={}) => new Intl.DateTimeFormat('en-GB', {hour:'2-digit', minute:'2-digit', hour12:false, ...opts}).format(new Date());
@@ -1364,7 +1417,9 @@ function offer(){
 // on a phone the chat's newest messages sit below the screen's edge: anything that happens in the chat opens it full screen first
 const chatFront = () => { if (narrow.matches && !root.classList.contains('chatfull')) chatFull(true); };
 async function ask(text, item, typed){
-  if (busy) return; if (!(item && item.tour)) chatFront(); busy = true; replies.innerHTML = '';
+  if (busy) return; if (!(item && item.tour)) chatFront(); busy = true;
+  if (replies.contains(document.activeElement)) log.focus({preventScroll:true});   // the pressed button goes away: the next Tab reaches the new ones
+  replies.innerHTML = '';
   const id = run; if (document.documentElement.classList.contains('toy')) wings(1300); if (mode === 'underwater') bubbleBurst();
   lastTick = bubble(text.startsWith('/') ? `<span class="cmd">${esc(text)}</span>` : esc(text), 'me');
   planeIn(lastTick && lastTick.closest('.msg'));
@@ -1425,7 +1480,7 @@ setInterval(() => T && status(), 30000);
 // ---- email menu ----
 const menu = document.getElementById('mailmenu');
 let menuFrom = null;
-function closeMenu(){ if (!menu.hidden){ menu.hidden = true; if (menuFrom) menuFrom.focus(); menuFrom = null; } }
+function closeMenu(){ if (!menu.hidden){ menu.hidden = true; if (menuFrom){ menuFrom.setAttribute('aria-expanded', 'false'); menuFrom.focus(); } menuFrom = null; } }
 // Gmail on a phone opens the Gmail app; if it isn't installed, the phone's default mail app (mailto).
 // A computer has no Gmail app, so there the link opens Gmail on the web.
 const OS = /Android/i.test(navigator.userAgent) ? 'android'
@@ -1458,7 +1513,8 @@ addEventListener('hashchange', mailFallback);
 mailFallback();
 
 function openMenu(link){
-  menuFrom = link;
+  if (menuFrom) menuFrom.setAttribute('aria-expanded', 'false');
+  menuFrom = link; link.setAttribute('aria-haspopup', 'menu'); link.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', T.footMail);
   const enc = encodeURIComponent(MAIL), href = link.getAttribute('href') || '';
   const p = href.startsWith('mailto:') && href.includes('?') ? new URLSearchParams(href.split('?')[1]) : null;
   const su = p ? encodeURIComponent(p.get('subject') || '') : '', body = p ? encodeURIComponent(p.get('body') || '') : '';
@@ -1502,7 +1558,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (menu.hidden) return;
-  if (e.key === 'Escape') closeMenu();
+  if (e.key === 'Escape' || e.key === 'Tab') closeMenu();
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
     const items = [...menu.querySelectorAll('[role=menuitem]')], i = items.indexOf(document.activeElement);
     items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); e.preventDefault();
@@ -1633,14 +1689,22 @@ cmdBox.addEventListener('click', e => { const o = e.target.closest('[role=option
 
 // ---- our own keyboard on phones (see the CSS). On a computer and on tablets with a mouse, the real input is used.
 // #q stays the value everything else reads and sets (submit, commands, the 404 question); kbPos is the caret.
-const OWNKB = matchMedia('(pointer: coarse)').matches && !FINE;
+// Screen readers and other aids can't use drawn keys, so they get a button (#devkb, seen only by them or on focus)
+// that brings the device's own keyboard back; the accessibility page has the same switch (localStorage 'devicekb').
+const touchKb = matchMedia('(pointer: coarse)').matches && !FINE;
+let OWNKB = touchKb && store.get('devicekb') !== '1';
 const kfield = document.createElement('div'), kb = document.createElement('div'), kbub = document.createElement('div');
 const hapLabel = document.createElement('label');
 let kbPos = 0, kbLang = 'he', kbLayer = 'he', kbShift = 0, kbLastShift = 0, kbRepeat = null, kbTrack = null;
 const kbOn = () => root.classList.contains('kbon');
 if (OWNKB){
   root.classList.add('ownkb');
-  kfield.className = 'kfield'; kfield.setAttribute('role', 'textbox'); qIn.after(kfield);
+  kfield.className = 'kfield'; kfield.setAttribute('aria-hidden', 'true'); qIn.after(kfield);
+  const dev = document.getElementById('devkb'); dev.hidden = false;
+  dev.onclick = () => {
+    OWNKB = false; store.set('devicekb', '1'); track('device keyboard');
+    root.classList.remove('ownkb', 'kbon'); dev.hidden = true; qIn.focus();
+  };
   kb.className = 'kb'; kb.setAttribute('aria-hidden', 'true'); document.querySelector('.dock').appendChild(kb);
   kbub.className = 'kbub'; document.body.appendChild(kbub);
   hapLabel.className = 'haptic'; hapLabel.setAttribute('aria-hidden', 'true');
@@ -1651,7 +1715,6 @@ if (OWNKB){
 function kbRender(){
   if (!OWNKB) return;
   const v = qIn.value; kbPos = Math.max(0, Math.min(kbPos, v.length));
-  kfield.setAttribute('aria-label', qIn.placeholder || '');
   kfield.innerHTML = v ? esc(v.slice(0, kbPos)) + '<i class="caret"></i>' + esc(v.slice(kbPos))
                        : '<i class="caret"></i><span class="ph">' + esc(qIn.placeholder || '') + '</span>';
   kfield.dir = v ? (/^[^A-Za-z֐-׿]*[A-Za-z]/.test(v) ? 'ltr' : 'rtl') : (T && T.dir === 'rtl' ? 'rtl' : 'ltr');   // empty: the site's direction
@@ -2261,10 +2324,10 @@ function snakeGame(){
   if (snake) snake.stop();
   track('bonus/snake');
   const N = 16, wrap = document.createElement('div'); wrap.className = 'snake';
-  wrap.innerHTML = `<div class="sbar"><span></span><span></span></div><canvas width="256" height="256" tabindex="0" role="img"></canvas><button type="button" hidden></button>`;
+  wrap.innerHTML = `<div class="sbar"><span></span><span></span></div><canvas width="256" height="256" tabindex="0" role="application"></canvas><button type="button" hidden></button>`;
   log.appendChild(wrap); toEnd();
   const [scoreEl, bestEl] = wrap.querySelectorAll('.sbar span'), cv = wrap.querySelector('canvas'), g = cv.getContext('2d'), again = wrap.querySelector('button');
-  cv.setAttribute('aria-label', 'Snake');
+  cv.setAttribute('aria-label', 'Snake. ' + T.snake.start);
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   let body, dir, queue, food, score, timer, started;
   const best = () => +(store.get('snakeBest') || 0);
@@ -2439,6 +2502,10 @@ function ringBubble(){
   stageEl = d.firstChild; ringEl = stageEl.firstChild;
   ringRot = 0; ringVel = 0; ringTouched = false; ringSet();
   ringBuild(); ringBind();
+  ringEl.addEventListener('focusin', e => {                    // keyboard: the ring turns to the card in focus
+    const b = e.target.closest('.tcard'); if (!b || !b.matches(':focus-visible')) return;
+    ringTouched = true; ringVel = 0; ringRot = -b.style.getPropertyValue('--i') * RING_STEP; ringSet();
+  });
   toEnd(); requestAnimationFrame(toEnd);   // again once the bubble has its full height
 }
 function ringBuild(){
@@ -2647,7 +2714,7 @@ function profileCard(){
   const c = document.createElement('div'); c.className = 'profile';
   c.innerHTML = `<h2 class="big pname">${T.name}</h2>`
     + `<div class="two">${document.querySelector('header .two').innerHTML}</div>`
-    + `<nav class="side-links" aria-label="${T.links}">${document.getElementById('links').innerHTML}</nav>`
+    + `<nav class="side-links" aria-label="${T.links}">${document.getElementById('links').innerHTML.replace(/ (id|aria-expanded)="[^"]*"/g, '')}</nav>`
     + `<div class="themes" role="radiogroup" aria-label="${T.colors}"><span>${T.color}</span></div>`;
   const sw = c.querySelector('.themes');
   for (const b of picker.querySelectorAll('button')){
@@ -2694,10 +2761,19 @@ function setLang(l, save){
   document.getElementById('q').placeholder = T.ph; kbRender();
   if (kbOn()){ kbLang = kbLayer = l; kbBuild(); }
   document.getElementById('send').setAttribute('aria-label', T.send);
+  document.getElementById('copy').textContent = T.copy(new Date().getFullYear()); calmBtn.textContent = reduce ? T.calmOff : T.calmOn;
   status(); updateTrophy(); document.getElementById('back').setAttribute('aria-label', T.back);
   if (save){ store.set('lang', l); track('language/' + l); }
   start();
 }
+const calmBtn = document.getElementById('calm');
+calmBtn.hidden = sysCalm;                                              // already still, by the system's setting
+calmBtn.onclick = () => {
+  reduce = !reduce; store.set('calm', reduce ? '1' : '0');
+  if (reduce && mode) setMode(null);                                    // the moving modes stop too
+  root.classList.toggle('calm', reduce); calmBtn.textContent = reduce ? T.calmOff : T.calmOn;
+  track('animations/' + (reduce ? 'off' : 'on'));
+};
 document.getElementById('lang').onclick = () => setLang(lang === 'he' ? 'en' : 'he', true);
 
 async function start(){
