@@ -24,3 +24,4 @@ li{margin:4px 0}
 .foot a{color:var(--ink);padding:6px 2px;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
 [dir=ltr]{text-align:left}
+@media (forced-colors:active){:focus-visible{outline:3px solid Highlight}}

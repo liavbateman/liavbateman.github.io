@@ -42,7 +42,7 @@
   .them{align-self:flex-start;background:var(--ink);color:var(--on-ink);border-end-start-radius:4px}
   .me{align-self:flex-end;background:var(--card);border:2px solid var(--ink);border-end-end-radius:4px}
   .me code{font:600 14px ui-monospace,"Cascadia Mono",Consolas,monospace;direction:ltr;unicode-bidi:isolate}
-  .meta{display:block;font-size:11px;opacity:.6;margin-top:3px;text-align:end;direction:ltr}
+  .meta{display:block;font-size:11px;opacity:.8;margin-top:3px;text-align:end;direction:ltr}
   [dir=rtl] .meta{text-align:start}
   .typing{align-self:flex-start;background:var(--ink);border-radius:18px;padding:12px 14px;display:flex;gap:4px}
   .typing i{width:7px;height:7px;border-radius:50%;background:var(--on-ink);opacity:.4;animation:dot 1s infinite}
@@ -55,7 +55,7 @@
   .replies a:hover,.replies a:focus-visible{background:var(--ink);color:var(--on-ink);outline:none}
   form{display:flex;gap:8px;padding:6px 12px 12px}
   input{flex:1;min-width:0;font:400 15px "Rubik",sans-serif;padding:11px 14px;border-radius:999px;border:2px solid color-mix(in srgb,var(--ink) 58%,var(--paper));background:var(--card);color:var(--ink);outline:none}
-  input:focus{border-color:var(--ink)}
+  input:focus{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
   input::placeholder{color:var(--ink);opacity:.7}
   .foot{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px;margin-top:18px;font-size:13px;font-weight:500}
   .foot a{color:var(--ink);padding:6px 2px;text-underline-offset:3px}
@@ -74,6 +74,8 @@
     input{font-size:16px}
   }
   @media (prefers-reduced-motion:reduce){.msg,.replies a,.typing i,.big .n{animation:none !important}}
+  .msg{position:relative}
+  @media (forced-colors:active){:focus-visible{outline:3px solid Highlight !important} .msg,.phone,.home,.replies a{border:2px solid CanvasText}}
 </style>
 </head>
 <body>
@@ -100,11 +102,11 @@ const L = {
   he: {title:'404 · ליאב בייטמן', oops:'אופס.', sub:'הדף הזה לא קיים. אבל אני כן 🙂', home:'חזרה לאתר', liav:'ליאב בייטמן', status:'מחפש את הדף…',
        statusDone:'זמין · liavbateman.com', qlabel:'שאלה לליאב', ph:'או תשאלו אותי משהו…', send:'שליחה',
        lines:['אין פה דף כזה 🤔', 'אולי הקישור נשבר, או שהייתה טעות הקלדה. אבל אני עדיין כאן 🙂', 'אפשר לחזור לאתר, או לשאול אותי משהו ישר מפה:'],
-       back:'חזרה לאתר', wa:'מייל', a11y:'הצהרת נגישות', privacy:'פרטיות', other:'English', otherLabel:'Switch to English'},
+       back:'חזרה לאתר', wa:'מייל', srMe:'אתם', srThem:'ליאב', a11y:'הצהרת נגישות', privacy:'פרטיות', other:'English', otherLabel:'Switch to English'},
   en: {title:'404 · Liav Bateman', oops:'Oops.', sub:"This page doesn't exist. But I do 🙂", home:'Back to the site', liav:'Liav Bateman', status:'looking for that page…',
        statusDone:'around · liavbateman.com', qlabel:'A question for Liav', ph:'Or ask me something…', send:'Send',
        lines:["There's no page here 🤔", "Maybe the link broke, or there's a typo. But I'm still here 🙂", 'Head back to the site, or ask me something right here:'],
-       back:'Back to the site', wa:'Email', a11y:'Accessibility', privacy:'Privacy', other:'עברית', otherLabel:'לעברית'},
+       back:'Back to the site', wa:'Email', srMe:'You', srThem:'Liav', a11y:'Accessibility', privacy:'Privacy', other:'עברית', otherLabel:'עברית'},
 };
 const THEMES = {
   orange:  {bg:'#ff5a36', ink:'#1a1a1a', 'on-ink':'#ffffff', hl:'#ffffff', paper:'#f4f1ec', card:'#ffffff', line:'#ddd6cc', link:'#ff7a5c', hot:'#ff5a36', 'on-hot':'#1a1a1a'},
@@ -163,6 +165,7 @@ const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
 const time = () => new Date().toLocaleTimeString(lang === 'he' ? 'he-IL' : 'en-GB', {hour:'2-digit', minute:'2-digit'});
 function bubble(cls, fill){
   const m = document.createElement('div'); m.className = 'msg ' + cls; fill(m);
+  const who = document.createElement('span'); who.className = 'sr'; who.textContent = (cls === 'me' ? W.srMe : W.srThem) + ': '; m.prepend(who);
   const meta = document.createElement('span'); meta.className = 'meta'; meta.textContent = time() + (cls === 'me' ? ' ✓✓' : '');
   m.appendChild(meta); log.appendChild(m);
 }

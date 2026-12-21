@@ -114,7 +114,7 @@
   .who .dot{width:8px;height:8px;border-radius:50%;background:#3ddc84;display:inline-block;margin-inline-end:5px;vertical-align:1px}
   .who .dot.away{background:#9a9a9a}
   .log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
-  .msg{max-width:84%;padding:10px 14px;border-radius:18px;line-height:1.45;font-size:15px;animation:pop .25s ease-out both;overflow-wrap:anywhere}
+  .msg{position:relative;max-width:84%;padding:10px 14px;border-radius:18px;line-height:1.45;font-size:15px;animation:pop .25s ease-out both;overflow-wrap:anywhere}
   .them{align-self:flex-start;background:var(--ink);color:var(--on-ink);border-end-start-radius:4px}
   .me{align-self:flex-end;background:var(--card);border:2px solid var(--ink);border-end-end-radius:4px}
   .meta{display:block;font-size:11px;opacity:.6;margin-top:3px;text-align:end;direction:ltr;unicode-bidi:isolate}
@@ -149,6 +149,7 @@
     background:var(--ink);color:var(--on-ink);padding:6px 12px;border-radius:99px
   }
   .pbtn:hover,.pbtn:focus-visible{background:var(--hot);color:var(--on-hot);outline:none}
+  .pli{display:contents}
   .pmore{text-decoration:none;justify-content:center;align-items:center;text-align:center;gap:10px;padding:18px;flex-basis:min(52%,170px)}
   .pmore svg{width:40px;height:40px}
   .cnav{display:flex;gap:6px;justify-content:flex-end;padding:2px 16px 0}
@@ -192,7 +193,7 @@
     box-shadow:0 16px 36px -14px rgba(0,0,0,.45);animation:pop .15s ease-out both
   }
   .cmdmenu[hidden]{display:none}
-  .cmdmenu .hint{font-size:11px;opacity:.6;padding:4px 10px 6px}
+  .cmdmenu .hint{font-size:11px;opacity:.8;padding:4px 10px 6px}
   .cmdmenu [role=option]{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:9px;cursor:pointer;font-size:14px}
   .cmdmenu [role=option] code{min-width:6.2em}
   .cmdmenu [role=option] span{opacity:.8}
@@ -202,7 +203,7 @@
      field opens both, closing the keyboard (a tap on the messages) leaves the chat (Liav, 2026-12-18).
      Tried first in lab/keyboard.html. */
   .kfield,.kb{display:none}
-  html.ownkb #q{display:none}
+  html.ownkb #q,html.ownkb label[for=q]{display:none}
   html.ownkb .kfield{display:block;flex:1;min-width:0;min-height:44px;max-height:96px;overflow-y:auto;font:400 16px "Rubik",sans-serif;line-height:1.4;
     padding:10px 14px;border-radius:22px;border:2px solid var(--edge);background:var(--card);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;
     unicode-bidi:plaintext;cursor:text}
@@ -222,7 +223,7 @@
     box-shadow:0 2px 0 var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .06s,box-shadow .06s,opacity .2s}
   .kb .k.down{transform:translateY(2px);box-shadow:0 0 0 var(--ink)}
   .kb .k.fn{background:var(--ink);color:var(--on-ink);font-size:15px;font-weight:500;max-width:none;flex-grow:1.45}
-  .kb .k.space{flex-grow:4.6;max-width:none;font-size:14px;font-weight:500;color:color-mix(in srgb,var(--ink) 55%,transparent)}
+  .kb .k.space{flex-grow:4.6;max-width:none;font-size:14px;font-weight:500;color:color-mix(in srgb,var(--ink) 75%,transparent)}
   .kb .k.go{background:var(--hot);color:var(--on-hot);flex-grow:2;max-width:none;font-size:15px;font-weight:700}
   .kb .k.sym{font-family:ui-monospace,Consolas,monospace;font-weight:700}
   .kb .k.on{background:var(--hot);color:var(--on-hot)}
@@ -421,7 +422,7 @@
   }
   :root{--edge:color-mix(in srgb,var(--ink) 58%,var(--paper))}   /* the input's frame: 3:1 against the chat in every theme */
   input::placeholder{color:var(--ink);opacity:.7}
-  input:focus{outline:none;border-color:var(--ink)}
+  input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
   form button{
     flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--on-ink);cursor:pointer;
     display:grid;place-items:center
@@ -689,12 +690,28 @@
   .foot a:focus-visible,.foot button:focus-visible,.log:focus-visible,.phone:focus-visible,.trophy:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:6px}
   .log:focus-visible{outline-offset:-4px;border-radius:12px}
   html.chatfull .foot{display:none}
+  /* contrast inside the secret modes: 4.5:1 there too (checked with axe-core, 2026-12-21) */
+  html.nineties .foot{color:var(--t-ink)}
+  html.gameboy .who,html.gameboy .who small{color:#fff;opacity:1}
+  html.gameboy .them .meta,html.underwater .them .meta,html.gameboy .cmdmenu .hint,html.gameboy .cmdmenu [role=option] span{opacity:1}
+  html.gameboy .them a{color:#9bbc0f}
+  html.underwater .them a{color:#05426b}
+  html.underwater .cmdmenu,html.underwater .mailmenu{background:#053a5e}     /* these two were see-through, over the buttons */
+  html.xray .cmdmenu,html.xray .mailmenu{background:#0b3a86}
   html.matrix .foot{background:#000;padding-top:6px}                      /* the code rain ran through the words */
   .skip{position:fixed;inset-inline-start:12px;top:-80px;z-index:90;background:var(--ink);color:var(--on-ink);font-weight:700;padding:10px 16px;border-radius:0 0 12px 12px;text-decoration:none}
   .skip:focus{top:0}
   .devkb{position:absolute !important;width:1px !important;height:1px !important;padding:0;overflow:hidden;clip-path:inset(50%)}
   .devkb:focus-visible{width:auto !important;height:44px !important;clip-path:none;inset-inline-start:12px;z-index:2;padding:0 16px;border-radius:22px;font:700 15px "Rubik",sans-serif}
   .devkb[hidden]{display:none}
+  /* Windows high contrast throws our backgrounds away: keep the color samples, and draw every focus as a frame */
+  @media (forced-colors:active){
+    :focus-visible{outline:3px solid Highlight !important;outline-offset:2px}
+    .big{line-height:1.05}      /* there each line gets its own background, which cut the line above */
+    .themes button,.tcard,.dot,.av,.typing i,canvas{forced-color-adjust:none}
+    .themes button[aria-checked=true]{outline:2px solid CanvasText}
+    .msg,.replies button,.phone,.kb .k,.cmdmenu [aria-selected=true]{border:2px solid CanvasText}
+  }
   html.calm *,html.calm *::before,html.calm *::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
   html.locked{overflow:hidden;scrollbar-gutter:stable}
   @keyframes blink{50%{opacity:0}}
@@ -762,7 +779,7 @@
     <h1 class="big" data-t="name">ליאב בייטמן · Liav Bateman</h1>
     <div class="two">
       <div><b data-t="side1"></b> <span data-t="sales"></span></div>
-      <div><b data-t="side2"></b> <span><em>vibe coder</em>.</span></div>
+      <div><b data-t="side2"></b> <span><em lang="en">vibe coder</em>.</span></div>
       <div><b data-t="side3"></b> <span data-t="student"></span></div>
     </div>
     <p class="tag" data-t="tag"></p>
@@ -794,6 +811,8 @@
     </div>
   </section>
 </div>
+<div class="sr" id="say" role="status"></div>
+<div class="mailmenu" id="mailmenu" role="menu" hidden></div>
 </main>
 <footer class="foot" id="foot">
   <span id="copy"></span>
@@ -802,7 +821,6 @@
   <a href="mailto:Liavbateman@gmail.com" class="mail" data-t="footMail"></a>
   <button type="button" id="calm"></button>
 </footer>
-<div class="mailmenu" id="mailmenu" role="menu" hidden></div>
 <div id="scan" aria-hidden="true"></div>
 <div id="xray" aria-hidden="true"></div><div id="xtip" aria-hidden="true"></div>
 <canvas id="rain" aria-hidden="true"></canvas>
@@ -830,6 +848,7 @@ const L = {
     side1:'מצד אחד', sales:'איש מכירות.', side2:'מצד שני', side3:'ובינתיים', student:'סטודנט למדעי המדינה ויחסים בינלאומיים.',
     tag:'במקום לקרוא עליי, פשוט תשאלו.',
     askSubject:'שאלה מהאתר', email:'מייל', contact:'יצירת קשר', gh:'GitHub', li:'LinkedIn', projectsLabel:'פרויקטים', prev:'הקודם', next:'הבא', mailApp:'אפליקציית המייל', mailCopy:'העתקת הכתובת', copied:'הועתק ✓', save:'שמירת איש קשר', color:'ערכת נושא:', links:'יצירת קשר', colors:'ערכת צבע',
+    srMe:'אתם', srThem:'ליאב', newTab:'נפתח בכרטיסייה חדשה', logLabel:'הודעות', cmdLabel:'פקודות',
     skip:'דילוג לצ׳אט', a11y:'הצהרת נגישות', privacy:'פרטיות', footMail:'מייל', calmOn:'עצירת אנימציות', calmOff:'הפעלת אנימציות', copy: y => `© ${y} ליאב בייטמן`,
     devkb:'להקליד במקלדת של המכשיר',
     chat:'שיחה עם ליאב', qlabel:'שאלה לליאב', ph:'או תכתבו שאלה משלכם… (/ לפקודות)', send:'שליחה',
@@ -845,10 +864,10 @@ const L = {
       {q:'🕹️ חידה: כל תמונה על מסך בנויה מאלפי נקודות קטנטנות בצבעים שונים. איך קוראים לכל נקודה כזאת?', hint:'רמז: האייקון של האתר בנוי מהן. מתחיל ב‑פ׳.'},
       {q:'🐇 חידה: באיזה סרט הגיבור צריך לבחור בין גלולה אדומה לגלולה כחולה?', hint:'רמז: הגיבורים שם הם ניאו, טריניטי ומורפיוס.'},
       {q:'💾 חידה: באיזה עשור התחברו לאינטרנט דרך קו הטלפון, עם צפצופים ורעשים, ושמרו קבצים על דיסקטים?', hint:'רמז: שנות ה‑__. כתבו את המספר.'},
-      {q:'🎮 חידה: איך קוראים לקונסולת המשחקים הקטנה והאפורה של נינטנדו מ‑1989, עם המסך הירוק?', hint:'רמז: השם באנגלית: <span class="en">Game ___</span>.'},
-      {q:'🩻 חידה: איך קוראים לצילום שעושים בבית חולים כדי לראות אם עצם שבורה?', hint:'רמז: צילום ___. באנגלית <span class="en">X‑___</span>.'},
+      {q:'🎮 חידה: איך קוראים לקונסולת המשחקים הקטנה והאפורה של נינטנדו מ‑1989, עם המסך הירוק?', hint:'רמז: השם באנגלית: <span class="en" lang="en">Game ___</span>.'},
+      {q:'🩻 חידה: איך קוראים לצילום שעושים בבית חולים כדי לראות אם עצם שבורה?', hint:'רמז: צילום ___. באנגלית <span class="en" lang="en">X‑___</span>.'},
       {q:'🍎 חידה: בגלל איזה כוח כל מה שזורקים למעלה נופל בחזרה לאדמה?', hint:'רמז: ניוטון הבין אותו כשתפוח נפל לו על הראש. כוח ה‑מ___.'},
-      {q:'💻 חידה: איך קוראים לציורים שעשויים רק מאותיות וסימנים של המקלדת, כמו # ו‑*?', hint:'רמז: באנגלית, חמש אותיות: <span class="en">A____ art</span>.'},
+      {q:'💻 חידה: איך קוראים לציורים שעשויים רק מאותיות וסימנים של המקלדת, כמו # ו‑*?', hint:'רמז: באנגלית, חמש אותיות: <span class="en" lang="en">A____ art</span>.'},
       {q:'🦢 חידה: איך קוראים לאמנות היפנית של קיפול נייר לצורות, כמו ברבור?', hint:'רמז: מתחיל ב‑או׳.'},
       {q:'🐠 חידה: איפה חיים דגים, אלמוגים ותמנונים?', hint:'רמז: מתחת ל___.'}],
     // questions about using the site itself ("how do I get back to gravity mode?"): siteAnswer
@@ -866,8 +885,8 @@ const L = {
     gameRight: (name, cmd) => `✓ נכון! פתחתם את <b>${name}</b>. להדליק או לכבות: <code>/${cmd}</code>`,
     gameNext: n => `🏆 ${n}/${SECRETS.length}. הבאה:`,
     gameWrong: hint => `לא בדיוק 🙂 ${hint}`,
-    gameDone:`🏆 מצאתם את כל תשעת הסודות! ויש עוד בונוס אחד למי שהגיע עד לפה: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
-    gameAllDone:`כבר מצאתם את כל התשעה 🏆 להפעלה: <code>/פיקסל</code> <code>/מטריקס</code> <code>/ניינטיז</code> <code>/גיימבוי</code> <code>/רנטגן</code> <code>/כבידה</code> <code>/אסקי</code> <code>/אוריגמי</code> <code>/מתחתלמים</code>. והבונוס: ${TOUCH ? 'מחליקים על המסך <span class="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
+    gameDone:`🏆 מצאתם את כל תשעת הסודות! ויש עוד בונוס אחד למי שהגיע עד לפה: ${TOUCH ? 'מחליקים על המסך <span class="en" lang="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en" lang="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
+    gameAllDone:`כבר מצאתם את כל התשעה 🏆 להפעלה: <code>/פיקסל</code> <code>/מטריקס</code> <code>/ניינטיז</code> <code>/גיימבוי</code> <code>/רנטגן</code> <code>/כבידה</code> <code>/אסקי</code> <code>/אוריגמי</code> <code>/מתחתלמים</code>. והבונוס: ${TOUCH ? 'מחליקים על המסך <span class="en" lang="en">↑↑↓↓←→←→</span> ואז נוגעים פעמיים' : '<span class="en" lang="en">↑↑↓↓←→←→BA</span> במקלדת'} 🕹️`,
     gameLast:'זו החידה האחרונה שנשארה 🙂',
     gameBye:'אין בעיה. החידות מחכות פה מתי שתרצו 🎮',
     hintBtn:'💡 רמז', skipBtn:'⏭️ חידה אחרת', exitBtn:'יציאה מהמשחק',
@@ -898,7 +917,7 @@ const L = {
     toyLines:['יש נחש במגף שלי! 🐍', 'אל האינסוף ומעבר לו! 🚀', 'ידיים לשמיים! 🤠', 'יי־הא! 🐴', 'מישהו כתב את השם שלו על המגף שלי? 🥾', 'תמשכו שוב, יש לי עוד משפטים 🤠'],
     toyBoot:'יש נחש במגף שלי! 🐍',
     infinity:'אל האינסוף ומעבר לו! 🚀 וחזרנו בשלום.',
-    konami:`<span class="en">↑↑↓↓←→←→BA</span>… אתם מכירים את הקוד 🕹️ הבונוס: סנייק. ${TOUCH ? 'מחליקים על הלוח כדי לפנות.' : 'החצים במקלדת מזיזים.'}`,
+    konami:`<span class="en" lang="en">↑↑↓↓←→←→BA</span>… אתם מכירים את הקוד 🕹️ הבונוס: סנייק. ${TOUCH ? 'מחליקים על הלוח כדי לפנות.' : 'החצים במקלדת מזיזים.'}`,
     snake:{score:'ניקוד', best:'שיא', start: TOUCH ? 'החליקו כדי להתחיל' : 'לחצו על חץ כדי להתחיל', over:'נפסלתם!', again:'עוד פעם', newBest:'שיא חדש! 🏆'},
     themes:{orange:'כתום', electric:'חשמלי', night:'לילה', lime:'ליים', pink:'ורוד', sand:'חול', bluewhite:'כחול-לבן', yellowblack:'צהוב-שחור', toystory:'צעצוע של סיפור'},
     online: t => `זמין עכשיו · ${t} אצלי`,
@@ -945,7 +964,7 @@ const L = {
         'בעיקר Claude, גם לקוד וגם כדי לחשוב דברים עד הסוף.',
         'אבל הכלי פחות חשוב מהיכולת להסביר לו בדיוק מה רוצים, ולבדוק שזה באמת עובד.'] },
       { id:'tech', k:['שפות תכנות','שפת תכנות','באיזו שפה','javascript','java','גאווה','python','פייתון','react','html','css','טכנולוגיות','סטאק'], a:[
-        '<span class="en">JavaScript</span>, <span class="en">HTML</span> ו‑<span class="en">CSS</span> לאתרים ולאפליקציות ווב, ו‑<span class="en">Java</span> לאנדרואיד.',
+        '<span class="en" lang="en">JavaScript</span>, <span class="en" lang="en">HTML</span> ו‑<span class="en" lang="en">CSS</span> לאתרים ולאפליקציות ווב, ו‑<span class="en" lang="en">Java</span> לאנדרואיד.',
         'אבל אני לא מגדיר את עצמי לפי שפה: אני מגדיר מה צריך לקרות, וה‑AI עוזר לי לכתוב את זה בשפה הנכונה.'] },
       { id:'sales', k:['מכירות','מוכר','סגירות','לידים','איש מכירות','שיווק'], a:[
         'ב‑Startupkid אני עובד עם לקוחות עסקיים ושותפויות, מהשיחה הראשונה ועד הסגירה.',
@@ -960,7 +979,7 @@ const L = {
         'יצא לי לסחור באופן עצמאי במניות ובקריפטו.',
         'אבל טיפים על מה לקנות לא תקבלו ממני 😄'] },
       { id:'hobbies', k:['תחביב','זמן הפנוי','זמן פנוי','מה אתה אוהב לעשות','ספורט','כושר','אימון','אימונים'], a:[
-        'חדר כושר, ברצינות: מספיק כדי שבניתי לעצמי אפליקציה לאימונים 😄 (<span class="en">BTMN</span>, היא בפרויקטים)',
+        'חדר כושר, ברצינות: מספיק כדי שבניתי לעצמי אפליקציה לאימונים 😄 (<span class="en" lang="en">BTMN</span>, היא בפרויקטים)',
         'ולבנות דברים עם AI. מסתבר שגם זה תחביב.'] },
       { id:'football', k:['כדורגל','ביתר','beitar','איזו קבוצה','באיזו קבוצה','אוהד','מכבי','הפועל'], a:[
         'בית״ר ירושלים 💛🖤',
@@ -998,7 +1017,7 @@ const L = {
         'כל מה שבא לכם: עבודה, לימודים, פרויקטים, AI, אפילו כדורגל 😄',
         'ויש גם כמה סודות באתר, אם בא לכם לשחק.'] },
       { id:'switch language', k:['להחליף שפה','לשנות שפה','מחליפים שפה','משנים שפה','מחליף שפה','משנה שפה','לעבור לאנגלית','עוברים לאנגלית','להחליף לאנגלית','מחליפים לאנגלית','האתר באנגלית'], a:[
-        'יש כפתור <span class="en">English</span> בראש האתר, ואפשר גם לכתוב פה <code>/שפה</code>.'] },
+        'יש כפתור <span class="en" lang="en">English</span> בראש האתר, ואפשר גם לכתוב פה <code>/שפה</code>.'] },
       { id:'animations', k:['אנימציה','אנימציות','לעצור את התנועה','יותר מדי תנועה'], a:[
         'בתחתית האתר יש כפתור שעוצר את האנימציות, ולחיצה נוספת מחזירה אותן.'] },
       { id:'clear chat', k:['לנקות את הצאט','מנקים את הצאט','למחוק את הצאט','מוחקים את הצאט','לנקות את השיחה','למחוק את השיחה','מוחקים את השיחה','מתחילים מחדש','להתחיל מחדש','להתחיל מהתחלה'], a:[
@@ -1019,7 +1038,7 @@ const L = {
       { q:'מה אתה עושה?', k:['עושה','עובד','תפקיד','מקצוע','מי אתה'], a:[
         'כמה דברים במקביל.',
         'מצד אחד מכירות: לידים, לקוחות עסקיים ושותפויות. כל הדרך מהשיחה הראשונה ועד הסגירה.',
-        'מצד שני אני <span class="en">vibe coder</span>: בונה מוצרים עם AI. מערכת CRM, פיצ׳רים למשחקים, אפליקציות.',
+        'מצד שני אני <span class="en" lang="en">vibe coder</span>: בונה מוצרים עם AI. מערכת CRM, פיצ׳רים למשחקים, אפליקציות.',
         'ובינתיים אני גם סטודנט למדעי המדינה ויחסים בינלאומיים.'] },
       { q:'מה זה vibe coder?', k:['vibe','וייב','ויב','קוד','מתכנת','פיתוח','בינה'], a:[
         'אני מתאר מה אני רוצה לבנות, ה‑AI כותב את הקוד, ואני מכוון, בודק ומשפר עד שזה עובד בדיוק כמו שצריך.',
@@ -1055,13 +1074,14 @@ const L = {
     ],
   },
   en: {
-    dir:'ltr', other:'עברית', otherLabel:'לעברית',
+    dir:'ltr', other:'עברית', otherLabel:'עברית',
     title:'Liav Bateman · ליאב בייטמן · Just ask',
     desc:'Liav Bateman: a salesman on one side, a vibe coder on the other, and a Political Science & International Relations student.',
     name:'Liav<span>Bateman.</span>', liav:'Liav Bateman', back:'Back to the site',
     side1:'On one side', sales:'a salesman.', side2:'On the other', side3:'Meanwhile', student:'a Political Science & International Relations student.',
     tag:'Instead of reading about me, just ask.',
     askSubject:'A question from the site', email:'Email', contact:'Contact', gh:'GitHub', li:'LinkedIn', projectsLabel:'Projects', prev:'Previous', next:'Next', mailApp:'Mail app', mailCopy:'Copy address', copied:'Copied ✓', save:'Save contact', color:'Theme:', links:'Contact', colors:'Color theme',
+    srMe:'You', srThem:'Liav', newTab:'opens in a new tab', logLabel:'Messages', cmdLabel:'Commands',
     skip:'Skip to the chat', a11y:'Accessibility', privacy:'Privacy', footMail:'Email', calmOn:'Stop animations', calmOff:'Play animations', copy: y => `© ${y} Liav Bateman`,
     devkb:"Type with the device's own keyboard",
     chat:'Chat with Liav', qlabel:'A question for Liav', ph:'Or ask your own question… (/ for commands)', send:'Send',
@@ -1098,8 +1118,8 @@ const L = {
     gameRight: (name, cmd) => `✓ Correct! You unlocked <b>${name}</b>. Turn it on or off: <code>/${cmd}</code>`,
     gameNext: n => `🏆 ${n}/${SECRETS.length}. Next one:`,
     gameWrong: hint => `Not quite 🙂 ${hint}`,
-    gameDone:`🏆 You found all nine secrets! There's one more bonus for making it this far: ${TOUCH ? 'swipe <span class="en">↑↑↓↓←→←→</span> on the screen, then tap twice' : '<span class="en">↑↑↓↓←→←→BA</span> on your keyboard'} 🕹️`,
-    gameAllDone:`You already found all nine 🏆 Turn them on with <code>/pixel</code> <code>/matrix</code> <code>/90s</code> <code>/gameboy</code> <code>/xray</code> <code>/gravity</code> <code>/ascii</code> <code>/origami</code> <code>/underwater</code>. And the bonus: ${TOUCH ? 'swipe <span class="en">↑↑↓↓←→←→</span> on the screen, then tap twice' : '<span class="en">↑↑↓↓←→←→BA</span> on your keyboard'} 🕹️`,
+    gameDone:`🏆 You found all nine secrets! There's one more bonus for making it this far: ${TOUCH ? 'swipe <span class="en" lang="en">↑↑↓↓←→←→</span> on the screen, then tap twice' : '<span class="en" lang="en">↑↑↓↓←→←→BA</span> on your keyboard'} 🕹️`,
+    gameAllDone:`You already found all nine 🏆 Turn them on with <code>/pixel</code> <code>/matrix</code> <code>/90s</code> <code>/gameboy</code> <code>/xray</code> <code>/gravity</code> <code>/ascii</code> <code>/origami</code> <code>/underwater</code>. And the bonus: ${TOUCH ? 'swipe <span class="en" lang="en">↑↑↓↓←→←→</span> on the screen, then tap twice' : '<span class="en" lang="en">↑↑↓↓←→←→BA</span> on your keyboard'} 🕹️`,
     gameLast:"That's the last one left 🙂",
     gameBye:'No problem. The riddles will be here whenever you want 🎮',
     hintBtn:'💡 Hint', skipBtn:'⏭️ Another riddle', exitBtn:'Quit the game',
@@ -1130,7 +1150,7 @@ const L = {
     toyLines:["There's a snake in my boot! 🐍", 'To infinity and beyond! 🚀', 'Reach for the sky! 🤠', 'Yee-haw! 🐴', 'Somebody wrote their name on my boot? 🥾', 'Pull again, I have more lines 🤠'],
     toyBoot:"There's a snake in my boot! 🐍",
     infinity:'To infinity and beyond! 🚀 And back, safe and sound.',
-    konami:`<span class="en">↑↑↓↓←→←→BA</span>… you know the code 🕹️ Your bonus: Snake. ${TOUCH ? 'Swipe on the board to turn.' : 'Use the arrow keys.'}`,
+    konami:`<span class="en" lang="en">↑↑↓↓←→←→BA</span>… you know the code 🕹️ Your bonus: Snake. ${TOUCH ? 'Swipe on the board to turn.' : 'Use the arrow keys.'}`,
     snake:{score:'Score', best:'Best', start: TOUCH ? 'Swipe to start' : 'Press an arrow to start', over:'Game over!', again:'Play again', newBest:'New best! 🏆'},
     themes:{orange:'Orange', electric:'Electric', night:'Night', lime:'Lime', pink:'Pink', sand:'Sand', bluewhite:'Blue & White', yellowblack:'Yellow & Black', toystory:'Toy Story'},
     online: t => `around now · ${t} in Israel`,
@@ -1349,8 +1369,8 @@ function applyTheme(id, save){
   document.documentElement.dataset.theme = THEMES[id] ? id : 'orange';   // for theme decorations in CSS
   toyUpdate();
   document.documentElement.style.setProperty('--pixicon', `url("data:image/svg+xml,${encodeURIComponent(iconSvg(t, id))}")`);   // pixel mode avatar
-  document.querySelectorAll('.themes button').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
-  document.querySelectorAll('.ring .tcard').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === id));
+  // one Tab stop for the group (the chosen color); the arrows move inside it
+  document.querySelectorAll('.themes button, .ring .tcard').forEach(b => { const on = b.dataset.theme === (THEMES[id] ? id : 'orange'); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
   if (save){
     store.set('theme', id); store.set('palette', JSON.stringify(t)); track('theme/' + id);   // palette: the accessibility and privacy pages take their colors from it
     const seen = new Set((() => { try { return JSON.parse(store.get('seenThemes') || '[]'); } catch { return []; } })());
@@ -1392,7 +1412,8 @@ let lang, T, Q, BANK = [], visitor = '', asked, busy = false, run = 0, lastTick 
 
 function bubble(html, who){
   const d = document.createElement('div'); d.className = 'msg ' + who;
-  d.innerHTML = html + `<span class="meta">${clock()}${who === 'me' ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</span>`;
+  // for screen readers: who said it, which the eye sees by the side and the color
+  d.innerHTML = `<span class="sr">${who === 'me' ? T.srMe : T.srThem}: </span>` + html + `<span class="meta">${clock()}${who === 'me' ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</span>`;
   log.appendChild(d); toEnd();
   return d.querySelector('.tick');
 }
@@ -1404,16 +1425,16 @@ function cards(list){
   row.setAttribute('role', 'list'); row.setAttribute('aria-label', T.projectsLabel);
   const ext = h => h.startsWith('http') ? ' target="_blank" rel="noopener"' : ' target="_blank"';
   row.innerHTML = list.map(c => c.more
-    ? `<a class="pcard pmore" role="listitem" href="${c.href}"${ext(c.href)}>${GH}<b>${c.more} ↗</b></a>`
-    : `<article class="pcard" role="listitem">
+    ? `<div role="listitem" class="pli"><a class="pcard pmore" href="${c.href}"${ext(c.href)} aria-label="${c.more} (${T.newTab})">${GH}<b>${c.more} ↗</b></a></div>`
+    : `<div class="pcard" role="listitem">
         <div class="pimg"${c.solo ? ` style="background:${c.solo}"` : ''}><img src="${c.img}" alt=""${c.solo ? ' class="solo"' : ''} loading="lazy"></div>
         <div class="pbody">
-          <div class="ptitle"><img src="${c.icon}" alt=""><span class="en">${c.name}</span></div>
+          <div class="ptitle"><img src="${c.icon}" alt=""><span class="en" lang="en">${c.name}</span></div>
           <p>${c.text}</p>
           <div class="ptags">${c.tags.map(t => `<span>${t}</span>`).join('')}</div>
-          <a class="pbtn" href="${c.href}"${ext(c.href)}>${c.btn}</a>
+          <a class="pbtn" href="${c.href}"${ext(c.href)} aria-label="${c.btn} ${c.name} (${T.newTab})">${c.btn}</a>
         </div>
-      </article>`).join('');
+      </div>`).join('');
   const nav = document.createElement('div'); nav.className = 'cnav';
   nav.innerHTML = `<button type="button" aria-label="${T.prev}">${T.dir === 'rtl' ? '→' : '←'}</button><button type="button" aria-label="${T.next}">${T.dir === 'rtl' ? '←' : '→'}</button>`;
   const [prev, next] = nav.querySelectorAll('button');
@@ -1604,7 +1625,7 @@ function openMenu(link){
     const b = e.currentTarget;
     try { await navigator.clipboard.writeText(MAIL); }
     catch { const t = document.createElement('textarea'); t.value = MAIL; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
-    b.textContent = T.copied; setTimeout(closeMenu, 900);
+    b.textContent = T.copied; document.getElementById('say').textContent = T.copied; setTimeout(() => { closeMenu(); document.getElementById('say').textContent = ''; }, 900);
   };
   menu.querySelector('[role=menuitem]').focus();
 }
@@ -2496,7 +2517,7 @@ const trophy = document.getElementById('trophy');
 function updateTrophy(pop){
   trophy.querySelector('b').textContent = `${found.size}/${SECRETS.length}` + (badges.size ? ` · 🏅${badges.size}` : '');
   trophy.classList.toggle('all', found.size === SECRETS.length);
-  trophy.setAttribute('aria-label', T.trophyLabel(found.size)); trophy.title = T.trophyLabel(found.size);
+  trophy.setAttribute('aria-label', trophy.textContent.trim() + ' · ' + T.trophyLabel(found.size)); trophy.title = T.trophyLabel(found.size);
   if (pop){ trophy.classList.remove('won'); void trophy.offsetWidth; trophy.classList.add('won'); }
 }
 function markFound(m){
@@ -2599,7 +2620,7 @@ function ringPick(x, y){
   });
   return best;
 }
-function ringMark(){ document.querySelectorAll('.ring .tcard').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === document.documentElement.dataset.theme)); }
+function ringMark(){ document.querySelectorAll('.ring .tcard').forEach(b => { const on = b.dataset.theme === document.documentElement.dataset.theme; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); }
 
 // the ring turns when dragged sideways, keeps turning with the flick, then settles on a card.
 let ringRot = 0, ringVel = 0, ringDrag = null, ringMoved = false, ringTouched = false, ringSeen = false, ringRaf = 0, ringT = 0;
@@ -2781,7 +2802,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.big'); if
 // as a card at the start of the conversation (shown only in the full-screen chat) ----
 function profileCard(){
   const c = document.createElement('div'); c.className = 'profile';
-  c.innerHTML = `<h2 class="big pname">${T.name}</h2>`
+  c.innerHTML = `<h1 class="big pname">${T.name}</h1>`
     + `<div class="two">${document.querySelector('header .two').innerHTML}</div>`
     + `<nav class="side-links" aria-label="${T.links}">${document.getElementById('links').innerHTML.replace(/ (id|aria-expanded)="[^"]*"/g, '')}</nav>`
     + `<div class="themes" role="radiogroup" aria-label="${T.colors}"><span>${T.color}</span></div>`;
@@ -2826,7 +2847,8 @@ function setLang(l, save){
   document.getElementById('links').setAttribute('aria-label', T.links);
   picker.setAttribute('aria-label', T.colors);
   picker.querySelectorAll('button').forEach(b => { b.title = T.themes[b.dataset.theme]; b.setAttribute('aria-label', T.themes[b.dataset.theme]); });
-  document.getElementById('phone').setAttribute('aria-label', T.chat);
+  document.getElementById('phone').setAttribute('aria-label', T.chat); log.setAttribute('aria-label', T.logLabel); cmdBox.setAttribute('aria-label', T.cmdLabel);
+  for (const a of document.querySelectorAll('#links a[target]')) a.setAttribute('aria-label', `${a.textContent} (${T.newTab})`);
   document.getElementById('q').placeholder = T.ph; kbRender();
   if (kbOn()){ kbLang = kbLayer = l; kbBuild(); }
   document.getElementById('send').setAttribute('aria-label', T.send);
