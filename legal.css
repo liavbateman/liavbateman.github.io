@@ -20,7 +20,7 @@ li{margin:4px 0}
 .set label{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:10px 14px;font-weight:500;cursor:pointer}
 .set label[hidden]{display:none}
 .set input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--ink)}
-.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px;margin-top:20px;font-size:14px;font-weight:500}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 16px;margin-top:20px;font-size:14px;font-weight:500}
 .foot a{color:var(--ink);padding:6px 2px;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
 [dir=ltr]{text-align:left}
