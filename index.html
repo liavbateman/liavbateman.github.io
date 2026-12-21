@@ -241,7 +241,7 @@
   html.ascii .kfield{border-radius:0;border:1.5px dashed #1a1a1a;background:transparent}
   html.pixel .kb .k,html.gameboy .kb .k,html.nineties .kb .k,html.ascii .kb .k{border-radius:0}
   .cmdmenu [aria-selected=true] span{opacity:1}
-  code,.cmd{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-weight:600;direction:ltr;unicode-bidi:isolate}
+  code,.cmd{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-weight:600;unicode-bidi:plaintext}   /* a Hebrew command reads right to left, with its slash first */
 
   /* pixel mode: a hidden easter egg (/pixel or the Konami code) */
   html.pixel *,html.pixel *::before,html.pixel *::after{border-radius:0 !important}
@@ -851,6 +851,17 @@ const L = {
       {q:'💻 חידה: איך קוראים לציורים שעשויים רק מאותיות וסימנים של המקלדת, כמו # ו‑*?', hint:'רמז: באנגלית, חמש אותיות: <span class="en">A____ art</span>.'},
       {q:'🦢 חידה: איך קוראים לאמנות היפנית של קיפול נייר לצורות, כמו ברבור?', hint:'רמז: מתחיל ב‑או׳.'},
       {q:'🐠 חידה: איפה חיים דגים, אלמוגים ותמנונים?', hint:'רמז: מתחת ל___.'}],
+    // questions about using the site itself ("how do I get back to gravity mode?"): siteAnswer
+    modeCmd:{pixel:'פיקסל', matrix:'מטריקס', nineties:'ניינטיז', gameboy:'גיימבוי', xray:'רנטגן', gravity:'כבידה', ascii:'אסקי', origami:'אוריגמי', underwater:'מתחתלמים'},
+    modeHow: (name, cmd) => [`פשוט כותבים פה <code>/${cmd}</code>. אותה פקודה שוב מחזירה לרגיל.`, `הנה, מדליק לכם את ${name} 🙂`],
+    modeAlready: (name, cmd) => [`אתם כבר ב${name} 🙂`, `כדי לצאת כותבים <code>/${cmd}</code>, או סתם "איך יוצאים".`],
+    modeLeave: (name, cmd) => [`בשמחה, יוצאים מ${name}.`, `לפעם הבאה: <code>/${cmd}</code> מדליק ומכבה אותו.`],
+    modeNone: ['אתם באתר הרגיל עכשיו, אין ממה לצאת 🙂'],
+    modesAbout: (n, list) => [`יש ${n} מצבים, וכל אחד משנה את כל האתר. לכל מצב יש פקודה שכותבים פה, עם / בהתחלה.`,
+      list ? `אלה שכבר מצאתם: ${list}` : `את הפקודות מגלים בחידות: תשאלו "יש פה סודות?". ומי שזוכר מצב מהסיור יכול פשוט לשאול "איך חוזרים למצב פיקסל?".`],
+    snakeHow: ['כותבים פה <code>/סנייק</code>. הנה, בהצלחה 🐍'],
+    wingsHow: ['כותבים פה <code>/אינסוף</code>, ומתרחקים קצת מהמסך 🚀'],
+    themeHow: name => [`כותבים <code>/צבע ${name}</code>, או בוחרים בעיגולי הצבע בראש האתר.`, 'הנה, החלפתי לכם 🎨'],
     modeName:{pixel:'מצב פיקסל', matrix:'מצב מטריקס', nineties:'מצב שנות ה‑90', gameboy:'מצב גיימבוי', xray:'מצב רנטגן', gravity:'מצב כוח משיכה', ascii:'מצב אסקי', origami:'מצב אוריגמי', underwater:'מצב מתחת למים'},
     gameRight: (name, cmd) => `✓ נכון! פתחתם את <b>${name}</b>. להדליק או לכבות: <code>/${cmd}</code>`,
     gameNext: n => `🏆 ${n}/${SECRETS.length}. הבאה:`,
@@ -979,13 +990,23 @@ const L = {
       { id:'why a chat', k:['למה צאט','למה האתר','למה בנית אתר','מה המטרה','למה ככה'], a:[
         'כי כרטיס ביקור רגיל זה משעמם 🙂',
         'רציתי שתכירו אותי כמו בשיחה, ותראו מה אני יודע לבנות תוך כדי.'] },
-      { id:'accessibility', k:['נגישות','הצהרת נגישות','קורא מסך','מוגבלות'], a:[
+      { id:'accessibility', k:['נגישות','נגיש','הצהרת נגישות','קורא מסך','מוגבלות'], a:[
         'חשוב לי שכולם יוכלו להשתמש באתר. כל הפרטים ב<a href="/accessibility/">הצהרת הנגישות</a>, ואם משהו לא עובד לכם, כתבו לי ואתקן.' ] },
       { id:'privacy', k:['פרטיות','עוגיות','קוקיז','אוסף מידע','שומר מידע'], a:[
         'אין פה עוגיות, ומה שאתם כותבים בצ׳אט לא נשלח אליי. הכול מפורט ב<a href="/privacy/">עמוד הפרטיות</a>.' ] },
       { id:'help', k:['מה אפשר לשאול','מה לשאול','עזרה','לא יודע מה לשאול','מה עושים פה'], a:[
         'כל מה שבא לכם: עבודה, לימודים, פרויקטים, AI, אפילו כדורגל 😄',
         'ויש גם כמה סודות באתר, אם בא לכם לשחק.'] },
+      { id:'switch language', k:['להחליף שפה','לשנות שפה','מחליפים שפה','משנים שפה','מחליף שפה','משנה שפה','לעבור לאנגלית','עוברים לאנגלית','להחליף לאנגלית','מחליפים לאנגלית','האתר באנגלית'], a:[
+        'יש כפתור <span class="en">English</span> בראש האתר, ואפשר גם לכתוב פה <code>/שפה</code>.'] },
+      { id:'animations', k:['אנימציה','אנימציות','לעצור את התנועה','יותר מדי תנועה'], a:[
+        'בתחתית האתר יש כפתור שעוצר את האנימציות, ולחיצה נוספת מחזירה אותן.'] },
+      { id:'clear chat', k:['לנקות את הצאט','מנקים את הצאט','למחוק את הצאט','מוחקים את הצאט','לנקות את השיחה','למחוק את השיחה','מוחקים את השיחה','מתחילים מחדש','להתחיל מחדש','להתחיל מהתחלה'], a:[
+        'כותבים פה <code>/נקה</code>, והשיחה מתחילה מההתחלה.'] },
+      { id:'commands', k:['פקודות','פקודה','איזה פקודות','סלאש'], fn: () => [cmdHelpLine()] },
+      { id:'trophy', k:['גביע','מדליה','מדליות','הישגים','הישג','מה המספר למעלה'], a:[
+        'הגביע 🏆 סופר כמה מהמצבים הסודיים מצאתם, והמדליה 🏅 סופרת הישגים נסתרים.',
+        'לחיצה על הגביע פותחת חידה.'] },
       { id:'thanks', k:['תודה','ביי','להתראות','לילה טוב','שבוע טוב','נתראה','שיהיה בהצלחה'], v:[
         ['בכיף! 🙂 היה נעים.', 'אם תרצו להמשיך לדבר, אני במייל ובלינקדאין.'],
         ['תודה שעברתם 👋']] },
@@ -1062,6 +1083,17 @@ const L = {
       {q:'💻 Riddle: What do you call pictures made only of keyboard letters and symbols, like # and *?', hint:'Hint: ___ art. Five letters, starts with A.'},
       {q:"🦢 Riddle: What's the Japanese art of folding paper into shapes, like a swan?", hint:'Hint: it starts with O.'},
       {q:'🐠 Riddle: Where do fish, corals and octopuses live?', hint:'Hint: under the ___.'}],
+    // questions about using the site itself ("how do I get back to gravity mode?"): siteAnswer
+    modeCmd:{pixel:'pixel', matrix:'matrix', nineties:'90s', gameboy:'gameboy', xray:'xray', gravity:'gravity', ascii:'ascii', origami:'origami', underwater:'underwater'},
+    modeHow: (name, cmd) => [`Just type <code>/${cmd}</code> here. The same command again takes you back.`, `Here, turning on ${name} for you 🙂`],
+    modeAlready: (name, cmd) => [`You're already in ${name} 🙂`, `To leave, type <code>/${cmd}</code>, or just ask "how do I exit".`],
+    modeLeave: (name, cmd) => [`Sure, leaving ${name}.`, `For next time: <code>/${cmd}</code> turns it on and off.`],
+    modeNone: ["You're on the regular site right now, nothing to leave 🙂"],
+    modesAbout: (n, list) => [`There are ${n} modes, and each one changes the whole site. Every mode has a command you type here, starting with /.`,
+      list ? `The ones you've found: ${list}` : `The riddles reveal the commands: ask "any secrets here?". And if you remember a mode from the tour, just ask "how do I get back to pixel mode?".`],
+    snakeHow: ['Type <code>/snake</code> here. There you go, good luck 🐍'],
+    wingsHow: ['Type <code>/infinity</code> here, and take a step back from the screen 🚀'],
+    themeHow: name => [`Type <code>/theme ${name.toLowerCase()}</code>, or pick one of the color circles at the top of the site.`, 'There, switched it for you 🎨'],
     modeName:{pixel:'pixel mode', matrix:'matrix mode', nineties:'90s mode', gameboy:'Game Boy mode', xray:'X-ray mode', gravity:'gravity mode', ascii:'ASCII mode', origami:'origami mode', underwater:'underwater mode'},
     gameRight: (name, cmd) => `✓ Correct! You unlocked <b>${name}</b>. Turn it on or off: <code>/${cmd}</code>`,
     gameNext: n => `🏆 ${n}/${SECRETS.length}. Next one:`,
@@ -1195,6 +1227,16 @@ const L = {
       { id:'help', k:['what can i ask','what should i ask',"don't know what to ask",'dont know what to ask','help','what to ask'], a:[
         'Anything you like: work, studies, projects, AI, even football 😄',
         'And there are a few secrets on the site, if you feel like playing.'] },
+      { id:'switch language', k:['change language','change the language','switch language','switch the language','switch to hebrew','in hebrew','site in hebrew'], a:[
+        "There's a <span lang=\"he\">עברית</span> button at the top of the site, or type <code>/lang</code> here."] },
+      { id:'animations', k:['animation','stop the motion','too much motion','stop moving'], a:[
+        "There's a button at the bottom of the site that stops the animations. Press it again to bring them back."] },
+      { id:'clear chat', k:['clear the chat','clear chat','delete the chat','delete this chat','reset the chat','start over','start again'], a:[
+        'Type <code>/clear</code> here and the conversation starts over.'] },
+      { id:'commands', k:['commands','command','slash'], fn: () => [cmdHelpLine()] },
+      { id:'trophy', k:['trophy','medal','achievement','number at the top'], a:[
+        'The trophy 🏆 counts the secret modes you found, and the medal 🏅 counts hidden achievements.',
+        'Tap the trophy to get a riddle.'] },
       { id:'thanks', k:['thanks','thank you','thx','bye','goodbye','see you','good night','cheers'], v:[
         ["My pleasure! 🙂 Nice having you here.", "If you want to keep talking, I'm on email and LinkedIn."],
         ['Thanks for stopping by 👋']] },
@@ -1232,7 +1274,7 @@ const L = {
       { q:'What do you study?', k:['study','student','degree','university','college','political','international'], a:[
         'Political Science and International Relations.',
         "It connects to sales more than you'd think: both are about understanding people, interests and how to reach agreement."] },
-      { q:'Where have you worked?', k:['worked','experience','background','resume','cv','startupkid','company'], a:[
+      { q:'Where have you worked?', k:['worked','where do you work','experience','background','resume','cv','startupkid','company'], a:[
         'Today at Startupkid: sales, and part of the dev team.',
         'Before that: independent stock and crypto trading, sales at Tami 4, and event management at Via Events.'] },
       { q:l.themesQ, k:['theme','color','colour','design'], a:[l.themesHint, {ring:true}] },
@@ -1437,11 +1479,12 @@ document.getElementById('ask').addEventListener('submit', e => {
   e.preventDefault();
   const inp = document.getElementById('q'), text = inp.value.trim();
   if (!text || busy) return; inp.value = ''; closeCmds();
-  if (game.on && (!text.startsWith('/') || isAnswer(text, game.cur))) return gameAnswer(text);
+  const site = text.startsWith('/') ? null : siteAnswer(text);
+  if (game.on && (isAnswer(text, game.cur) || !text.startsWith('/') && !site)) return gameAnswer(text);
   if (text.startsWith('/')) return runCommand(text);
   const nm = T.nameRe.exec(text);
   if (nm){ visitor = esc(nm[1][0].toUpperCase() + nm[1].slice(1)); track('typed/(name)'); return ask(text, {id:'name', fn: () => T.nameHi(visitor)}, true); }
-  const item = findAnswer(text);
+  const item = site || findAnswer(text);
   track('typed/' + (item ? item.id || enQ(item) : '(no match)'));   // the topic only, never what was typed
   ask(text, item, true);
 });
@@ -1462,6 +1505,31 @@ function findAnswer(text){
     if (s > score){ score = s; best = item; }
   }
   return best;
+}
+// questions about using the site: "how do I get back to gravity mode?", "how do I exit?", "which modes are there?".
+// It says how, and does it too. The mode has to be named (or on), so the riddles aren't given away.
+const MODE_RE = {
+  pixel:/פיקסל|pixel/, matrix:/מטריקס|matrix/, nineties:/ניינטיז|שנות ה ?90|שנות התשעים|90s|nineties|מצב (ה ?)?90/, gameboy:/גיי?[םמ] ?בוי|game ?boy/,
+  xray:/רנטגן|x ?ray/, gravity:/כבידה|גרביטציה|משיכה|gravity/, ascii:/אסקי|ascii/, origami:/אוריגא?מי|origami/,
+  underwater:/מתחת ל?ה?מים|מתחת לים|מצב ה?(ים|מים) |underwater|under the sea|(sea|ocean) mode/ };
+const SITE_HOW = /איך|כיצד|אפשר|רוצה|בא לי|חוזר|לחזור|תחזיר|להחזיר|פעיל|דליק|נכנס|להיכנס|להכנס|פותח|לפתוח|תפתח|עובר|לעבור|שוב|איפה|^ (מצב|מוד) ([^ ]+ ){1,3}$|how|can i|can you|want|turn on|switch|back|enable|activate|open|enter|start|again|where|^ ([^ ]+ ){1,2}mode $/;
+const SITE_EXIT = /יוצא|לצאת|יציאה|מכבה|מכבים|לכבות|תכבה|לבטל|מבטל|תבטל|להפסיק|מפסיק|תפסיק|לרגיל|הרגיל|לנורמלי|exit|leave|turn (it |this |the )?.*off|get out|stop|quit|disable|normal|regular/;
+function siteAnswer(text){
+  const t = plain(text), named = Object.keys(MODE_RE).find(m => MODE_RE[m].test(t)), about = /צבע|ערכ[הת]|theme|colou?r/.test(t);
+  const item = (id, fn) => ({id, fn});
+  if (SITE_EXIT.test(t) && !about && !/צאט|chat/.test(t) && (named || mode && t.trim().split(' ').length <= 8 || /מצב|אתר הרגיל| mode|(normal|regular) site/.test(t)))
+    return item('mode/exit', () => { const m = mode; return m ? [...T.modeLeave(T.modeName[m], T.modeCmd[m]), () => { if (mode === m) setMode(null); }] : T.modeNone; });
+  if (/(איזה|אילו|מה|כמה|יש|איך|איפה) .*מצבים|(what|which|how|list|any|where) .*modes/.test(t) && !/סוד|חיד|secret|riddle/.test(t) || SITE_HOW.test(t) && /(למצב|מצב) (הזה|ההוא|אחר|מיוחד)|(that|this|another|special) mode/.test(t))
+    return item('modes', () => T.modesAbout(SECRETS.length, [...found].filter(m => T.modeCmd[m]).map(m => `<code>/${T.modeCmd[m]}</code>`).join(' ')));
+  if (!SITE_HOW.test(t) || /בנית|עשית|נבנה|תכנתת|you (build|built|make|made|code|do) |did you/.test(t)) return null;   // "how did you build it" is another question
+  if (named) return item('mode/' + named, () => mode === named ? T.modeAlready(T.modeName[named], T.modeCmd[named])
+    : [...T.modeHow(T.modeName[named], T.modeCmd[named]), () => { setMode(named); markFound(named); }]);
+  if (/סנייק|snake/.test(t)) return item('snake', () => [...T.snakeHow, {snake:true}]);
+  if (/כנפיים|לאינסוף|wings|infinity/.test(t)) return item('infinity', () => T.wingsHow);
+  // a theme by name; the names that are everyday words (night, sand…) only next to "color" or "theme"
+  const th = Object.keys(THEMES).find(k => [T.themes[k], L.en.themes[k]].some(n => t.includes(plain(n).trim())) && (about || !['night', 'sand', 'electric', 'toystory'].includes(k)));
+  if (th) return item('themes', () => { const [how, done] = T.themeHow(T.themes[th]); return [how, () => themeWave(th, ...centerOf(document.getElementById('send'))), done]; });
+  return null;
 }
 function answerLines(item, text){
   let a = item.fn ? item.fn() : item.v ? pickOne(item.id, item.v) : item.a;
@@ -1582,7 +1650,7 @@ const CMDS = [
   }},
   {c:'lang', he:'שפה', al:['שפה','english','עברית'], run: () => setLang(lang === 'he' ? 'en' : 'he', true)},
   {c:'clear', he:'נקה', al:['נקה','reset'], run: () => setLang(lang)},
-  {c:'help', he:'עזרה',     al:['עזרה','?'], run: t => ask(t, {q:t, a:[T.cmdHelp(CMDS.filter(c => !c.hidden).map(c => `<code>/${cmdName(c)}</code> · ${T.cmd[c.c]}`).join('<br>'))]})},
+  {c:'help', he:'עזרה',     al:['עזרה','?'], run: t => ask(t, {q:t, a:[cmdHelpLine()]})},
   // secret ones: not in the menu or /help, only matched when typed in full
   {c:'pixel',  hidden:true, al:['פיקסל','8bit'], run: t => toggleMode(t, 'pixel')},
   {c:'matrix', hidden:true, al:['מטריקס','neo'], run: t => toggleMode(t, 'matrix')},
@@ -1607,6 +1675,7 @@ function toggleMode(t, m){
   if (on) markFound(m);
   ask(t, {q:t, a:[T[MODE_WORDS[m][on ? 0 : 1]]]});
 }
+const cmdHelpLine = () => T.cmdHelp(CMDS.filter(c => !c.hidden).map(c => `<code>/${cmdName(c)}</code> · ${T.cmd[c.c]}`).join('<br>'));
 const enQ = item => { const i = Q.indexOf(item); return i >= 0 ? L.en.Q(L.en)[i].q : '?'; };
 const cmdName = c => lang === 'he' && c.he ? c.he : c.c;
 function runCommand(text){
